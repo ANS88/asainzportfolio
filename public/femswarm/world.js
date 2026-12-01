@@ -29,7 +29,7 @@ if (H && art && canWebGL()) {
 }
 
 const WALK = !!(art && art.closest(".walk"));   // on the home page the hall is walked by scrolling (site_html.walk)
-const PLACE = (art && art.dataset.place) || "";   // every other page is a place in the hall: "agent:<key>", "wells", "door", "arrive"
+let PLACE = (art && art.dataset.place) || "";   // changes in place when the page swaps to another place (H.goPlace)   // every other page is a place in the hall: "agent:<key>", "wells", "door", "arrive"
 const ORDER = ["trota", "gilbreth", "elion", "lamarr", "walker", "wells"];   // left to right at the table
 const SEAT = { trota: -3.05, gilbreth: -2.0, elion: -0.95, lamarr: 0.95, walker: 2.0, wells: 3.05 };
 const HALF = 4.1;                // half the table's length
@@ -401,7 +401,7 @@ function portal(scene, T, view) {
 
 /* ---------- the agents as sculpted busts ---------- */
 const Y = py => TOP - py * U;   // a height on the 200-unit portrait canvas, in the hall
-const HEAD = { rx: 31 * U, ry: 37 * U, rz: 33 * U, at: (150 - 94) * U };   // the head ellipsoid, and its centre above the neck pivot
+const HEAD = { rx: 31 * U, ry: 37 * U, rz: 37 * U, at: (150 - 94) * U };   // the head ellipsoid, and its centre above the neck pivot
 const clay = c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.82, metalness: 0 });
 const ellipsoid = (sx, sy, sz, mat, seg = 40) => { const m = new THREE.Mesh(new THREE.SphereGeometry(1, seg, Math.round(seg * 0.7)), mat); m.scale.set(sx, sy, sz); return m; };
 
@@ -411,7 +411,9 @@ function faceGeometry() {
   for (let i = 0; i < pos.count; i++) {
     const px = 70 + uv.getX(i) * 60, py = 66 + (1 - uv.getY(i)) * 60;   // FACE_BOX in portraits.py
     const u = (px - 100) / 31, v = (py - 94) / 37, d = u * u + v * v;
-    pos.setXYZ(i, u * HEAD.rx, -v * HEAD.ry, (d < 1 ? Math.sqrt(1 - d) : 0) * HEAD.rz * 1.012 + 0.002);
+    // the face follows the head's front, with the cheeks, brow, and chin built up in front of it
+    const lift = 0;
+    pos.setXYZ(i, u * HEAD.rx, -v * HEAD.ry, (d < 1 ? Math.sqrt(1 - d) : 0) * HEAD.rz * 1.012 + 0.004 + lift);
   }
   g.computeVertexNormals();
   return g;
@@ -433,6 +435,9 @@ function bust(k, c, faceTex) {
   const extra = [];
   const put = (m, x, y, z) => { m.position.set(x, y, z); extra.push(m); return m; };
   const neckMesh = put(new THREE.Mesh(new THREE.CylinderGeometry(0.066, 0.075, Y(118) - Y(172), 24), skin), 0, (Y(118) + Y(172)) / 2, 0);
+  // volume: rounded shoulders and a chest, so the bust has a body under the clothes
+  [-1, 1].forEach(s => put(ellipsoid(0.16, 0.075, 0.13, cloth), s * 0.29, Y(163), -0.01));
+  put(ellipsoid(0.24, 0.13, 0.15, cloth), 0, Y(170), 0.04);
   // clothes: a collar, a neckline, a brooch, pearls
   if (["gilbreth", "walker", "wells"].includes(k)) {
     const collar = put(new THREE.Mesh(new THREE.TorusGeometry(0.085, 0.022, 12, 40), trim), 0, Y(145), 0.005); collar.rotation.x = Math.PI / 2 - 0.25; collar.scale.set(1, 0.8, 1);
@@ -457,18 +462,22 @@ function bust(k, c, faceTex) {
   head.position.y = HEAD.at;
   turn.add(head);
   head.add(ellipsoid(HEAD.rx, HEAD.ry, HEAD.rz, skin));
-  const nose = ellipsoid(0.018, 0.034, 0.022, skin, 16); nose.position.set(0, -0.025, HEAD.rz * 0.97); head.add(nose);
+  const nose = ellipsoid(0.02, 0.036, 0.026, skin, 16); nose.position.set(0, -0.022, HEAD.rz * 0.95); head.add(nose);
+  // ears, and a jaw that narrows toward the chin, so the head reads as a head from the side
+  const jaw = ellipsoid(HEAD.rx * 0.78, HEAD.ry * 0.5, HEAD.rz * 0.8, skin, 28); jaw.position.set(0, -HEAD.ry * 0.45, -0.01); head.add(jaw);
+  [-1, 1].forEach(s => { const ear = ellipsoid(0.022, 0.04, 0.018, skin, 14); ear.position.set(s * HEAD.rx * 0.98, -0.02, -0.01); head.add(ear); });
   const headMat = figMaterial(faceTex);
   const faceMesh = new THREE.Mesh(faceGeometry(), headMat);
   faceMesh.renderOrder = 2;
   head.add(faceMesh);
-  const cap = (theta, tilt, s = 1.07, side = 0) => {   // hair over the crown: a cap of the sphere, tipped back so the hairline sits high in front
+  const cap = (theta, tilt, s = 1.12, side = 0) => {   // hair over the crown: a cap of the sphere, tipped back so the hairline sits high in front
     const m = new THREE.Mesh(new THREE.SphereGeometry(1, 40, 24, 0, Math.PI * 2, 0, theta), hair);
     m.scale.set(HEAD.rx * s, HEAD.ry * s, HEAD.rz * s * 1.02); m.rotation.set(-tilt, 0, side); m.position.y = 0.006; head.add(m); return m;
   };
   const ball = (px, py, r, z, mat = hair) => { const m = ellipsoid(r * U, r * U, r * U, mat, 20); m.position.set((px - 100) * U, (94 - py) * U, z); head.add(m); return m; };
   const surfaceZ = (px, py, f = 1) => { const u = (px - 100) / 31, v = (py - 94) / 37; return Math.sqrt(Math.max(0, 1 - u * u - v * v)) * HEAD.rz * f; };
-  if (k === "gilbreth") { cap(1.2, 0.42); ball(128, 62, 14, -0.07); }
+  const puff = (sx, sy, sz, x, y, z) => { const m = ellipsoid(sx, sy, sz, hair, 28); m.position.set(x, y, z); head.add(m); return m; };
+  if (k === "gilbreth") { cap(1.2, 0.42); ball(128, 62, 16, -0.07); [-1, 1].forEach(s => puff(0.06, 0.09, 0.1, s * 0.165, 0.1, -0.03)); }
   if (k === "elion") {
     cap(1.0, 0.5, 1.03);
     [[74, 72, 14], [88, 60, 15], [104, 57, 15], [120, 63, 14], [130, 78, 12], [69, 88, 10], [131, 93, 9], [96, 66, 12],
@@ -476,12 +485,13 @@ function bust(k, c, faceTex) {
   }
   if (k === "lamarr") {
     cap(1.25, 0.3, 1.07, 0.12);
-    const back = ellipsoid(0.22, 0.3, 0.13, hair); back.position.set(0, -0.13, -0.1); head.add(back);   // long waves behind the shoulders
+    const back = ellipsoid(0.24, 0.32, 0.15, hair); back.position.set(0, -0.12, -0.09); head.add(back);   // long waves behind the shoulders
+    [-1, 1].forEach(s => { const w = puff(0.06, 0.2, 0.07, s * 0.19, -0.2, 0.03); w.rotation.z = s * 0.12; });   // and falling forward over them
     [-1, 1].forEach(sd => { ball(100 + sd * 31.5, 108, 2.2, 0.02, accent); ball(100 + sd * 31.8, 116, 3, 0.015, accent); });
   }
-  if (k === "walker") { cap(1.5, 0.3, 1.06); const up = ellipsoid(36 * U, 16 * U * 1.2, 0.15, hair); up.position.set(0, (94 - 46) * U, -0.02); head.add(up); ball(100, 30, 12, -0.03); }
+  if (k === "walker") { cap(1.5, 0.3, 1.1); [-1, 1].forEach(s => puff(0.07, 0.11, 0.12, s * 0.17, 0.08, -0.03)); const up = ellipsoid(36 * U, 16 * U * 1.2, 0.15, hair); up.position.set(0, (94 - 46) * U, -0.02); head.add(up); ball(100, 30, 12, -0.03); }
   if (k === "wells") {
-    cap(1.45, 0.32, 1.06);
+    cap(1.45, 0.32, 1.1); [-1, 1].forEach(s => puff(0.065, 0.1, 0.11, s * 0.17, 0.07, -0.03));
     const bun = ellipsoid(18 * U, 12 * U * 1.1, 0.09, hair); bun.position.set(0, (94 - 38) * U, -0.04); head.add(bun);
     [[82, 74, 5], [90, 70, 5.5], [99, 69, 5.5], [108, 70, 5.5], [117, 74, 5]].forEach(([px, py, r]) => ball(px, py, r, surfaceZ(px, py, 0.9)));
   }
@@ -688,7 +698,13 @@ async function build() {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0xEDE8E1);
   scene.fog = new THREE.Fog(0xF6F3EE, 12, 38);
-  scene.add(new THREE.HemisphereLight(0xFFFFFF, 0xD6CEC4, 1.9));
+  scene.add(new THREE.HemisphereLight(0xFFFFFF, 0xCFC4B6, 1.25));
+  // a key light from the front left models the busts (light side, shadow side); the doorway behind them rims their edges
+  const key = new THREE.DirectionalLight(0xFFF1E0, 1.35);
+  key.position.set(-4, 4.5, 7); key.target.position.set(0, 1.4, -0.6);
+  const rim = new THREE.DirectionalLight(0xF4F1FF, 0.9);
+  rim.position.set(1.5, 3, -12); rim.target.position.set(0, 1.4, -0.6);
+  scene.add(key, key.target, rim, rim.target);
   const sun = new THREE.DirectionalLight(0xFFFBF4, 0.9);
   sun.position.set(-9, 10, 5); sun.target.position.set(1, 0, -3);
   if (shadows) {
@@ -991,7 +1007,10 @@ async function build() {
       if (k === "edition") { openEdition(); return; }
       const beat = WALK && k && document.getElementById(`walk-${k === "table" ? "wells" : k}`);
       if (beat) beat.scrollIntoView({ behavior: still() ? "auto" : "smooth" });
-      else if (PLACE && k) location.href = k === "door" ? "/femswarm/evidence" : k === "table" ? "/femswarm" : `/femswarm/agents/${k}`;   // walk to her
+      else if (PLACE && k) {   // walk to her: in place when the page can swap, else a normal page load
+        const url = k === "door" ? "/femswarm/evidence" : k === "table" ? "/femswarm" : `/femswarm/agents/${k}`;
+        if (H.navigate && k !== "door" && k !== "table") H.navigate(url); else location.href = url;
+      }
       else if (k) { S.pinned = true; clearTimeout(S.timer); focus(k === "door" ? "table" : k); } else if (S.active) relax();
     }
   };
@@ -1115,6 +1134,14 @@ async function build() {
     H.onBeat = walkTo; walkTo(H.beat || "arrive");
     H.onProgress = p => { S.p = p; wake(); };
   }
+  // a new place without a page load: the camera walks from where it is, and the next agent turns to the visitor
+  H.goPlace = p => {
+    PLACE = p; S.opening = 0;
+    const k = p.startsWith("agent:") ? p.slice(6) : p === "wells" ? "wells" : null;
+    if (k && A[k]) { S.pinned = true; focus(k); at(A[k], 700, () => { A[k].sayTo = 1; }); }
+    else relax();
+    wake();
+  };
   if (PLACE) {
     Object.assign(C, placePose()); Object.assign(to, placePose());
     const k = PLACE.startsWith("agent:") ? PLACE.slice(6) : PLACE === "wells" ? "wells" : null;
