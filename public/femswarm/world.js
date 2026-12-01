@@ -31,7 +31,8 @@ if (H && art && canWebGL()) {
 }
 
 const WALK = !!(art && art.closest(".walk"));   // on the home page the hall is walked by scrolling (site_html.walk)
-let PLACE = (art && art.dataset.place) || "";   // changes in place when the page swaps to another place (H.goPlace)   // every other page is a place in the hall: "agent:<key>", "wells", "door", "arrive"
+let PLACE = (art && art.dataset.place) || "";
+const EXPLORE = () => document.documentElement.classList.contains("explore");   // the home page as a hall to explore (no scrolling)   // changes in place when the page swaps to another place (H.goPlace)   // every other page is a place in the hall: "agent:<key>", "wells", "door", "arrive"
 const ORDER = ["trota", "gilbreth", "elion", "lamarr", "walker", "wells"];   // left to right at the table
 const SEAT = { trota: -3.05, gilbreth: -2.0, elion: -0.95, lamarr: 0.95, walker: 2.0, wells: 3.05 };
 const HALF = 4.1;                // half the table's length
@@ -665,6 +666,32 @@ function bust(k, c, faceTex) {
   return { bodyMesh, neck, turn, headMat, extra };
 }
 
+/* ---------- the plaque by the entrance: how the hall is made ---------- */
+const PLAQUE = { x: -3.9, z: 3.2 };
+function plaque(scene) {
+  const g = new THREE.Group();
+  g.position.set(PLAQUE.x, 0, PLAQUE.z);
+  g.rotation.y = 0.75;   // turned toward the room
+  const stone = new THREE.MeshStandardMaterial({ color: 0xE9E2D8, roughness: 0.9 });
+  const base = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.8, 0.3), stone); base.position.y = 0.4; g.add(base);
+  const tex = canvasTexture(512, 400, (c, w, h) => {
+    c.fillStyle = "#EDE6DC"; c.fillRect(0, 0, w, h);
+    for (let i = 0; i < 3000; i++) { c.fillStyle = `rgba(90,80,70,${Math.random() * 0.06})`; c.fillRect(Math.random() * w, Math.random() * h, 2, 2); }
+    c.strokeStyle = "#B5A795"; c.lineWidth = 4; c.strokeRect(18, 18, w - 36, h - 36);
+    c.fillStyle = "#6B5F52"; c.textAlign = "center";
+    c.font = '500 30px "Instrument Sans", system-ui, sans-serif'; if ("letterSpacing" in c) c.letterSpacing = "10px";
+    c.fillText("FEMSWARM", w / 2, 92); if ("letterSpacing" in c) c.letterSpacing = "0px";
+    c.font = 'italic 400 44px "EB Garamond", Georgia, serif'; c.fillText("How the hall", w / 2, 190); c.fillText("is made", w / 2, 240);
+    c.font = '500 18px "Instrument Sans", system-ui, sans-serif'; c.fillText("SIX AGENTS · ONE EDITION · ONE MAP", w / 2, 320);
+  });
+  const slab = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.8, 0.12), [stone, stone, stone, stone, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.9 }), stone]);
+  slab.position.set(0, 1.25, 0); slab.rotation.x = -0.12; g.add(slab);
+  scene.add(g);
+  const hit = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.8, 0.6), new THREE.MeshBasicMaterial({ visible: false }));
+  hit.position.y = 0.9; hit.userData.k = "plaque"; g.add(hit);
+  return hit;
+}
+
 /* ---------- the film grade: a soft vignette, a little warmth, moving grain, and the fade through the doorway ---------- */
 const GRADE = {
   uniforms: { tDiffuse: { value: null }, time: { value: 0 }, fade: { value: 0 }, fadeColor: { value: null }, grain: { value: 0.022 } },
@@ -966,6 +993,7 @@ async function build() {
   doorHit.position.set(0, 3.1, Z1 + 0.2); doorHit.userData.k = "door";
   scene.add(tableHit, doorHit);
   hits.push(tableHit, doorHit);
+  if (WALK) hits.push(plaque(scene));   // only the home page has the entrance to explore
 
   /* the camera: it orbits a point over the table, follows the pointer a little, and leans in on whoever is chosen */
   const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 80);
@@ -1089,6 +1117,14 @@ async function build() {
     return K[K.length - 1][1];
   }
   const doorAt = () => (H.beats || []).indexOf("door");
+  // exploring: each thing has its own view; the panel sits on the right (below, on a phone)
+  const poseFor = b => {
+    if (A[b]) return POSE.agent(A[b].x);
+    if (b === "edition") return narrow() ? { x: 0, y: 0.72, z: 0.15, r: 2.1 } : { x: 0.55, y: 1.0, z: 0.15, r: 2.0 };
+    if (b === "door") return POSE.door();
+    if (b === "how") return narrow() ? { x: PLAQUE.x + 0.4, y: 1.0, z: PLAQUE.z, r: 3.2 } : { x: PLAQUE.x + 1.2, y: 1.5, z: PLAQUE.z - 0.3, r: 3.4 };
+    return POSE.arrive();
+  };
   function walkTo(b) {
     if (!b || b === S.beat) return;
     S.beat = b;
@@ -1098,6 +1134,8 @@ async function build() {
       at(A[b], 420, () => { A[b].sayTo = 1; });   // she starts to speak once she has turned
     } else {
       relax();
+      B.liftTo = b === "edition" ? 1 : 0; B.openTo = b === "edition" ? 0.6 : 0;
+      if (b === "edition") ORDER.forEach((o, i) => at(A[o], Math.abs(i - 2.5) * 40, () => { setFace(A[o], "listen"); A[o].yawTo = (A[o].x < 0 ? 1 : -1) * 0.14; }));
       if (b === "door") {   // everyone turns toward the doorway, and every find in it lights up
         ORDER.forEach((o, i) => at(A[o], i * 40, () => { setFace(A[o], "listen"); A[o].yawTo = -0.1 * side(o); }));
         screen.lines.forEach(l => { l.material.opacity = 0.6; });
@@ -1141,6 +1179,7 @@ async function build() {
     return hit ? hit.object.userData.k : null;
   };
   const setPtr = e => {
+    ptr.cx = e.clientX; ptr.cy = e.clientY;
     const r = canvas.getBoundingClientRect();
     ptr.x = ((e.clientX - r.left) / r.width) * 2 - 1; ptr.y = -(((e.clientY - r.top) / r.height) * 2 - 1);
     ptr.ndc.set(ptr.x, ptr.y); ptr.dirty = true; ptr.last = performance.now();
@@ -1151,7 +1190,8 @@ async function build() {
     if (drag.on && e.pointerId === drag.id) {
       const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
       drag.moved = Math.max(drag.moved, Math.hypot(dx, dy));
-      drag.yaw = THREE.MathUtils.clamp(drag.yaw0 - dx * 0.0035, -0.5, 0.5);
+      const wide = WALK && EXPLORE() ? 1.1 : 0.5;   // exploring, you can look further round the hall
+      drag.yaw = THREE.MathUtils.clamp(drag.yaw0 - dx * 0.0035, -wide, wide);
       drag.pitch = THREE.MathUtils.clamp(drag.pitch0 + dy * 0.002, -0.1, 0.16);
       if (drag.moved > 6) art.classList.add("dragging");
     }
@@ -1168,6 +1208,7 @@ async function build() {
     art.classList.remove("dragging");
     if (drag.moved <= 6) {   // a tap or click, not a drag
       const k = pick();
+      if (WALK && EXPLORE() && H.select) { H.select(k ? ({ table: "edition", plaque: "how" }[k] || k) : null); return; }
       if (k === "edition") { openEdition(); return; }
       const beat = WALK && k && document.getElementById(`walk-${k === "table" ? "wells" : k}`);
       if (beat) beat.scrollIntoView({ behavior: still() ? "auto" : "smooth" });
@@ -1181,7 +1222,7 @@ async function build() {
   canvas.addEventListener("pointerup", end);
   canvas.addEventListener("pointercancel", e => { drag.on = false; art.classList.remove("dragging"); });
   canvas.addEventListener("pointerleave", e => {
-    ptr.inside = false; ptr.x = ptr.y = 0; B.liftTo = 0;
+    ptr.inside = false; ptr.x = ptr.y = 0; if (S.beat !== "edition") B.liftTo = 0; if (H.tip) H.tip("");
     if (e.pointerType !== "touch" && !S.pinned) intend(null, 280);
     canvas.classList.remove("pointing");
   });
@@ -1211,7 +1252,15 @@ async function build() {
     prev = Math.max(prev, now);
     const time = Math.max(0, now - S.start) / 1000, calm = still();
     // hover, checked once a frame
-    if (ptr.dirty && ptr.inside && !drag.on) { const h = pick(); B.liftTo = h === "edition" ? 1 : 0; if (h === "edition") wake(); }
+    if (ptr.dirty && ptr.inside && !drag.on) {
+      const h = pick();
+      if (!(WALK && EXPLORE() && S.beat === "edition")) B.liftTo = h === "edition" ? 1 : 0;
+      if (h === "edition") wake();
+      if (WALK && EXPLORE() && H.tip) {
+        const name = h ? (A[h] ? `${H.agents[h].name}, ${H.agents[h].role}` : { edition: "The edition: open the issue", table: "The edition", door: "The doorway: the Evidence Map", plaque: "How it's made" }[h]) : "";
+        H.tip(name, ptr.cx, ptr.cy);
+      }
+    }
     if (ptr.dirty && ptr.inside && !drag.on && (WALK || PLACE)) { ptr.dirty = false; canvas.classList.toggle("pointing", !!pick()); }
     else if (ptr.dirty && ptr.inside && !drag.on) {
       ptr.dirty = false;
@@ -1231,6 +1280,7 @@ async function build() {
     C.yaw = damp(C.yaw, drag.yaw + lookX * 0.07 + driftT, rate, dt);
     C.pitch = damp(C.pitch, BASE.pitch + drag.pitch - lookY * 0.025, rate, dt);
     if (S.opening) { /* walking up to the edition */ }
+    else if (WALK && EXPLORE()) Object.assign(to, poseFor(S.beat));
     else if (WALK) Object.assign(to, poseAt(S.p));
     else if (PLACE) Object.assign(to, placePose());
     ["r", "x", "y", "z"].forEach(p => { C[p] = damp(C[p], to[p], calm ? 30 : WALK ? 5.5 : PLACE ? 1.9 : 2.4, dt); });
