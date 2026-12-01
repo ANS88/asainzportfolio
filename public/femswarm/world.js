@@ -157,6 +157,7 @@ function room(scene, T, shadows) {
   jamb.moveTo(-2.32, 0); jamb.lineTo(-2.32, 4); jamb.absarc(0, 4, 2.32, Math.PI, 0, true); jamb.lineTo(2.32, 0); jamb.lineTo(2, 0); jamb.lineTo(2, 4);
   jamb.absarc(0, 4, 2, 0, Math.PI, false); jamb.lineTo(-2, 0); jamb.closePath();
   add(new THREE.ExtrudeGeometry(jamb, { depth: 0.4, bevelEnabled: false, curveSegments: 40 }), new THREE.MeshLambertMaterial({ color: 0xFAF8F4 }), 0, 0, Z1 - 0.05);
+  entrance(scene, add, ashlar);
   // tall arched windows on the left wall, blind arches on the right
   const win = new THREE.Shape();
   win.moveTo(-0.5, 0); win.lineTo(-0.5, 1.5); win.absarc(0, 1.5, 0.5, Math.PI, 0, true); win.lineTo(0.5, 0); win.closePath();
@@ -168,6 +169,73 @@ function room(scene, T, shadows) {
     l.rotation.y = Math.PI / 2;
     const r = add(winGeo, blind, NAVE - 0.01, 1.7, z);
     r.rotation.y = -Math.PI / 2;
+  }
+}
+
+// the entrance wall, behind the visitor: a great double door of oak boards and iron straps, shut, in a stepped stone
+// arch, under a round window with stone tracery. It closes the hall, so a reader who turns right round finds a wall.
+function entrance(scene, add, ashlar) {
+  const arch = (r, h) => { const s = new THREE.Path(); s.moveTo(-r, 0); s.lineTo(-r, h); s.absarc(0, h, r, Math.PI, 0, true); s.lineTo(r, 0); s.closePath(); return s; };
+  const GATE = 1.5, SPRING = 3.1, EYE = { y: 6.55, r: 1.05 };
+  const wall = new THREE.Shape();
+  wall.moveTo(-NAVE, 0); wall.lineTo(NAVE, 0); wall.lineTo(NAVE, 4); wall.absarc(0, 4, NAVE, 0, Math.PI, false); wall.closePath();
+  const eye = new THREE.Path(); eye.absarc(0, EYE.y, EYE.r, 0, Math.PI * 2, true);
+  wall.holes.push(arch(GATE, SPRING), eye);
+  add(new THREE.ShapeGeometry(wall, 48), ashlar(0xF1ECE5, 1, 1), 0, 0, Z0).rotation.y = Math.PI;   // facing into the hall
+  // the stepped arch: two orders of stone round the door
+  const ring = (r0, r1) => {
+    const s = new THREE.Shape();
+    s.moveTo(-r1, 0); s.lineTo(-r1, SPRING); s.absarc(0, SPRING, r1, Math.PI, 0, true); s.lineTo(r1, 0); s.lineTo(r0, 0); s.lineTo(r0, SPRING);
+    s.absarc(0, SPRING, r0, 0, Math.PI, false); s.lineTo(-r0, 0); s.closePath();
+    return s;
+  };
+  add(new THREE.ExtrudeGeometry(ring(GATE, GATE + 0.28), { depth: 0.32, bevelEnabled: false, curveSegments: 40 }), new THREE.MeshLambertMaterial({ color: 0xFAF8F4 }), 0, 0, Z0 - 0.32);
+  add(new THREE.ExtrudeGeometry(ring(GATE + 0.28, GATE + 0.52), { depth: 0.16, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.02, bevelSegments: 2, curveSegments: 40 }),
+    new THREE.MeshLambertMaterial({ color: 0xF2EDE6 }), 0, 0, Z0 - 0.16);
+  // the doors: oak boards, set back in the opening
+  const planks = canvasTexture(256, 512, (g, w, h) => {
+    const base = g.createLinearGradient(0, 0, w, 0);
+    base.addColorStop(0, "#7E5F45"); base.addColorStop(0.5, "#8C6B4F"); base.addColorStop(1, "#7A5B42");
+    g.fillStyle = base; g.fillRect(0, 0, w, h);
+    let s = 7;
+    const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+    for (let b = 0; b < 4; b++) {
+      const x0 = b * w / 4;
+      g.fillStyle = `rgba(${b % 2 ? "60,40,25" : "255,235,210"},${0.05 + rnd() * 0.05})`; g.fillRect(x0, 0, w / 4, h);
+      g.strokeStyle = "rgba(55,36,22,.22)"; g.lineWidth = 1;
+      for (let n = 0; n < 9; n++) {   // the grain runs down each board
+        const gx = x0 + 6 + rnd() * (w / 4 - 12), amp = 1 + rnd() * 3;
+        g.beginPath(); for (let y = 0; y <= h; y += 16) g.lineTo(gx + Math.sin(y / (40 + n * 7) + b) * amp, y); g.stroke();
+      }
+      g.fillStyle = "rgba(40,26,15,.75)"; g.fillRect(x0, 0, 2, h);   // the joint between boards
+    }
+  }, [0.9, 0.34]);
+  const oak = new THREE.MeshStandardMaterial({ color: 0xFFFFFF, map: planks, roughness: 0.62, envMapIntensity: 0.35 });
+  const leaves = new THREE.Shape(); leaves.moveTo(-GATE, 0); leaves.lineTo(-GATE, SPRING); leaves.absarc(0, SPRING, GATE, Math.PI, 0, true); leaves.lineTo(GATE, 0); leaves.closePath();
+  add(new THREE.ExtrudeGeometry(leaves, { depth: 0.1, bevelEnabled: false, curveSegments: 40 }), oak, 0, 0, Z0 + 0.02);
+  const iron = new THREE.MeshStandardMaterial({ color: 0x3A3530, roughness: 0.5, metalness: 0.6, envMapIntensity: 0.6 });
+  add(new THREE.BoxGeometry(0.026, SPRING + GATE - 0.02, 0.02), iron, 0, (SPRING + GATE) / 2, Z0 + 0.01);   // where the two leaves meet
+  const studs = new THREE.InstancedMesh(new THREE.SphereGeometry(0.018, 8, 6), iron, 3 * 2 * 8);
+  const m4 = new THREE.Matrix4();
+  let n = 0;
+  [0.55, 1.6, 2.65].forEach(y => [-1, 1].forEach(s => {
+    add(new THREE.BoxGeometry(1.3, 0.075, 0.02), iron, s * 0.76, y, Z0 + 0.008);   // the straps, studded
+    for (let i = 0; i < 8; i++) { m4.makeTranslation(s * (0.16 + i * 0.17), y, Z0 - 0.004); studs.setMatrixAt(n++, m4); }
+  }));
+  scene.add(studs);
+  [-1, 1].forEach(s => {   // ring pulls on round plates
+    add(new THREE.CylinderGeometry(0.07, 0.07, 0.012, 24), iron, s * 0.2, 1.38, Z0 - 0.004).rotation.x = Math.PI / 2;
+    add(new THREE.TorusGeometry(0.085, 0.011, 8, 32), iron, s * 0.2, 1.3, Z0 - 0.02);
+  });
+  // the round window: light through stone tracery
+  add(new THREE.CircleGeometry(EYE.r, 64), new THREE.MeshBasicMaterial({ color: 0xFFFBF3, fog: false }), 0, EYE.y, Z0 + 0.03).rotation.y = Math.PI;
+  const tracery = new THREE.MeshLambertMaterial({ color: 0xF7F3EC });
+  add(new THREE.TorusGeometry(EYE.r, 0.07, 10, 72), tracery, 0, EYE.y, Z0 - 0.04);
+  add(new THREE.TorusGeometry(EYE.r + 0.16, 0.1, 10, 72), new THREE.MeshLambertMaterial({ color: 0xF2EDE6 }), 0, EYE.y, Z0 - 0.06);
+  add(new THREE.TorusGeometry(0.36, 0.05, 10, 48), tracery, 0, EYE.y, Z0 - 0.03);
+  for (let i = 0; i < 8; i++) {
+    const a = i * Math.PI / 4, r = (0.36 + EYE.r) / 2;
+    add(new THREE.BoxGeometry(0.05, EYE.r - 0.36, 0.05), tracery, Math.sin(a) * r, EYE.y + Math.cos(a) * r, Z0 - 0.03).rotation.z = -a;
   }
 }
 
@@ -1087,7 +1155,9 @@ async function build() {
   candleLight.position.set(0, 1.25, 0.3);
   const coronaLight = new THREE.PointLight(0xFFEBD2, 4, 9, 1.8);
   coronaLight.position.set(0, 5.0, -5);
-  scene.add(doorLight, candleLight, coronaLight);
+  const eyeLight = new THREE.PointLight(0xFFF4E6, 9, 9, 1.6);   // daylight from the round window over the entrance, which stops short of the table
+  eyeLight.position.set(0, 5.2, Z0 - 1.6);
+  scene.add(doorLight, candleLight, coronaLight, eyeLight);
 
   room(scene, T, shadows);
   const furnished = furnish(scene, T, shadows);
@@ -1133,6 +1203,7 @@ async function build() {
     const pad = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.6), new THREE.MeshBasicMaterial({ map: T.glow, color: 0xFFF6E8, transparent: true, opacity: Math.min(0.5, 0.08 + n / 24), depthWrite: false, blending: THREE.AdditiveBlending }));
     pad.rotation.x = -Math.PI / 2; pad.position.set(papers.position.x, TABLE_Y + 0.003, 0.18);
     const obj = emblem(k, t);
+    obj.userData.owner = k;
     obj.position.set(x + 0.4 * d, TABLE_Y, 0.08);
     obj.rotation.y = -d * 0.35;   // turned a little toward the middle of the table
     const wine = wineGlass(t.t5);
@@ -1197,6 +1268,78 @@ async function build() {
   const BASE = { yaw: 0, pitch: 0.012, r: 9.3, x: 0, y: 1.95, z: -2.2 };   // orbiting a point above the middle of the table
   const C = { ...BASE }, to = { ...BASE };
   const drag = { yaw: 0, pitch: 0, on: false, sx: 0, sy: 0, moved: 0, id: null };
+  // exploring the home page, the reader moves freely: drag turns all the way round, scroll or pinch comes closer (and
+  // walks on past what she looks at), right-drag or two fingers slide, double-click or double-tap goes to anything.
+  // F is the point she looks at while she does; the camera never leaves the room.
+  const FREE = () => WALK && EXPLORE();
+  const F = { on: false, x: 0, y: 0, z: 0, r: 1 }, MINR = 0.45, MAXR = 13;
+  const ceil = x => 4 + Math.sqrt(Math.max(0, NAVE * NAVE - x * x)) - 0.5;
+  const roomIn = (x, y, z) => Math.abs(x) < NAVE - 0.5 && y > 0.25 && y < ceil(x) && z > Z1 + 0.6 && z < Z0 - 0.4;
+  const inTable = (x, y, z) => Math.abs(x) < HALF + 0.15 && Math.abs(z) < 0.75 && y < TABLE_Y + 0.12;   // never inside the table: rise above it
+  // how far the camera can stand back from the point along this direction before it would leave the room
+  const fit = (x, y, z, dx, dy, dz, r) => {
+    if (!roomIn(x, y, z)) return r;
+    for (let i = 1; i <= 48; i++) { const t = r * i / 48; if (!roomIn(x + dx * t, y + dy * t, z + dz * t)) return Math.max(0.05, r * (i - 1) / 48); }
+    return r;
+  };
+  const keepIn = () => {
+    F.x = THREE.MathUtils.clamp(F.x, -(NAVE - 0.6), NAVE - 0.6);
+    F.y = THREE.MathUtils.clamp(F.y, 0.2, 7.6);
+    F.z = THREE.MathUtils.clamp(F.z, Z1 + 0.7, Z0 - 0.5);
+    if (inTable(F.x, F.y, F.z)) F.y = TABLE_Y + 0.12;
+  };
+  function enterFree() {
+    if (F.on) return;
+    Object.assign(F, { on: true, x: C.x, y: C.y, z: C.z, r: C.r });   // from wherever the camera is now
+    if (H.freeView) H.freeView(true);
+  }
+  function unfree() {
+    F.on = false;
+    C.yaw = Math.atan2(Math.sin(C.yaw), Math.cos(C.yaw));   // come back the short way round
+    drag.yaw = 0; drag.pitch = 0;
+    if (H.freeView) H.freeView(false);
+  }
+  const ahead = () => { const cp = Math.cos(C.pitch); return [-Math.sin(C.yaw) * cp, -Math.sin(C.pitch), -Math.cos(C.yaw) * cp]; };
+  function zoomBy(f, toward) {
+    enterFree();
+    if (toward && f < 1) {   // coming closer to what the pointer is on, not just to the middle of the view
+      F.x += (toward.x - F.x) * (1 - f); F.y += (toward.y - F.y) * (1 - f); F.z += (toward.z - F.z) * (1 - f); keepIn();
+    }
+    const nr = F.r * f;
+    if (nr < MINR) {   // already close: walk on, in the direction she is looking
+      const [ax, ay, az] = ahead(), step = F.r - nr;
+      F.x += ax * step; F.y += ay * step; F.z += az * step; F.r = MINR; keepIn();
+    } else F.r = Math.min(MAXR, nr);
+    wake();
+  }
+  function slide(dx, dy) {
+    enterFree();
+    const e = camera.matrixWorld.elements, s = (F.r + 0.6) * 0.0016;
+    F.x += (-e[0] * dx + e[4] * dy) * s; F.y += (-e[1] * dx + e[5] * dy) * s; F.z += (-e[2] * dx + e[6] * dy) * s;
+    keepIn(); wake();
+  }
+  // double-click: go to whatever is under the pointer; the floor means walk there
+  const solid = h => { const o = h.object, m = o.material; return o.isMesh && o.visible && m && m.visible !== false && m.blending !== THREE.AdditiveBlending && !(m.transparent && m.opacity < 0.3); };
+  const under = (cx, cy) => {
+    const r = canvas.getBoundingClientRect();
+    ray.setFromCamera(new THREE.Vector2(((cx - r.left) / r.width) * 2 - 1, -(((cy - r.top) / r.height) * 2 - 1)), camera);
+    return ray.intersectObjects(scene.children, true).find(solid);
+  };
+  let aim = { t: 0, x: -1, y: -1, p: null };   // the point under the pointer, kept briefly so a fast scroll does not cast a ray per tick
+  const aimAt = (cx, cy) => {
+    const now = performance.now();
+    if (now - aim.t > 200 || Math.hypot(cx - aim.x, cy - aim.y) > 4) { const h = under(cx, cy); aim = { t: now, x: cx, y: cy, p: h ? h.point.clone() : null }; }
+    return aim.p;
+  };
+  function goTo(cx, cy) {
+    const h = under(cx, cy);
+    if (!h) return;
+    enterFree();
+    const p = h.point, up = h.face ? h.face.normal.clone().transformDirection(h.object.matrixWorld).y : 0;
+    if (up > 0.8 && p.y < 0.1) Object.assign(F, { x: p.x, y: 1.35, z: p.z, r: 1.8 });
+    else Object.assign(F, { x: p.x, y: p.y, z: p.z, r: THREE.MathUtils.clamp(camera.position.distanceTo(p) * 0.4, 0.7, 2.6) });
+    keepIn(); wake();
+  }
   const ptr = { x: 0, y: 0, inside: false, dirty: false, ndc: new THREE.Vector2(), last: performance.now() };
   const resize = () => {
     const w = art.clientWidth, h = art.clientHeight;
@@ -1369,30 +1512,68 @@ async function build() {
     ptr.ndc.set(ptr.x, ptr.y); ptr.dirty = true; ptr.last = performance.now();
   };
   canvas.addEventListener("pointerenter", e => { ptr.inside = e.pointerType !== "touch"; });
+  const fingers = new Map(), pinch = { d: 1, r: 1, mx: 0, my: 0 };
+  const two = () => { const [p, q] = [...fingers.values()]; return { d: Math.hypot(p.x - q.x, p.y - q.y) || 1, mx: (p.x + q.x) / 2, my: (p.y + q.y) / 2 }; };
   canvas.addEventListener("pointermove", e => {
     setPtr(e);
+    if (fingers.has(e.pointerId)) fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (FREE() && fingers.size >= 2) {   // two fingers: pinch to come closer, move together to slide
+      const t = two();
+      const nr = THREE.MathUtils.clamp(pinch.r * pinch.d / t.d, MINR, MAXR), p = nr < F.r ? aimAt(t.mx, t.my) : null;
+      if (p) { const f = 1 - nr / F.r; F.x += (p.x - F.x) * f; F.y += (p.y - F.y) * f; F.z += (p.z - F.z) * f; keepIn(); }   // toward what the fingers hold
+      F.r = nr;
+      slide(t.mx - pinch.mx, t.my - pinch.my); pinch.mx = t.mx; pinch.my = t.my;
+      return;
+    }
     if (drag.on && e.pointerId === drag.id) {
       const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
       drag.moved = Math.max(drag.moved, Math.hypot(dx, dy));
-      const wide = WALK && EXPLORE() ? 1.1 : 0.5;   // exploring, you can look further round the hall
-      drag.yaw = THREE.MathUtils.clamp(drag.yaw0 - dx * 0.0035, -wide, wide);
-      drag.pitch = THREE.MathUtils.clamp(drag.pitch0 + dy * 0.002, -0.1, 0.16);
+      if (drag.slide) { slide(e.clientX - drag.lx, e.clientY - drag.ly); drag.lx = e.clientX; drag.ly = e.clientY; }
+      else if (FREE()) {   // all the way round, and from the floor's eye to looking down on the table
+        if (drag.moved > 6) enterFree();   // she is exploring now: the title card steps aside
+        drag.yaw = drag.yaw0 - dx * 0.0055;
+        drag.pitch = THREE.MathUtils.clamp(drag.pitch0 + dy * 0.004, -0.75, 1.25);
+      } else {
+        drag.yaw = THREE.MathUtils.clamp(drag.yaw0 - dx * 0.0035, -0.5, 0.5);
+        drag.pitch = THREE.MathUtils.clamp(drag.pitch0 + dy * 0.002, -0.1, 0.16);
+      }
       if (drag.moved > 6) art.classList.add("dragging");
     }
     wake();
   });
   canvas.addEventListener("pointerdown", e => {
     setPtr(e);
-    Object.assign(drag, { on: true, sx: e.clientX, sy: e.clientY, moved: 0, id: e.pointerId, yaw0: drag.yaw, pitch0: drag.pitch });
+    fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (FREE() && fingers.size === 2) { enterFree(); Object.assign(pinch, two(), { r: F.r }); drag.moved = 99; return; }
+    Object.assign(drag, { on: true, sx: e.clientX, sy: e.clientY, lx: e.clientX, ly: e.clientY, moved: 0, id: e.pointerId, yaw0: drag.yaw, pitch0: drag.pitch,
+      slide: FREE() && (e.button === 2 || e.shiftKey) });
     if (e.pointerType !== "touch") canvas.setPointerCapture(e.pointerId);
   });
+  canvas.addEventListener("contextmenu", e => { if (FREE()) e.preventDefault(); });   // the right button slides
+  canvas.addEventListener("wheel", e => {
+    if (!FREE()) return;
+    e.preventDefault();
+    const d = (e.deltaMode === 1 ? 16 : 1) * e.deltaY * (e.ctrlKey ? 4 : 1);   // a trackpad pinch arrives as ctrl + wheel
+    zoomBy(Math.exp(THREE.MathUtils.clamp(d, -150, 150) * 0.0016), d < 0 ? aimAt(e.clientX, e.clientY) : null);
+  }, { passive: false });
+  canvas.addEventListener("dblclick", e => { if (FREE()) goTo(e.clientX, e.clientY); });
+  let lastTap = { t: 0, x: 0, y: 0 };
   const end = e => {
     if (!drag.on || e.pointerId !== drag.id) return;
     drag.on = false;
     art.classList.remove("dragging");
     if (drag.moved <= 6) {   // a tap or click, not a drag
       const k = pick();
-      if (WALK && EXPLORE() && H.select) { H.select(k ? ({ table: "edition", plaque: "how" }[k] || k) : null); return; }
+      if (FREE() && H.select) {
+        if (e.pointerType === "touch") {   // a second tap, quickly, in the same place: go there
+          const now = performance.now(), near = Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 30;
+          if (now - lastTap.t < 330 && near) { lastTap.t = 0; goTo(e.clientX, e.clientY); return; }
+          lastTap = { t: now, x: e.clientX, y: e.clientY };
+        }
+        if (k) H.select({ table: "edition", plaque: "how" }[k] || k);
+        else if (S.beat && S.beat !== "arrive") { enterFree(); S.keep = true; H.select(null); }   // close her card; stay where you are
+        return;
+      }
       if (k === "edition") { openEdition(); return; }
       const beat = WALK && k && document.getElementById(`walk-${k === "table" ? "wells" : k}`);
       if (beat) beat.scrollIntoView({ behavior: still() ? "auto" : "smooth" });
@@ -1403,8 +1584,24 @@ async function build() {
       else if (k) { S.pinned = true; clearTimeout(S.timer); focus(k === "door" ? "table" : k); } else if (S.active) relax();
     }
   };
-  canvas.addEventListener("pointerup", end);
-  canvas.addEventListener("pointercancel", e => { drag.on = false; art.classList.remove("dragging"); });
+  canvas.addEventListener("pointerup", e => {
+    fingers.delete(e.pointerId);
+    if (FREE() && fingers.size === 1 && drag.moved >= 99) {   // one finger left after a pinch: carry on turning from here
+      const [[id, p]] = [...fingers.entries()];
+      Object.assign(drag, { on: true, id, sx: p.x, sy: p.y, lx: p.x, ly: p.y, yaw0: drag.yaw, pitch0: drag.pitch, slide: false });
+      return;
+    }
+    end(e);
+  });
+  canvas.addEventListener("pointercancel", e => { fingers.delete(e.pointerId); drag.on = false; art.classList.remove("dragging"); });
+  // the keyboard: arrows turn and walk, + and - come closer and step back
+  if (WALK) addEventListener("keydown", e => {
+    if (!FREE() || e.altKey || e.metaKey || e.ctrlKey || (e.target.closest && e.target.closest("input, textarea, select, main > section:not(.walk), .beat-card"))) return;
+    const turn = { ArrowLeft: 0.2, ArrowRight: -0.2 }[e.key], step = { ArrowUp: 0.8, "+": 0.8, "=": 0.8, ArrowDown: 1.25, "-": 1.25 }[e.key];
+    if (turn) { drag.yaw += turn; wake(); } else if (step) zoomBy(step); else return;
+    e.preventDefault();
+  });
+  H.keepView = () => { enterFree(); S.keep = true; };   // closing a card leaves the reader where she is
   canvas.addEventListener("pointerleave", e => {
     ptr.inside = false; ptr.x = ptr.y = 0; if (S.beat !== "edition") B.liftTo = 0; if (H.tip) H.tip("");
     if (e.pointerType !== "touch" && !S.pinned) intend(null, 280);
@@ -1441,7 +1638,13 @@ async function build() {
       if (!(WALK && EXPLORE() && S.beat === "edition")) B.liftTo = h === "edition" ? 1 : 0;
       if (h === "edition") wake();
       if (WALK && EXPLORE() && H.tip) {
-        const name = h ? (A[h] ? `${H.agents[h].name}, ${H.agents[h].role}` : { edition: "The edition: open the issue", table: "The edition", door: "The doorway: the Evidence Map", plaque: "How it's made" }[h]) : "";
+        let name = h ? (A[h] ? `${H.agents[h].name}, ${H.agents[h].role}` : { edition: "The edition: open the issue", table: "The edition", door: "The doorway: the Evidence Map", plaque: "How it's made" }[h]) : "";
+        // pointing at the object on her desk names it, in her persona's words
+        const o = h && ray.intersectObjects(ORDER.map(k => A[k].obj), true)[0];
+        let own = o && o.object;
+        while (own && !own.userData.owner) own = own.parent;
+        const desk = own && H.agents[own.userData.owner].desk;
+        if (desk) name = `On ${H.agents[own.userData.owner].name}'s desk: ${desk.charAt(0).toLowerCase()}${desk.slice(1)}`;
         H.tip(name, ptr.cx, ptr.cy);
       }
     }
@@ -1459,19 +1662,26 @@ async function build() {
     }
     // camera
     const lookX = ptr.inside && !drag.on ? ptr.x : 0, lookY = ptr.inside && !drag.on ? ptr.y : 0;
-    const driftT = calm ? 0 : Math.sin(time * 0.09) * 0.05 * Math.min(1, (now - ptr.last) / 6000);
-    const rate = calm ? 30 : 3.2;
-    C.yaw = damp(C.yaw, drag.yaw + lookX * 0.07 + driftT, rate, dt);
+    const lean = F.on ? 0.02 : 0.07;   // the view follows the pointer a little; less once the reader is steering
+    const driftT = calm || F.on ? 0 : Math.sin(time * 0.09) * 0.05 * Math.min(1, (now - ptr.last) / 6000);
+    const rate = calm ? 30 : FREE() ? 6 : 3.2;
+    C.yaw = damp(C.yaw, drag.yaw + lookX * lean + driftT, rate, dt);
     C.pitch = damp(C.pitch, BASE.pitch + drag.pitch - lookY * 0.025, rate, dt);
     if (S.opening) { /* walking up to the edition */ }
-    else if (WALK && EXPLORE()) Object.assign(to, poseFor(S.beat));
+    else if (FREE()) Object.assign(to, F.on ? { x: F.x, y: F.y, z: F.z, r: F.r } : poseFor(S.beat));
     else if (WALK) Object.assign(to, poseAt(S.p));
     else if (PLACE) Object.assign(to, placePose());
     ["r", "x", "y", "z"].forEach(p => { C[p] = damp(C[p], to[p], calm ? 30 : WALK ? 5.5 : PLACE ? 1.9 : 2.4, dt); });
-    camera.position.set(C.x + C.r * Math.sin(C.yaw) * Math.cos(C.pitch), C.y + C.r * Math.sin(C.pitch), C.z + C.r * Math.cos(C.yaw) * Math.cos(C.pitch));
+    {
+      const cp = Math.cos(C.pitch), dx = Math.sin(C.yaw) * cp, dy = Math.sin(C.pitch), dz = Math.cos(C.yaw) * cp;
+      const r = FREE() ? fit(C.x, C.y, C.z, dx, dy, dz, C.r) : C.r;   // exploring, the walls stop the camera
+      camera.position.set(C.x + r * dx, C.y + r * dy, C.z + r * dz);
+      if (FREE() && inTable(camera.position.x, camera.position.y, camera.position.z)) camera.position.y = TABLE_Y + 0.12;
+    }
     camera.lookAt(C.x, C.y, C.z);
     // agents
-    let moving = ["r", "x", "y", "z"].some(p => Math.abs(C[p] - to[p]) > 0.001) || Math.abs(C.yaw - drag.yaw - lookX * 0.07 - driftT) > 0.0005;
+    let moving = ["r", "x", "y", "z"].some(p => Math.abs(C[p] - to[p]) > 0.001) || Math.abs(C.yaw - drag.yaw - lookX * lean - driftT) > 0.0005
+      || Math.abs(C.pitch - BASE.pitch - drag.pitch + lookY * 0.025) > 0.0005;
     ORDER.forEach(k => {
       const a = A[k];
       a.due = a.due.filter(([t, fn]) => (t <= now ? (fn(), false) : true));
@@ -1531,7 +1741,9 @@ async function build() {
   if (WALK) {
     S.p = H.progress || 0;
     Object.assign(C, poseAt(S.p)); Object.assign(to, poseAt(S.p));
-    H.onBeat = walkTo; walkTo(H.beat || "arrive");
+    // choosing a thing (or going back to the start) takes the camera to its view; closing a card keeps the reader's own
+    H.onBeat = b => { if (FREE()) { if (!S.keep) unfree(); S.keep = false; } walkTo(b); };
+    walkTo(H.beat || "arrive");
     H.onProgress = p => { S.p = p; wake(); };
   }
   // a new place without a page load: the camera walks from where it is, and the next agent turns to the visitor
