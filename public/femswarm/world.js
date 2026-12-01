@@ -546,53 +546,87 @@ const fabric = c => new THREE.MeshPhysicalMaterial({ color: c, roughness: 0.92, 
 const glaze = c => new THREE.MeshPhysicalMaterial({ color: c, roughness: 0.42, clearcoat: 0.35, clearcoatRoughness: 0.45, envMapIntensity: 0.7 });
 const ellipsoid = (sx, sy, sz, mat, seg = 56) => { const m = new THREE.Mesh(new THREE.SphereGeometry(1, seg, Math.round(seg * 0.7)), mat); m.scale.set(sx, sy, sz); return m; };
 
-// the head, sculpted from one sphere: a fuller cranium, a jaw that narrows to the chin, a softly flattened face,
-// cheeks, and a nose grown out of it, so the light runs over it in one smooth surface
-function sculptHead(x, y, z) {
+/* ---------- the agents as carved busts ----------
+   Each agent is one sculpture, the way a hall like this would hold them: marble, or bronze where her portrait's skin is
+   deep, tinted in her colours. The face is carved, not painted: eye sockets with lidded eyes and an incised iris, a
+   brow, a nose with nostrils, lips with a parted line, cheekbones, a chin. Hair is carved in grooved masses, clothes
+   in folds. Every surface is one displaced mesh, so the light runs over it like stone. */
+const gs = (x, y, cx, cy, sx, sy) => Math.exp(-(((x - cx) / sx) ** 2) - (((y - cy) / sy) ** 2));
+const smooth = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+// the head, in unit sphere coordinates (x right, y up, z toward the viewer), carved, then scaled to her proportions
+function carveHead(x, y, z) {
   let X = x, Yy = y, Z = z;
-  if (Yy < 0) { const j = Math.pow(-Yy, 1.6); X *= 1 - 0.24 * j; Z *= 1 - 0.1 * j; }   // jaw to chin
-  if (Z < 0) Z *= 1.1;                                                                  // the back of the head
-  if (Yy > 0.25) X *= 1 + 0.04 * (Yy - 0.25);                                          // a broad brow
-  const front = Math.max(0, Z);
-  Z += 0.06 * front * Math.exp(-((Math.abs(X) - 0.5) ** 2) / 0.04 - ((Yy + 0.15) ** 2) / 0.05);   // cheeks
-  Z += 0.16 * front * Math.exp(-(X * X) / 0.006 - ((Yy + 0.1) ** 2) / 0.03);                      // the nose
+  if (Yy < 0) { const j = Math.pow(-Yy, 1.5); X *= 1 - 0.26 * j; Z *= 1 - 0.08 * j; }   // the jaw narrowing to the chin
+  if (Z < 0) Z *= 1.12;                                                                 // the back of the skull
+  X *= 1 - 0.06 * smooth(0.3, 0.9, Math.abs(Z)) * (Z > 0 ? 1 : 0);                      // a face flatter than the skull
+  const f = smooth(0.05, 0.55, z);                                                      // features live on the front
+  let d = 0;
+  [-1, 1].forEach(s => {
+    const ex = s * 0.34, ey = 0.04;
+    d -= 0.1 * gs(X, Yy, ex, ey, 0.2, 0.13);          // the eye socket
+    d += 0.085 * gs(X, Yy, ex, ey - 0.005, 0.12, 0.07); // the eye, lidded
+    d -= 0.018 * gs(X, Yy, ex, ey + 0.085, 0.15, 0.022); // the crease of the upper lid
+    d += 0.012 * gs(X, Yy, ex, ey - 0.07, 0.12, 0.02);   // the lower lid
+    d -= 0.014 * gs(X, Yy, ex, ey, 0.038, 0.036);        // the iris, incised
+    d -= 0.012 * gs(X, Yy, ex, ey, 0.014, 0.014);        // and the pupil
+    d += 0.05 * gs(X, Yy, s * 0.32, 0.23, 0.26, 0.07);   // the brow
+    d += 0.045 * gs(X, Yy, s * 0.46, -0.14, 0.15, 0.12); // the cheekbone
+    d += 0.03 * gs(X, Yy, s * 0.1, -0.34, 0.055, 0.045); // the wing of the nostril
+    d -= 0.02 * gs(X, Yy, s * 0.21, -0.55, 0.035, 0.04); // the corner of the mouth
+    d -= 0.012 * gs(X, Yy, s * 0.25, -0.42, 0.04, 0.12); // the line from nose to mouth
+  });
+  // the nose: a ridge from the brow, growing toward the tip
+  const ridge = Math.exp(-(X * X) / 0.0045) * (Yy < 0.14 && Yy > -0.33 ? 0.05 + 0.12 * (0.14 - Yy) / 0.47 : 0) * smooth(-0.36, -0.3, Yy);
+  d += ridge + 0.055 * gs(X, Yy, 0, -0.31, 0.075, 0.065);
+  d -= 0.03 * gs(X, Yy, 0, -0.39, 0.1, 0.025);          // beneath the nose
+  d += 0.02 * gs(X, Yy, 0, 0.19, 0.09, 0.08);           // between the brows
+  d += 0.038 * gs(X, Yy, 0, -0.5, 0.19, 0.04);          // the upper lip
+  d += 0.045 * gs(X, Yy, 0, -0.6, 0.16, 0.045);         // the lower lip
+  d -= 0.03 * gs(X, Yy, 0, -0.545, 0.2, 0.011);         // the line of the mouth
+  d += 0.055 * gs(X, Yy, 0, -0.8, 0.17, 0.1);           // the chin
+  Z += d * f * 1.35;   // carved deep enough to read from across the hall
   return [X * HEAD.rx, Yy * HEAD.ry, Z * HEAD.rz];
 }
-function headGeometry() {
-  const g = new THREE.SphereGeometry(1, 72, 56), pos = g.attributes.position;
-  for (let i = 0; i < pos.count; i++) pos.setXYZ(i, ...sculptHead(pos.getX(i), pos.getY(i), pos.getZ(i)));
-  g.computeVertexNormals();
-  return g;
+function displaced(geo, fn) {
+  const p = geo.attributes.position, v = new THREE.Vector3();
+  for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); p.setXYZ(i, ...fn(v.x, v.y, v.z)); }
+  geo.computeVertexNormals();
+  return geo;
 }
-
-// the face's features, drawn flat, wrapped onto the sculpted head as if projected from in front
-function faceGeometry() {
-  const g = new THREE.PlaneGeometry(1, 1, 28, 28), pos = g.attributes.position, uv = g.attributes.uv;
-  for (let i = 0; i < pos.count; i++) {
-    const px = 70 + uv.getX(i) * 60, py = 66 + (1 - uv.getY(i)) * 60;   // FACE_BOX in portraits.py
-    const u = (px - 100) / 31, v = (py - 94) / 37, d = u * u + v * v;
-    const [X, Yy, Z] = sculptHead(u, -v, d < 1 ? Math.sqrt(1 - d) : 0);   // the same surface as the head, a hair in front of it
-    pos.setXYZ(i, X * 1.008, Yy * 1.008, Z * 1.012 + 0.003);
-  }
-  g.computeVertexNormals();
-  return g;
+// a grain for stone and bronze: fine, irregular, felt only where the light grazes
+let STONE_GRAIN = null;
+const grain = () => STONE_GRAIN || (STONE_GRAIN = canvasTexture(256, 256, (g, w, h) => {
+  const d = g.createImageData(w, h);
+  for (let i = 0; i < w * h; i++) { const n = 128 + (Math.random() - 0.5) * 70; d.data[i * 4] = d.data[i * 4 + 1] = d.data[i * 4 + 2] = n; d.data[i * 4 + 3] = 255; }
+  g.putImageData(d, 0, 0);
+}, [6, 6]));
+// her material: marble where her portrait's skin is light, bronze where it is deep, in her colour either way
+function carvedMaterial(color, deepSkin, tone = 1) {
+  const c = new THREE.Color(color).multiplyScalar(tone);
+  return deepSkin
+    ? new THREE.MeshPhysicalMaterial({ color: c, metalness: 0.55, roughness: 0.4, clearcoat: 0.25, clearcoatRoughness: 0.5, bumpMap: grain(), bumpScale: 0.6, envMapIntensity: 0.9 })
+    : new THREE.MeshPhysicalMaterial({ color: c.multiplyScalar(0.9), metalness: 0, roughness: 0.5, clearcoat: 0.1, clearcoatRoughness: 0.4, sheen: 0.15, sheenColor: new THREE.Color(0xFFFFFF),
+        bumpMap: grain(), bumpScale: 0.35, envMapIntensity: 0.42 });   // marble: kept below white, so the carving holds its shadows
 }
 
 function bust(k, c, faceTex) {
-  const skin = clay(c.skin), hair = glaze(c.hair), cloth = fabric(c.cloth), trim = fabric(c.trim), accent = glaze(c.accent);
-  // the torso: the portrait's shoulder line, smoothed and turned on a lathe, then shaped: square shoulders, a chest,
-  // and a flatter back, in one surface
+  const deep = new THREE.Color(c.skin).getHSL({}).l < 0.6;
+  const skin = carvedMaterial(c.skin, deep), hair = carvedMaterial(c.hair, deep, deep ? 1.15 : 1), cloth = carvedMaterial(c.cloth, deep, deep ? 1.1 : 1);
+  const trim = carvedMaterial(c.trim, deep, deep ? 0.85 : 1), accent = carvedMaterial(c.accent, deep);
+  // the torso: shoulders turned from the portrait's line, then carved with drapery folds that deepen toward the base
   const prof = [[0.47, Y(200) - 0.05], [0.465, Y(186)], [0.44, Y(176)], [0.39, Y(166)], [0.32, Y(158)], [0.24, Y(152)], [0.15, Y(148.5)], [0.075, Y(146.8)], [0.001, Y(146)]];
   const curve = new THREE.SplineCurve(prof.map(([r, y]) => new THREE.Vector2(r, y)));
-  const torso = new THREE.LatheGeometry(curve.getPoints(40), 72), tp = torso.attributes.position;
+  const torso = new THREE.LatheGeometry(curve.getPoints(60), 128), tp = torso.attributes.position;
   for (let i = 0; i < tp.count; i++) {
-    const x = tp.getX(i), y = tp.getY(i), z = tp.getZ(i), r = Math.hypot(x, z) || 1, c2 = Math.abs(x) / r;
-    const sq = 1 + 0.12 * Math.pow(c2, 4) * (y > Y(160) ? 1 : 0.4);   // squarer at the shoulders
-    tp.setXYZ(i, x * sq, y, z * (z > 0 ? 0.6 : 0.48));
+    const x = tp.getX(i), y = tp.getY(i), z = tp.getZ(i), r = Math.hypot(x, z) || 1, a = Math.atan2(x, z), c2 = Math.abs(x) / r;
+    const sq = 1 + 0.12 * Math.pow(c2, 4) * (y > Y(160) ? 1 : 0.4);
+    const depth = smooth(Y(150), Y(185), y);   // folds deepen from the shoulders down
+    const fold = 1 + 0.009 * Math.sin(a * 15 + Math.sin(a * 3) * 1.4) * depth + 0.004 * Math.sin(a * 31) * depth;   // fine vertical folds, not lobes
+    tp.setXYZ(i, x * sq * fold, y, z * (z > 0 ? 0.6 : 0.48) * fold);
   }
   torso.computeVertexNormals();
   const bodyMesh = new THREE.Mesh(torso, cloth);
-  const front = y => {   // how far the clothes come forward at height y
+  const front = y => {
     for (let i = 0; i < prof.length - 1; i++) {
       const [r0, y0] = prof[i], [r1, y1] = prof[i + 1];
       if (y >= y0 && y <= y1) return (r0 + (r1 - r0) * (y - y0) / (y1 - y0)) * 0.6;
@@ -601,22 +635,30 @@ function bust(k, c, faceTex) {
   };
   const extra = [];
   const put = (m, x, y, z) => { m.position.set(x, y, z); extra.push(m); return m; };
-  const neckMesh = put(new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.074, Y(118) - Y(172), 40, 1, true), skin), 0, (Y(118) + Y(172)) / 2, -0.01);
-  // clothes: a collar, a neckline, a brooch, pearls
-  if (["gilbreth", "walker", "wells"].includes(k)) {
-    const collar = put(new THREE.Mesh(new THREE.TorusGeometry(0.085, 0.022, 12, 40), trim), 0, Y(145), 0.005); collar.rotation.x = Math.PI / 2 - 0.25; collar.scale.set(1, 0.8, 1);
+  // the neck, with the hollow at its base and the line of the throat
+  const neckGeo = displaced(new THREE.CylinderGeometry(0.062, 0.078, Y(116) - Y(172), 48, 12, true), (x, y, z) => {
+    const a = Math.atan2(x, z), sc = 1 + 0.05 * Math.exp(-(a * a) / 0.08) * smooth(-0.1, 0.1, y);   // the throat
+    return [x * sc, y, z * sc];
+  });
+  put(new THREE.Mesh(neckGeo, skin), 0, (Y(116) + Y(172)) / 2, -0.012);
+  if (["gilbreth", "walker", "wells"].includes(k)) {   // a carved collar
+    const collar = put(new THREE.Mesh(displaced(new THREE.TorusGeometry(0.086, 0.022, 20, 72), (x, y, z) => { const a = Math.atan2(y, x); const w = 1 + (k === "wells" ? 0.08 * Math.max(0, Math.sin(a * 16)) : 0); return [x, y, z * w]; }), trim), 0, Y(145), 0.004);
+    collar.rotation.x = Math.PI / 2 - 0.25; collar.scale.set(1, 0.8, 1);
   }
-  if (k === "gilbreth") { const tie = put(new THREE.Mesh(new THREE.ConeGeometry(0.025, 0.1, 4), accent), 0, Y(166), front(Y(166)) + 0.005); tie.rotation.z = Math.PI; }
+  if (k === "gilbreth") { const tie = put(new THREE.Mesh(new THREE.ConeGeometry(0.025, 0.1, 6), accent), 0, Y(166), front(Y(166)) + 0.005); tie.rotation.z = Math.PI; }
   if (k === "walker") put(ellipsoid(0.026, 0.026, 0.012, accent), 0, Y(168), front(Y(168)) + 0.012);
-  if (k === "wells") put(ellipsoid(0.033, 0.027, 0.012, accent), 0, Y(167), front(Y(167)) + 0.012);
+  if (k === "wells") put(ellipsoid(0.034, 0.028, 0.012, accent), 0, Y(167), front(Y(167)) + 0.012);
   if (k === "elion") {
-    put(new THREE.Mesh(new THREE.ConeGeometry(0.085, 0.2, 3), clay(c.deep)), 0, Y(160), front(Y(160)) - 0.02).rotation.set(Math.PI, 0, 0);
-    for (let i = -2; i <= 2; i++) put(ellipsoid(0.017, 0.017, 0.017, trim, 12), i * 0.034, Y(147) - Math.abs(i) * -0.006 - 0.012, 0.07 - Math.abs(i) * 0.012);
+    put(new THREE.Mesh(new THREE.ConeGeometry(0.085, 0.2, 3), carvedMaterial(c.deep, deep)), 0, Y(160), front(Y(160)) - 0.02).rotation.set(Math.PI, 0, 0);
+    for (let i = -3; i <= 3; i++) put(ellipsoid(0.014, 0.014, 0.014, trim, 16), i * 0.026, Y(147.5) + Math.abs(i) * 0.005 - 0.012, 0.072 - Math.abs(i) * 0.009);
   }
-  if (k === "trota") {   // the veil falls over her shoulders
-    const drape = put(new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.47, Y(112) - Y(190), 40, 1, true, 0.95, Math.PI * 2 - 1.9), new THREE.MeshStandardMaterial({ color: c.hair, roughness: 0.9, side: THREE.DoubleSide })),
-      0, (Y(112) + Y(190)) / 2, -0.01);
-    drape.scale.z = 0.62;
+  if (k === "trota") {   // the veil falls over her shoulders in folds
+    const drape = displaced(new THREE.CylinderGeometry(0.2, 0.47, Y(112) - Y(190), 96, 12, true, 0.95, Math.PI * 2 - 1.9), (x, y, z) => {
+      const a = Math.atan2(x, z), f = 1 + 0.035 * Math.sin(a * 11) * smooth(0.25, -0.25, y);
+      return [x * f, y, z * f];
+    });
+    const m = put(new THREE.Mesh(drape, carvedMaterial(c.hair, deep)), 0, (Y(112) + Y(190)) / 2, -0.01);
+    m.material.side = THREE.DoubleSide; m.scale.z = 0.62;
   }
   // the head, on a pivot at the neck: tilt in `neck`, turn in `turn`
   const neck = new THREE.Group(), turn = new THREE.Group();
@@ -625,46 +667,62 @@ function bust(k, c, faceTex) {
   const head = new THREE.Group();
   head.position.y = HEAD.at;
   turn.add(head);
-  head.add(new THREE.Mesh(headGeometry(), skin));
-  [-1, 1].forEach(s => { const ear = ellipsoid(0.016, 0.036, 0.024, skin, 24); ear.position.set(s * HEAD.rx * 0.97, -0.03, -0.012); ear.rotation.y = s * 0.3; head.add(ear); });
-  const headMat = figMaterial(faceTex);
-  const faceMesh = new THREE.Mesh(faceGeometry(), headMat);
-  faceMesh.renderOrder = 2;
-  head.add(faceMesh);
-  const cap = (theta, tilt, s = 1.12, side = 0) => {   // hair over the crown: a cap of the sphere, tipped back so the hairline sits high in front
-    const m = new THREE.Mesh(new THREE.SphereGeometry(1, 72, 40, 0, Math.PI * 2, 0, theta), hair);
-    m.scale.set(HEAD.rx * s, HEAD.ry * s, HEAD.rz * s * 1.02); m.rotation.set(-tilt, 0, side); m.position.y = 0.006; head.add(m); return m;
+  head.add(new THREE.Mesh(displaced(new THREE.SphereGeometry(1, 180, 140), carveHead), skin));
+  [-1, 1].forEach(s => {   // ears, with a carved rim
+    const ear = new THREE.Mesh(displaced(new THREE.SphereGeometry(1, 32, 24), (x, y, z) => [x * 0.016, y * 0.038, z * 0.026 * (1 - 0.5 * Math.exp(-(y * y) / 0.3) * (x * s > 0 ? 1 : 0))]), skin);
+    ear.position.set(s * HEAD.rx * 0.96, -0.035, -0.012); ear.rotation.y = s * 0.35; head.add(ear);
+  });
+  const headMat = figMaterial(faceTex);   // the carved face does not change; the head still turns and nods
+  // carved hair: a cap over the crown with grooves running back from the hairline, and masses with grooves of their own
+  const cap = (theta, tilt, sc = 1.12, side = 0, grooves = 34) => {
+    const g = displaced(new THREE.SphereGeometry(1, 128, 64, 0, Math.PI * 2, 0, theta), (x, y, z) => {
+      const a = Math.atan2(x, z), f = 1 + 0.018 * Math.sin(a * grooves + y * 4) + 0.008 * Math.sin(a * grooves * 2.3);
+      return [x * f, y, z * f];
+    });
+    const m = new THREE.Mesh(g, hair);
+    m.scale.set(HEAD.rx * sc, HEAD.ry * sc, HEAD.rz * sc * 1.02); m.rotation.set(-tilt, 0, side); m.position.y = 0.006; head.add(m); return m;
   };
-  const ball = (px, py, r, z, mat = hair) => { const m = ellipsoid(r * U, r * U, r * U, mat, 20); m.position.set((px - 100) * U, (94 - py) * U, z); head.add(m); return m; };
+  const mass = (sx, sy, sz, x, y, z, spiral = 0, seg = 64) => {   // a carved mass of hair: waves, or a spiral for a bun
+    const g = displaced(new THREE.SphereGeometry(1, seg, Math.round(seg * 0.75)), (px, py, pz) => {
+      const a = Math.atan2(px, pz), f = spiral ? 1 + 0.06 * Math.sin(a * 3 + py * spiral) : 1 + 0.035 * Math.sin(py * 14 + a * 2);
+      return [px * sx * f, py * sy * f, pz * sz * f];
+    });
+    const m = new THREE.Mesh(g, hair); m.position.set(x, y, z); head.add(m); return m;
+  };
+  const curl = (px, py, r, z) => {   // a single carved curl
+    const g = displaced(new THREE.SphereGeometry(1, 28, 20), (x, y, zz) => { const a = Math.atan2(y, x), f = 1 + 0.12 * Math.sin(a * 4 + zz * 6); return [x * f, y * f, zz * f]; });
+    const m = new THREE.Mesh(g, hair); m.scale.setScalar(r * U); m.position.set((px - 100) * U, (94 - py) * U, z); m.rotation.z = px * 0.37; head.add(m); return m;
+  };
   const surfaceZ = (px, py, f = 1) => { const u = (px - 100) / 31, v = (py - 94) / 37; return Math.sqrt(Math.max(0, 1 - u * u - v * v)) * HEAD.rz * f; };
-  const puff = (sx, sy, sz, x, y, z) => { const m = ellipsoid(sx, sy, sz, hair, 28); m.position.set(x, y, z); head.add(m); return m; };
-  if (k === "gilbreth") { cap(1.2, 0.42); ball(128, 62, 16, -0.07); [-1, 1].forEach(s => puff(0.06, 0.09, 0.1, s * 0.165, 0.1, -0.03)); }
+  if (k === "gilbreth") { cap(1.2, 0.42); mass(0.085, 0.075, 0.07, 0.17, 0.19, -0.07, 18); [-1, 1].forEach(s => mass(0.06, 0.09, 0.1, s * 0.165, 0.1, -0.03)); }
   if (k === "elion") {
-    cap(1.0, 0.5, 1.03);
+    cap(1.0, 0.5, 1.03, 0, 20);
     [[74, 72, 14], [88, 60, 15], [104, 57, 15], [120, 63, 14], [130, 78, 12], [69, 88, 10], [131, 93, 9], [96, 66, 12],
-     [84, 74, 11], [116, 74, 11], [100, 52, 13], [80, 56, 12], [122, 52, 12]].forEach(([px, py, r]) => ball(px, py, r * 0.95, surfaceZ(px, py, 0.55) - 0.01));
+     [84, 74, 11], [116, 74, 11], [100, 52, 13], [80, 56, 12], [122, 52, 12], [110, 60, 11], [90, 52, 11]].forEach(([px, py, r]) => curl(px, py, r * 0.95, surfaceZ(px, py, 0.55) - 0.01));
   }
   if (k === "lamarr") {
     cap(1.25, 0.3, 1.07, 0.12);
-    const back = ellipsoid(0.24, 0.32, 0.15, hair); back.position.set(0, -0.12, -0.09); head.add(back);   // long waves behind the shoulders
-    [-1, 1].forEach(s => { const w = puff(0.06, 0.2, 0.07, s * 0.19, -0.2, 0.03); w.rotation.z = s * 0.12; });   // and falling forward over them
-    [-1, 1].forEach(sd => { ball(100 + sd * 31.5, 108, 2.2, 0.02, accent); ball(100 + sd * 31.8, 116, 3, 0.015, accent); });
+    mass(0.24, 0.32, 0.15, 0, -0.12, -0.09);   // long waves behind the shoulders
+    [-1, 1].forEach(s => { const w = mass(0.06, 0.2, 0.07, s * 0.19, -0.2, 0.03); w.rotation.z = s * 0.12; });
+    [-1, 1].forEach(sd => { const e = ellipsoid(2.6 * U, 3.8 * U, 2.6 * U, accent, 20); e.position.set(sd * 31.6 * U, (94 - 115) * U, 0.015); head.add(e); });
   }
-  if (k === "walker") { cap(1.5, 0.3, 1.1); [-1, 1].forEach(s => puff(0.07, 0.11, 0.12, s * 0.17, 0.08, -0.03)); const up = ellipsoid(36 * U, 16 * U * 1.2, 0.15, hair); up.position.set(0, (94 - 46) * U, -0.02); head.add(up); ball(100, 30, 12, -0.03); }
+  if (k === "walker") { cap(1.5, 0.3, 1.1); [-1, 1].forEach(s => mass(0.07, 0.11, 0.12, s * 0.17, 0.08, -0.03)); mass(36 * U, 16 * U * 1.2, 0.15, 0, (94 - 46) * U, -0.02); mass(12 * U, 12 * U, 12 * U, 0, (94 - 30) * U, -0.03, 16, 48); }
   if (k === "wells") {
-    cap(1.45, 0.32, 1.1); [-1, 1].forEach(s => puff(0.065, 0.1, 0.11, s * 0.17, 0.07, -0.03));
-    const bun = ellipsoid(18 * U, 12 * U * 1.1, 0.09, hair); bun.position.set(0, (94 - 38) * U, -0.04); head.add(bun);
-    [[82, 74, 5], [90, 70, 5.5], [99, 69, 5.5], [108, 70, 5.5], [117, 74, 5]].forEach(([px, py, r]) => ball(px, py, r, surfaceZ(px, py, 0.9)));
+    cap(1.45, 0.32, 1.1); [-1, 1].forEach(s => mass(0.065, 0.1, 0.11, s * 0.17, 0.07, -0.03));
+    mass(18 * U, 12 * U * 1.1, 0.09, 0, (94 - 38) * U, -0.04, 16, 48);
+    [[82, 74, 5], [90, 70, 5.5], [99, 69, 5.5], [108, 70, 5.5], [117, 74, 5]].forEach(([px, py, r]) => curl(px, py, r, surfaceZ(px, py, 0.9)));
   }
-  if (k === "trota") {   // a white wimple round the face, the dark veil over it, both open in front
-    const shell = (sx, sy, sz, open, theta, mat, y) => {
-      const m = new THREE.Mesh(new THREE.SphereGeometry(1, 40, 28, Math.PI / 2 + open / 2, Math.PI * 2 - open, 0, theta), mat);
-      m.scale.set(sx, sy, sz); m.position.y = y; head.add(m); return m;
+  if (k === "trota") {   // a wimple round the face and the veil over it, both open in front, carved in folds
+    const shell = (sx, sy, sz, open, theta, mat, y, folds) => {
+      const g = displaced(new THREE.SphereGeometry(1, 96, 64, Math.PI / 2 + open / 2, Math.PI * 2 - open, 0, theta), (x, yy, z) => {
+        const a = Math.atan2(x, z), f = 1 + folds * Math.sin(a * 12) * smooth(0.6, -0.4, yy);
+        return [x * f, yy, z * f];
+      });
+      const m = new THREE.Mesh(g, mat); m.material.side = THREE.DoubleSide; m.scale.set(sx, sy, sz); m.position.y = y; head.add(m); return m;
     };
-    shell(HEAD.rx * 1.14, HEAD.ry * 1.22, HEAD.rz * 1.14, 1.75, Math.PI * 0.86, new THREE.MeshStandardMaterial({ color: c.trim, roughness: 0.85, side: THREE.DoubleSide }), -0.02);
-    shell(HEAD.rx * 1.3, HEAD.ry * 1.3, HEAD.rz * 1.28, 2.3, Math.PI * 0.62, new THREE.MeshStandardMaterial({ color: c.hair, roughness: 0.9, side: THREE.DoubleSide }), 0.01);
+    shell(HEAD.rx * 1.14, HEAD.ry * 1.22, HEAD.rz * 1.14, 1.75, Math.PI * 0.86, carvedMaterial(c.trim, deep), -0.02, 0.012);
+    shell(HEAD.rx * 1.3, HEAD.ry * 1.3, HEAD.rz * 1.28, 2.3, Math.PI * 0.62, carvedMaterial(c.hair, deep), 0.01, 0.03);
   }
-  neckMesh.userData.part = "neck";
   return { bodyMesh, neck, turn, headMat, extra };
 }
 
