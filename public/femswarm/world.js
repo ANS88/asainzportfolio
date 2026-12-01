@@ -114,6 +114,7 @@ function room(scene, T, shadows) {
   const L = Z0 - Z1, zc = (Z0 + Z1) / 2;
   const tile = (t, u, v) => { const c = t.clone(); c.repeat.set(u, v); c.needsUpdate = true; return c; };
   const stone = (c, w = 2.5, h = 2.5) => new THREE.MeshLambertMaterial({ color: c, map: tile(T.plaster, w / 2.5, h / 2.5) });
+  const ashlar = (c, w, h) => new THREE.MeshLambertMaterial({ color: c, map: tile(T.ashlar, w / 4, h / 4) });   // walls of dressed stone
   const add = (geo, mat, x = 0, y = 0, z = 0, cast = false) => {
     const m = new THREE.Mesh(geo, mat);
     m.position.set(x, y, z);
@@ -124,7 +125,8 @@ function room(scene, T, shadows) {
   const floor = add(new THREE.PlaneGeometry(NAVE * 2, L), new THREE.MeshStandardMaterial({ color: 0xEDE6DC, map: T.floor, roughness: 0.38, metalness: 0, envMapIntensity: 0.5 }), 0, 0, zc);
   floor.rotation.x = -Math.PI / 2;
   [-1, 1].forEach(s => {
-    const wall = add(new THREE.PlaneGeometry(L, 4), stone(s < 0 ? 0xF4F0EA : 0xEDE8E1, L, 4), s * NAVE, 2, zc);
+    const wall = add(new THREE.PlaneGeometry(L, 4), ashlar(s < 0 ? 0xF6F2EC : 0xF0EBE4, L, 4), s * NAVE, 2, zc);
+    add(new THREE.BoxGeometry(0.16, 0.28, L), new THREE.MeshLambertMaterial({ color: 0xE2D9CC }), s * (NAVE - 0.08), 0.14, zc);   // a stone plinth along the foot of the wall
     wall.rotation.y = -s * Math.PI / 2;
     add(new THREE.BoxGeometry(0.22, 0.14, L), new THREE.MeshLambertMaterial({ color: 0xF7F4EF }), s * (NAVE - 0.1), 4.02, zc);   // the impost moulding at the springing
   });
@@ -764,6 +766,57 @@ function furnish(scene, T, shadows) {
   return { flames, tick: time => { sphere.rotation.y = time * 0.05; } };
 }
 
+/* ---------- behind the agents: a stone arcade framing the far hall, a long sideboard with lamps, books, and
+   jars along it, and three lanterns hanging over the table. The doorway stays in view through the arches. ---------- */
+function backdrop(scene, T, shadows) {
+  const std = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.75, ...o });
+  const stoneM = std(0xEEE7DC, { roughness: 0.85 }), dark = std(0x6E5240, { roughness: 0.5, envMapIntensity: 0.5 });
+  const brass = std(0xC1A06A, { metalness: 0.85, roughness: 0.3 }), iron = std(0x3B3631, { metalness: 0.7, roughness: 0.45 });
+  const add = (m, x, y, z) => { m.position.set(x, y, z); m.castShadow = m.receiveShadow = shadows; scene.add(m); return m; };
+  const flames = [];
+  // the arcade: columns with bases and cushion capitals, round arches between them, a cornice above
+  const AZ = -2.45, cols = [-4.5, -3.375, -2.25, -1.125, 0, 1.125, 2.25, 3.375, 4.5];
+  cols.forEach(x => {
+    add(lathe([[0, 0], [0.19, 0], [0.19, 0.08], [0.15, 0.12], [0.13, 0.16], [0, 0.16]], stoneM, 32), x, 0, AZ);
+    add(new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.115, 2.0, 32), stoneM), x, 1.16, AZ);
+    add(lathe([[0, 0], [0.12, 0], [0.2, 0.14], [0.22, 0.16], [0.22, 0.24], [0, 0.24]], stoneM, 4), x, 2.16, AZ).rotation.y = Math.PI / 4;   // a cushion capital, squared
+  });
+  const archShape = new THREE.Shape(), r = 0.56, w = 0.12;
+  archShape.moveTo(r + w, 0); archShape.absarc(0, 0, r + w, 0, Math.PI, false); archShape.lineTo(-r, 0); archShape.absarc(0, 0, r, Math.PI, 0, true); archShape.closePath();
+  const archGeo = new THREE.ExtrudeGeometry(archShape, { depth: 0.26, bevelEnabled: true, bevelThickness: 0.015, bevelSize: 0.015, bevelSegments: 2, curveSegments: 40 });
+  for (let i = 0; i < cols.length - 1; i++) add(new THREE.Mesh(archGeo, stoneM), (cols[i] + cols[i + 1]) / 2, 2.4, AZ - 0.13);
+  add(new THREE.Mesh(new THREE.BoxGeometry(9.6, 0.22, 0.34), stoneM), 0, 3.16, AZ);   // cornice
+  add(new THREE.Mesh(new THREE.BoxGeometry(9.6, 0.5, 0.26), stoneM), 0, 2.86, AZ - 0.01);   // the spandrel wall over the arches
+  // a long sideboard behind the chairs, with lamps, stacked books, jars, and rolled papers on it
+  const SZ = -1.85;
+  add(new THREE.Mesh(new THREE.BoxGeometry(8.6, 0.85, 0.42), dark), 0, 0.425, SZ);
+  add(new THREE.Mesh(new THREE.BoxGeometry(8.75, 0.04, 0.48), dark), 0, 0.87, SZ);
+  let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const covers = [0x7A3B2E, 0x3F4B3A, 0x2F3B52, 0x8A6A3F, 0xE8DFCF, 0x6B2F3A];
+  [-3.9, -2.6, -1.3, 1.3, 2.6, 3.9].forEach((x, i) => {
+    // an oil lamp
+    const lamp = add(lathe([[0, 0], [0.06, 0], [0.065, 0.01], [0.03, 0.03], [0.02, 0.12], [0.05, 0.14], [0.055, 0.17], [0, 0.17]], brass, 28), x + 0.25, 0.89, SZ);
+    flames.push(flame(lamp, new THREE.Vector3(0, 0.215, 0), T, 0.5));
+    // a stack of books
+    let y = 0.89;
+    for (let n = 0; n < 2 + (i % 3); n++) { const h = 0.03 + rnd() * 0.03, b = add(new THREE.Mesh(new THREE.BoxGeometry(0.22 + rnd() * 0.06, h, 0.16), std(covers[(i + n) % covers.length], { roughness: 0.7 })), x - 0.2, y + h / 2, SZ + 0.02); b.rotation.y = (rnd() - 0.5) * 0.3; y += h; }
+    // a jar, or rolled papers
+    if (i % 2) add(lathe([[0, 0], [0.05, 0], [0.07, 0.07], [0.05, 0.16], [0.035, 0.18], [0.04, 0.2], [0, 0.2]], std(0xB4693F, { roughness: 0.8 }), 28), x + 0.02, 0.89, SZ + 0.05);
+    else for (let n = 0; n < 3; n++) { const sc = add(new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.3, 16), std(0xF1E8D6, { roughness: 0.9 })), x + 0.02, 0.915 + n * 0.0, SZ - 0.06 + n * 0.05); sc.rotation.z = Math.PI / 2; sc.rotation.y = (n - 1) * 0.12; }
+  });
+  // lanterns on chains over the table, warm
+  [-2.6, 0, 2.6].forEach(x => {
+    const lan = new THREE.Group(); lan.position.set(x, 2.55, -0.25); scene.add(lan);
+    const frame = lathe([[0, 0], [0.09, 0], [0.1, 0.02], [0.1, 0.2], [0.11, 0.22], [0.04, 0.3], [0.02, 0.33], [0, 0.33]], iron, 6);
+    lan.add(frame);
+    const glass = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.17, 6, 1, true), new THREE.MeshBasicMaterial({ color: 0xFFE2B4, transparent: true, opacity: 0.55, side: THREE.DoubleSide }));
+    glass.position.y = 0.11; lan.add(glass);
+    flames.push(flame(lan, new THREE.Vector3(0, 0.1, 0), T, 1.1));
+    const chain = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, 2.2, 6), iron); chain.position.y = 1.43; lan.add(chain);
+  });
+  return { flames };
+}
+
 /* ---------- the plaque by the entrance: how the hall is made ---------- */
 const PLAQUE = { x: -3.9, z: 3.2 };
 function plaque(scene) {
@@ -890,11 +943,32 @@ async function build() {
       g.strokeStyle = "rgba(138,124,107,.55)"; g.lineWidth = 2;
       for (let y = 26; y < h - 16; y += 12) { g.beginPath(); g.moveTo(14, y); g.lineTo(w - (y % 36 ? 14 : 40), y); g.stroke(); }
     }),
-    floor: canvasTexture(512, 512, (g, w, h) => {
-      plaster(g, w, h, [241, 236, 229]);
-      g.strokeStyle = "rgba(196,184,170,.6)"; g.lineWidth = 2;
-      for (let i = 0; i <= 4; i++) { g.beginPath(); g.moveTo(i * w / 4, 0); g.lineTo(i * w / 4, h); g.moveTo(0, i * h / 4); g.lineTo(w, i * h / 4); g.stroke(); }
+    floor: canvasTexture(1024, 1024, (g, w, h) => {   // limestone flags in two tones, set diagonally at the centre, with grout
+      plaster(g, w, h, [238, 232, 223]);
+      const n = 4, s = w / n;
+      for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+        const tone = (i + j) % 2 ? "rgba(150,128,104,.13)" : "rgba(255,255,255,.08)";
+        g.fillStyle = tone; g.fillRect(i * s, j * s, s, s);
+        for (let k = 0; k < 6; k++) { g.fillStyle = `rgba(120,100,80,${Math.random() * 0.05})`; g.beginPath(); g.ellipse(i * s + Math.random() * s, j * s + Math.random() * s, 10 + Math.random() * 60, 4 + Math.random() * 18, Math.random() * 3, 0, 6.29); g.fill(); }
+        g.fillStyle = "rgba(150,128,104,.18)"; g.beginPath(); g.moveTo(i * s + s / 2, j * s + s * 0.3); g.lineTo(i * s + s * 0.7, j * s + s / 2); g.lineTo(i * s + s / 2, j * s + s * 0.7); g.lineTo(i * s + s * 0.3, j * s + s / 2); g.closePath(); g.fill();
+      }
+      g.strokeStyle = "rgba(150,132,112,.75)"; g.lineWidth = 3;
+      for (let i = 0; i <= n; i++) { g.beginPath(); g.moveTo(i * s, 0); g.lineTo(i * s, h); g.moveTo(0, i * s); g.lineTo(w, i * s); g.stroke(); }
     }, [2.5, 7.75]),
+    ashlar: canvasTexture(1024, 1024, (g, w, h) => {   // dressed stone laid in courses, each block a slightly different tone
+      plaster(g, w, h, [242, 237, 230]);
+      const rows = 8, rh = h / rows;
+      for (let r = 0; r < rows; r++) {
+        let x = (r % 2) * -90;
+        while (x < w) {
+          const bw = 150 + Math.random() * 110, v = (Math.random() - 0.5) * 16;
+          g.fillStyle = v > 0 ? `rgba(255,255,255,${v / 90})` : `rgba(120,100,80,${-v / 110})`; g.fillRect(x, r * rh, bw, rh);
+          g.strokeStyle = "rgba(160,142,120,.55)"; g.lineWidth = 2.5; g.strokeRect(x, r * rh, bw, rh);
+          g.strokeStyle = "rgba(255,255,255,.35)"; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x + 2, r * rh + 3); g.lineTo(x + bw - 2, r * rh + 3); g.stroke();   // the top edge catches the light
+          x += bw;
+        }
+      }
+    }),
     coffers: canvasTexture(256, 256, (g, w, h) => {
       plaster(g, w, h, [243, 238, 231]);
       const inset = 34, deep = 22;
@@ -1009,7 +1083,7 @@ async function build() {
   scene.add(sun, sun.target);
   const doorLight = new THREE.PointLight(0xFFF9F0, 26, 22, 1.5);
   doorLight.position.set(0, 3, Z1 + 1.6);
-  const candleLight = new THREE.PointLight(0xFFE4C0, 1.2, 3.5, 1.8);
+  const candleLight = new THREE.PointLight(0xFFDDB0, 2.6, 6.5, 1.6);   // the table's own warm light
   candleLight.position.set(0, 1.25, 0.3);
   const coronaLight = new THREE.PointLight(0xFFEBD2, 4, 9, 1.8);
   coronaLight.position.set(0, 5.0, -5);
@@ -1017,8 +1091,9 @@ async function build() {
 
   room(scene, T, shadows);
   const furnished = furnish(scene, T, shadows);
+  const behind = backdrop(scene, T, shadows);
   const dustMat = dust(scene, beams(scene, T), T);
-  const flames = [...corona(scene, T), ...center(scene, T), ...furnished.flames];
+  const flames = [...corona(scene, T), ...center(scene, T), ...furnished.flames, ...behind.flames];
   table(scene, T, shadows);
   const screen = portal(scene, T, view);
 
