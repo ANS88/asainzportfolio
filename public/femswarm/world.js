@@ -317,14 +317,30 @@ function center(scene, T) {
   carafe.add(lathe([[0, 0], [0.07, 0], [0.085, 0.06], [0.08, 0.12], [0.03, 0.2], [0.025, 0.27]], glassMat()));
   carafe.add(lathe([[0, 0.004], [0.068, 0.004], [0.082, 0.06], [0.07, 0.1], [0, 0.1]], new THREE.MeshLambertMaterial({ color: 0x7A4F57 })));
   scene.add(carafe);
-  // the open book of the week
-  const page = new THREE.MeshBasicMaterial({ map: T.page, side: THREE.DoubleSide });
-  [-1, 1].forEach(s => {
-    const p = new THREE.Mesh(new THREE.PlaneGeometry(0.16, 0.24), page);
-    p.position.set(s * 0.08, TABLE_Y + 0.03, 0.14);
-    p.rotation.set(-Math.PI / 2 + 0.05, s * -0.18, 0);
-    scene.add(p);
+  // the edition: an open book in the middle of the table. It lifts and glows under the pointer, and opens the issue.
+  const book = new THREE.Group();
+  book.position.set(0, TABLE_Y, 0.2);
+  book.scale.setScalar(1.6);   // large enough to read as the week's edition from across the hall
+  const cover = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.012, 0.25), new THREE.MeshLambertMaterial({ color: 0x5C5246 }));
+  cover.position.y = 0.006;
+  book.add(cover);
+  const leaves = [-1, 1].map(s => {
+    const hinge = new THREE.Group();   // each page turns on the spine
+    hinge.position.y = 0.014;
+    const leaf = new THREE.Mesh(new THREE.PlaneGeometry(0.17, 0.24), new THREE.MeshLambertMaterial({ map: s < 0 ? T.pageL : T.pageR, side: THREE.DoubleSide }));
+    leaf.rotation.x = -Math.PI / 2;
+    leaf.position.x = s * 0.087;
+    hinge.add(leaf);
+    hinge.userData.s = s;
+    book.add(hinge);
+    return hinge;
   });
+  const halo = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 0.6), new THREE.MeshBasicMaterial({ map: T.glow, color: 0xFFF3DC, transparent: true, opacity: 0,
+    depthWrite: false, blending: THREE.AdditiveBlending }));
+  halo.rotation.x = -Math.PI / 2; halo.position.y = 0.004;
+  book.add(halo);
+  scene.add(book);
+  center.book = { group: book, leaves, halo, lift: 0, liftTo: 0, open: 0, openTo: 0 };
   const grape = new THREE.MeshLambertMaterial({ color: 0x8D6A72 });
   [[0, 0], [0.035, 0.005], [-0.035, 0.005], [0.018, 0.03], [-0.018, 0.03], [0, 0.058], [0.05, 0.03], [-0.05, 0.03]].forEach(([x, y]) => {
     const b = new THREE.Mesh(new THREE.SphereGeometry(0.02, 12, 10), grape);
@@ -381,6 +397,104 @@ function portal(scene, T, view) {
   });
   scene.add(new THREE.Points(geo, mat));
   return { stars: mat, lines };
+}
+
+/* ---------- the agents as sculpted busts ---------- */
+const Y = py => TOP - py * U;   // a height on the 200-unit portrait canvas, in the hall
+const HEAD = { rx: 31 * U, ry: 37 * U, rz: 33 * U, at: (150 - 94) * U };   // the head ellipsoid, and its centre above the neck pivot
+const clay = c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.82, metalness: 0 });
+const ellipsoid = (sx, sy, sz, mat, seg = 40) => { const m = new THREE.Mesh(new THREE.SphereGeometry(1, seg, Math.round(seg * 0.7)), mat); m.scale.set(sx, sy, sz); return m; };
+
+// the face's features, drawn flat, wrapped onto the front of the head as if projected from in front
+function faceGeometry() {
+  const g = new THREE.PlaneGeometry(1, 1, 28, 28), pos = g.attributes.position, uv = g.attributes.uv;
+  for (let i = 0; i < pos.count; i++) {
+    const px = 70 + uv.getX(i) * 60, py = 66 + (1 - uv.getY(i)) * 60;   // FACE_BOX in portraits.py
+    const u = (px - 100) / 31, v = (py - 94) / 37, d = u * u + v * v;
+    pos.setXYZ(i, u * HEAD.rx, -v * HEAD.ry, (d < 1 ? Math.sqrt(1 - d) : 0) * HEAD.rz * 1.012 + 0.002);
+  }
+  g.computeVertexNormals();
+  return g;
+}
+
+function bust(k, c, faceTex) {
+  const skin = clay(c.skin), hair = clay(c.hair), cloth = clay(c.cloth), trim = clay(c.trim), accent = clay(c.accent);
+  // shoulders: the portrait's shoulder line turned on a lathe, flattened front to back
+  const prof = [[0.465, Y(200) - 0.05], [0.455, Y(185)], [0.43, Y(170)], [0.385, Y(160)], [0.3, Y(152)], [0.19, Y(148.5)], [0.085, Y(146.5)], [0.001, Y(146)]];
+  const bodyMesh = new THREE.Mesh(new THREE.LatheGeometry(prof.map(([r, y]) => new THREE.Vector2(r, y)), 48), cloth);
+  bodyMesh.scale.z = 0.52;
+  const front = y => {   // how far the clothes come forward at height y
+    for (let i = 0; i < prof.length - 1; i++) {
+      const [r0, y0] = prof[i], [r1, y1] = prof[i + 1];
+      if (y >= y0 && y <= y1) return (r0 + (r1 - r0) * (y - y0) / (y1 - y0)) * 0.52;
+    }
+    return 0;
+  };
+  const extra = [];
+  const put = (m, x, y, z) => { m.position.set(x, y, z); extra.push(m); return m; };
+  const neckMesh = put(new THREE.Mesh(new THREE.CylinderGeometry(0.066, 0.075, Y(118) - Y(172), 24), skin), 0, (Y(118) + Y(172)) / 2, 0);
+  // clothes: a collar, a neckline, a brooch, pearls
+  if (["gilbreth", "walker", "wells"].includes(k)) {
+    const collar = put(new THREE.Mesh(new THREE.TorusGeometry(0.085, 0.022, 12, 40), trim), 0, Y(145), 0.005); collar.rotation.x = Math.PI / 2 - 0.25; collar.scale.set(1, 0.8, 1);
+  }
+  if (k === "gilbreth") { const tie = put(new THREE.Mesh(new THREE.ConeGeometry(0.025, 0.1, 4), accent), 0, Y(166), front(Y(166)) + 0.005); tie.rotation.z = Math.PI; }
+  if (k === "walker") put(ellipsoid(0.026, 0.026, 0.012, accent), 0, Y(168), front(Y(168)) + 0.012);
+  if (k === "wells") put(ellipsoid(0.033, 0.027, 0.012, accent), 0, Y(167), front(Y(167)) + 0.012);
+  if (k === "elion") {
+    put(new THREE.Mesh(new THREE.ConeGeometry(0.085, 0.2, 3), clay(c.deep)), 0, Y(160), front(Y(160)) - 0.02).rotation.set(Math.PI, 0, 0);
+    for (let i = -2; i <= 2; i++) put(ellipsoid(0.017, 0.017, 0.017, trim, 12), i * 0.034, Y(147) - Math.abs(i) * -0.006 - 0.012, 0.07 - Math.abs(i) * 0.012);
+  }
+  if (k === "trota") {   // the veil falls over her shoulders
+    const drape = put(new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.47, Y(112) - Y(190), 40, 1, true, 0.95, Math.PI * 2 - 1.9), new THREE.MeshStandardMaterial({ color: c.hair, roughness: 0.9, side: THREE.DoubleSide })),
+      0, (Y(112) + Y(190)) / 2, -0.01);
+    drape.scale.z = 0.62;
+  }
+  // the head, on a pivot at the neck: tilt in `neck`, turn in `turn`
+  const neck = new THREE.Group(), turn = new THREE.Group();
+  neck.position.set(0, Y(150), 0);
+  neck.add(turn);
+  const head = new THREE.Group();
+  head.position.y = HEAD.at;
+  turn.add(head);
+  head.add(ellipsoid(HEAD.rx, HEAD.ry, HEAD.rz, skin));
+  const nose = ellipsoid(0.018, 0.034, 0.022, skin, 16); nose.position.set(0, -0.025, HEAD.rz * 0.97); head.add(nose);
+  const headMat = figMaterial(faceTex);
+  const faceMesh = new THREE.Mesh(faceGeometry(), headMat);
+  faceMesh.renderOrder = 2;
+  head.add(faceMesh);
+  const cap = (theta, tilt, s = 1.07, side = 0) => {   // hair over the crown: a cap of the sphere, tipped back so the hairline sits high in front
+    const m = new THREE.Mesh(new THREE.SphereGeometry(1, 40, 24, 0, Math.PI * 2, 0, theta), hair);
+    m.scale.set(HEAD.rx * s, HEAD.ry * s, HEAD.rz * s * 1.02); m.rotation.set(-tilt, 0, side); m.position.y = 0.006; head.add(m); return m;
+  };
+  const ball = (px, py, r, z, mat = hair) => { const m = ellipsoid(r * U, r * U, r * U, mat, 20); m.position.set((px - 100) * U, (94 - py) * U, z); head.add(m); return m; };
+  const surfaceZ = (px, py, f = 1) => { const u = (px - 100) / 31, v = (py - 94) / 37; return Math.sqrt(Math.max(0, 1 - u * u - v * v)) * HEAD.rz * f; };
+  if (k === "gilbreth") { cap(1.2, 0.42); ball(128, 62, 14, -0.07); }
+  if (k === "elion") {
+    cap(1.0, 0.5, 1.03);
+    [[74, 72, 14], [88, 60, 15], [104, 57, 15], [120, 63, 14], [130, 78, 12], [69, 88, 10], [131, 93, 9], [96, 66, 12],
+     [84, 74, 11], [116, 74, 11], [100, 52, 13], [80, 56, 12], [122, 52, 12]].forEach(([px, py, r]) => ball(px, py, r * 0.95, surfaceZ(px, py, 0.55) - 0.01));
+  }
+  if (k === "lamarr") {
+    cap(1.25, 0.3, 1.07, 0.12);
+    const back = ellipsoid(0.22, 0.3, 0.13, hair); back.position.set(0, -0.13, -0.1); head.add(back);   // long waves behind the shoulders
+    [-1, 1].forEach(sd => { ball(100 + sd * 31.5, 108, 2.2, 0.02, accent); ball(100 + sd * 31.8, 116, 3, 0.015, accent); });
+  }
+  if (k === "walker") { cap(1.5, 0.3, 1.06); const up = ellipsoid(36 * U, 16 * U * 1.2, 0.15, hair); up.position.set(0, (94 - 46) * U, -0.02); head.add(up); ball(100, 30, 12, -0.03); }
+  if (k === "wells") {
+    cap(1.45, 0.32, 1.06);
+    const bun = ellipsoid(18 * U, 12 * U * 1.1, 0.09, hair); bun.position.set(0, (94 - 38) * U, -0.04); head.add(bun);
+    [[82, 74, 5], [90, 70, 5.5], [99, 69, 5.5], [108, 70, 5.5], [117, 74, 5]].forEach(([px, py, r]) => ball(px, py, r, surfaceZ(px, py, 0.9)));
+  }
+  if (k === "trota") {   // a white wimple round the face, the dark veil over it, both open in front
+    const shell = (sx, sy, sz, open, theta, mat, y) => {
+      const m = new THREE.Mesh(new THREE.SphereGeometry(1, 40, 28, Math.PI / 2 + open / 2, Math.PI * 2 - open, 0, theta), mat);
+      m.scale.set(sx, sy, sz); m.position.y = y; head.add(m); return m;
+    };
+    shell(HEAD.rx * 1.14, HEAD.ry * 1.22, HEAD.rz * 1.14, 1.75, Math.PI * 0.86, new THREE.MeshStandardMaterial({ color: c.trim, roughness: 0.85, side: THREE.DoubleSide }), -0.02);
+    shell(HEAD.rx * 1.3, HEAD.ry * 1.3, HEAD.rz * 1.28, 2.3, Math.PI * 0.62, new THREE.MeshStandardMaterial({ color: c.hair, roughness: 0.9, side: THREE.DoubleSide }), 0.01);
+  }
+  neckMesh.userData.part = "neck";
+  return { bodyMesh, neck, turn, headMat, extra };
 }
 
 /* ---------- the film grade: a soft vignette, a little warmth, moving grain, and the fade through the doorway ---------- */
@@ -499,6 +613,31 @@ async function build() {
       g.fillStyle = "rgba(181,167,149,.5)"; g.beginPath(); g.arc(w / 2, h / 2, 9, 0, 6.29); g.fill();
     }, [11, 17]),
   };
+  const pageTex = left => canvasTexture(256, 360, (g, w, h) => {
+    g.fillStyle = "#FFFDF8"; g.fillRect(0, 0, w, h);
+    const edge = g.createLinearGradient(left ? w : 0, 0, left ? w - 40 : 40, 0);
+    edge.addColorStop(0, "rgba(120,104,86,.22)"); edge.addColorStop(1, "rgba(120,104,86,0)");
+    g.fillStyle = edge; g.fillRect(0, 0, w, h);
+    g.textAlign = "center"; g.fillStyle = "#5C5246";
+    if (left) {
+      g.font = '500 17px "Instrument Sans", system-ui, sans-serif';
+      if ("letterSpacing" in g) g.letterSpacing = "5px";
+      g.fillText("THE EDITION", w / 2, 72);
+      if ("letterSpacing" in g) g.letterSpacing = "0px";
+      g.font = '400 64px "EB Garamond", Georgia, serif';
+      g.fillText(view.current ? "This week" : `No. ${view.issue}`, w / 2, 170);
+      g.font = '500 15px "Instrument Sans", system-ui, sans-serif';
+      g.fillText(`${view.items.length} finds`, w / 2, 214);
+      g.strokeStyle = "rgba(92,82,70,.5)"; g.beginPath(); g.moveTo(70, 240); g.lineTo(w - 70, 240); g.stroke();
+    } else {
+      g.strokeStyle = "rgba(138,124,107,.55)"; g.lineWidth = 2;
+      for (let y = 60; y < h - 90; y += 16) { g.beginPath(); g.moveTo(30, y); g.lineTo(w - (y % 48 ? 30 : 70), y); g.stroke(); }
+      g.font = '500 16px "Instrument Sans", system-ui, sans-serif';
+      if ("letterSpacing" in g) g.letterSpacing = "4px";
+      g.fillText("READ IT \u2192", w / 2, h - 44);
+    }
+  });
+  T.pageL = pageTex(true); T.pageR = pageTex(false);
   T.cloth = canvasTexture(4096, 320, () => {});
   T.portal = canvasTexture(512, 768, () => {});
   const paintCloth = () => {
@@ -580,9 +719,8 @@ async function build() {
   const curveOf = {};
   await Promise.all(ORDER.map(async k => {
     const a = H.agents[k], t = a.layers.tones, x = SEAT[k], d = side(k);
-    const [body, rest, listen, awake, back] = await Promise.all([
-      raster(a.layers.body, scale), raster(a.layers.head, scale, FACE.rest), raster(a.layers.head, scale, FACE.listen),
-      raster(a.layers.head, scale, FACE.awake), a.layers.back ? raster(a.layers.back, scale) : null]);
+    // her face: the drawn features (eyes, brows, mouth, spectacles), in each of her three expressions, painted on a sculpted head
+    const [rest, listen, awake] = await Promise.all([FACE.rest, FACE.listen, FACE.awake].map(f => raster(a.layers.features, scale * 2.2, f)));
     // her chair: a tall arched back in her colour
     const chairShape = new THREE.Shape();
     chairShape.moveTo(-0.46, 0); chairShape.lineTo(-0.46, 1.0); chairShape.absarc(0, 1.0, 0.46, Math.PI, 0, true); chairShape.lineTo(0.46, 0); chairShape.closePath();
@@ -594,27 +732,12 @@ async function build() {
     const panel = new THREE.Mesh(new THREE.ShapeGeometry(chairShape, 32), new THREE.MeshLambertMaterial({ color: t.t2 }));
     panel.scale.set(0.82, 0.86, 1); panel.position.set(x, 0.6, FIG_Z - 0.38);
     scene.add(panel);
-    // the figure: body, then the head on a pivot at the neck, with any hair that falls behind the shoulders
+    // the figure: a sculpted bust, matte like painted plaster. The head turns on the neck; the face is her drawing.
     const fig = new THREE.Group();
     fig.position.set(x, 0, FIG_Z);
-    const bodyMesh = new THREE.Mesh(new THREE.PlaneGeometry(200 * U, 190 * U), figMaterial(body));
-    bodyMesh.position.set(0, TOP - 95 * U, 0);
-    // the neck tilts the whole head; inside it, the face also turns a little, from far enough in front of
-    // the body that its edges never pass behind the shoulders. Hair behind the shoulders only tilts.
-    const neck = new THREE.Group(), turn = new THREE.Group();
-    neck.position.set(0, TOP - 150 * U, 0);
-    turn.position.z = 0.05;
-    const headMat = figMaterial(rest);
-    const head = new THREE.Mesh(new THREE.PlaneGeometry(100 * U, 154 * U), headMat);
-    head.position.set(0, (150 - 91) * U, 0);
-    turn.add(head);
-    neck.add(turn);
-    if (back) {
-      const hair = new THREE.Mesh(new THREE.PlaneGeometry(100 * U, 154 * U), figMaterial(back));
-      hair.position.set(0, (150 - 91) * U, -0.05);
-      neck.add(hair);
-    }
-    fig.add(bodyMesh, neck);
+    const { bodyMesh, neck, turn, headMat, extra } = bust(k, a.layers.sculpt, rest);
+    fig.add(bodyMesh, neck, ...extra);
+    fig.traverse(o => { if (o.isMesh && !o.material.transparent) { o.castShadow = shadows; o.receiveShadow = shadows; } });
     scene.add(fig);
     // on the table: her papers (they glow with how much she found), her object, her glass
     const n = k === "wells" ? (view.digest ? 8 : 0) : view.counts[k];
@@ -658,7 +781,7 @@ async function build() {
       fade: 1, wine, lift: 0, liftTo: 0, bubble, say: 0, sayTo: 0, thread, motes, curve, glow: 0, due: [] };
   }));
   const tableHit = new THREE.Mesh(new THREE.BoxGeometry(0.86, 1.5, 1.6), new THREE.MeshBasicMaterial({ visible: false }));
-  tableHit.position.set(0, 1.0, 0); tableHit.userData.k = "table";
+  tableHit.position.set(0, 1.0, 0); tableHit.userData.k = "edition";   // the middle of the table is the edition
   const doorHit = new THREE.Mesh(new THREE.BoxGeometry(4.2, 6.2, 0.4), new THREE.MeshBasicMaterial({ visible: false }));
   doorHit.position.set(0, 3.1, Z1 + 0.2); doorHit.userData.k = "door";
   scene.add(tableHit, doorHit);
@@ -708,7 +831,7 @@ async function build() {
   };
   const at = (a, ms, fn) => a.due.push([performance.now() + ms, fn]);
   function focus(k) {
-    if (k === "door") k = "table";
+    if (k === "door" || k === "edition") k = "table";
     S.active = k;
     const ki = ORDER.indexOf(k);
     ORDER.forEach((o, i) => {
@@ -803,6 +926,16 @@ async function build() {
     }
     wake();
   }
+  // the edition: lift, open the pages wide, walk the camera down to the book, then turn to the issue's page
+  const B = center.book;
+  function openEdition() {
+    B.liftTo = 1; B.openTo = 1;
+    S.pinned = true; focus("table");
+    Object.assign(to, { x: 0, y: 0.95, z: 0.2, r: 1.6 });
+    S.opening = performance.now();
+    wake();
+    setTimeout(() => { location.href = (H.view().href) || "/femswarm/editions"; }, still() ? 0 : 900);
+  }
   const intend = (k, ms) => { clearTimeout(S.timer); S.timer = setTimeout(() => (k ? focus(k) : relax()), ms); };
 
   // left alone, they talk among themselves: one speaks, a neighbour turns to listen
@@ -855,6 +988,7 @@ async function build() {
     art.classList.remove("dragging");
     if (drag.moved <= 6) {   // a tap or click, not a drag
       const k = pick();
+      if (k === "edition") { openEdition(); return; }
       const beat = WALK && k && document.getElementById(`walk-${k === "table" ? "wells" : k}`);
       if (beat) beat.scrollIntoView({ behavior: still() ? "auto" : "smooth" });
       else if (PLACE && k) location.href = k === "door" ? "/femswarm/evidence" : k === "table" ? "/femswarm" : `/femswarm/agents/${k}`;   // walk to her
@@ -864,14 +998,15 @@ async function build() {
   canvas.addEventListener("pointerup", end);
   canvas.addEventListener("pointercancel", e => { drag.on = false; art.classList.remove("dragging"); });
   canvas.addEventListener("pointerleave", e => {
-    ptr.inside = false; ptr.x = ptr.y = 0;
+    ptr.inside = false; ptr.x = ptr.y = 0; B.liftTo = 0;
     if (e.pointerType !== "touch" && !S.pinned) intend(null, 280);
     canvas.classList.remove("pointing");
   });
   // keyboard and screen readers: one button per agent, offscreen, that does what a click does
   const keys = document.createElement("div");
   keys.className = "sr-only";
-  keys.innerHTML = [...ORDER, "table"].map(k => `<button type="button" data-k="${k}">${k === "table" ? "The long table" : `${H.agents[k].name}, ${H.agents[k].role}`}</button>`).join("");
+  keys.innerHTML = [...ORDER, "table"].map(k => `<button type="button" data-k="${k}">${k === "table" ? "The long table" : `${H.agents[k].name}, ${H.agents[k].role}`}</button>`).join("")
+    + `<a href="${H.view().href || "/femswarm/editions"}">Open the edition</a>`;
   if (WALK || PLACE) keys.hidden = true;   // in the walk, the beats themselves are the way through, for every reader
   keys.addEventListener("focusin", e => { const k = e.target.dataset.k; if (k) { clearTimeout(S.timer); focus(k); } });
   // choosing her with Enter moves on into her caption, so its buttons are the next stop for the keyboard
@@ -893,6 +1028,7 @@ async function build() {
     prev = Math.max(prev, now);
     const time = Math.max(0, now - S.start) / 1000, calm = still();
     // hover, checked once a frame
+    if (ptr.dirty && ptr.inside && !drag.on) { const h = pick(); B.liftTo = h === "edition" ? 1 : 0; if (h === "edition") wake(); }
     if (ptr.dirty && ptr.inside && !drag.on && (WALK || PLACE)) { ptr.dirty = false; canvas.classList.toggle("pointing", !!pick()); }
     else if (ptr.dirty && ptr.inside && !drag.on) {
       ptr.dirty = false;
@@ -911,7 +1047,8 @@ async function build() {
     const rate = calm ? 30 : 3.2;
     C.yaw = damp(C.yaw, drag.yaw + lookX * 0.07 + driftT, rate, dt);
     C.pitch = damp(C.pitch, BASE.pitch + drag.pitch - lookY * 0.025, rate, dt);
-    if (WALK) Object.assign(to, poseAt(S.p));
+    if (S.opening) { /* walking up to the edition */ }
+    else if (WALK) Object.assign(to, poseAt(S.p));
     else if (PLACE) Object.assign(to, placePose());
     ["r", "x", "y", "z"].forEach(p => { C[p] = damp(C[p], to[p], calm ? 30 : WALK ? 5.5 : PLACE ? 1.9 : 2.4, dt); });
     camera.position.set(C.x + C.r * Math.sin(C.yaw) * Math.cos(C.pitch), C.y + C.r * Math.sin(C.pitch), C.z + C.r * Math.cos(C.yaw) * Math.cos(C.pitch));
@@ -935,7 +1072,7 @@ async function build() {
       }
       a.turn.rotation.y = a.yaw;
       // the paper figure leans a little toward the camera, like a cut-out turned to the audience
-      a.fig.rotation.y = Math.atan2(camera.position.x - a.x, camera.position.z - FIG_Z) * 0.6;
+      a.fig.rotation.y = Math.atan2(camera.position.x - a.x, camera.position.z - FIG_Z) * 0.3;   // a sculpture turned a little toward the visitor
       a.wine.pivot.position.y = a.lift * 0.09;
       a.wine.pivot.rotation.z = -side(k) * a.lift * 0.18;
       a.bubble.material.opacity = a.say;
@@ -954,6 +1091,11 @@ async function build() {
     });
     screen.stars.uniforms.time.value = calm ? 0 : time;
     dustMat.uniforms.time.value = calm ? 0 : time;
+    B.lift = damp(B.lift, B.liftTo, calm ? 40 : 7, dt); B.open = damp(B.open, B.openTo, calm ? 40 : 5, dt);
+    B.group.position.y = TABLE_Y + B.lift * 0.035;
+    B.halo.material.opacity = B.lift * 0.55;
+    B.leaves.forEach(h => { h.rotation.z = h.userData.s * (0.09 - B.lift * 0.05 - B.open * 0.12); });   // pages fall open flatter
+    if (Math.abs(B.lift - B.liftTo) > 0.002 || Math.abs(B.open - B.openTo) > 0.002) moving = true;
     hangings.forEach(m => { m.rotation.z = calm ? 0 : Math.sin(time * 0.4 + m.userData.seed) * 0.008; });
     if (composer) {
       const d = doorAt(), fade = WALK && d >= 0 ? THREE.MathUtils.clamp((S.p - d - 0.3) / 0.6, 0, 1) : 0;
