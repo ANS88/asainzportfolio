@@ -1,5 +1,5 @@
 {
- "built": "2026-11-27",
+ "built": "2026-12-01",
  "levels": {
   "0": "Claimed",
   "1": "Technical",
@@ -38,6 +38,7 @@
    "flags": "Randomized Controlled Trial",
    "sources": [
     {
+     "id": "doi:10.1017/s0033291726105868",
      "url": "https://pubmed.ncbi.nlm.nih.gov/42779472/",
      "title": "Acceptability and efficacy of a smartphone intervention informed by interpersonal psychotherapy for perinatal mental health: A randomized controlled trial.",
      "scout": "trota",
@@ -75,6 +76,7 @@
    "flags": "Systematic Review",
    "sources": [
     {
+     "id": "doi:10.1111/mcn.70249",
      "url": "https://pubmed.ncbi.nlm.nih.gov/42764805/",
      "title": "The Impact of Peer Support Through Mobile Health Applications on Breastfeeding Outcomes: A Systematic Review and Meta-Analysis.",
      "scout": "trota",
@@ -112,6 +114,7 @@
    "flags": "Recently updated, now COMPLETED",
    "sources": [
     {
+     "id": "NCT06540560:Recently updated, now COMPLETED",
      "url": "https://clinicaltrials.gov/study/NCT06540560",
      "title": "[Recently updated, now COMPLETED] Exploring Patient Treatment Preferences for Chronic Pelvic Pain: A Mixed Methods Study",
      "scout": "elion",
@@ -149,6 +152,7 @@
    "flags": "Recently updated, now COMPLETED",
    "sources": [
     {
+     "id": "NCT05852054:Recently updated, now COMPLETED",
      "url": "https://clinicaltrials.gov/study/NCT05852054",
      "title": "[Recently updated, now COMPLETED] Supporting Transitions to Primary Care Among Under-resourced, Postpartum Women (STEP-UP)",
      "scout": "elion",
@@ -186,6 +190,7 @@
    "flags": "Randomized Controlled Trial",
    "sources": [
     {
+     "id": "doi:10.1001/jamanetworkopen.2026.35075",
      "url": "https://pubmed.ncbi.nlm.nih.gov/42776530/",
      "title": "Text Message Delivery of a Digital Tool for Reproductive Health Discussions in Primary Care: A Cluster Randomized Clinical Trial.",
      "scout": "trota",
@@ -223,6 +228,7 @@
    "flags": "",
    "sources": [
     {
+     "id": "doi:10.3389/fphys.2026.1922459",
      "url": "https://pubmed.ncbi.nlm.nih.gov/42827681/",
      "title": "Wearable biosensors characterize Baguazhang exercise intensity, trunk acceleration, and cardiovascular autonomic adaptations in postmenopausal women.",
      "scout": "trota",
@@ -260,6 +266,7 @@
    "flags": "",
    "sources": [
     {
+     "id": "doi:10.3389/frph.2026.1952673",
      "url": "https://pubmed.ncbi.nlm.nih.gov/42819486/",
      "title": "A mobile app compared with an educational pamphlet on menopause hormone therapy initiation: a randomized pilot study.",
      "scout": "trota",
@@ -297,6 +304,7 @@
    "flags": "preprint, not peer reviewed",
    "sources": [
     {
+     "id": "doi:10.64898/2026.03.05.26347713",
      "url": "https://doi.org/10.64898/2026.03.05.26347713",
      "title": "Effectiveness of an automated text message intervention for weight management in postpartum women with overweight or obesity (Supporting MumS (SMS)): a UK wide, multicentre, two arm, parallel group, randomised controlled trial.",
      "scout": "trota",
@@ -334,6 +342,7 @@
    "flags": "",
    "sources": [
     {
+     "id": "doi:10.2196/74083",
      "url": "https://pubmed.ncbi.nlm.nih.gov/42870464/",
      "title": "Woebot for Postpartum Mood and Anxiety: Randomized Controlled Trial Evaluating Feasibility, Acceptability, and Preliminary Efficacy of a Mobile Cognitive Behavioral Therapy Intervention.",
      "scout": "trota",
@@ -371,6 +380,7 @@
    "flags": "",
    "sources": [
     {
+     "id": "doi:10.1016/j.midw.2026.105016",
      "url": "https://pubmed.ncbi.nlm.nih.gov/42879890/",
      "title": "Digital interventions for fear of childbirth and related maternal outcomes: a systematic review and meta-analysis of randomized controlled trials.",
      "scout": "trota",
@@ -408,6 +418,7 @@
    "flags": "Results posted",
    "sources": [
     {
+     "id": "NCT04332172:Results posted",
      "url": "https://clinicaltrials.gov/study/NCT04332172",
      "title": "[Results posted] Scaling Up: A Multi-Site Trial of e-SBI for Alcohol Use in Pregnancy",
      "scout": "elion",
@@ -445,6 +456,7 @@
    "flags": "Results posted",
    "sources": [
     {
+     "id": "NCT06014892:Results posted",
      "url": "https://clinicaltrials.gov/study/NCT06014892",
      "title": "[Results posted] The 4th Trimester Initiative: The Impact of Parental Support on Pregnant Trainee Wellbeing",
      "scout": "elion",
@@ -482,6 +494,7 @@
    "flags": "",
    "sources": [
     {
+     "id": "doi:10.1016/j.ejogrb.2026.115495",
      "url": "https://pubmed.ncbi.nlm.nih.gov/42914619/",
      "title": "Impact of artificial intelligence in embryo selection to improve pregnancy rates per transfer in IVF cycles: a systematic review and meta-analysis.",
      "scout": "trota",
@@ -519,6 +532,7 @@
    "flags": "Recently updated, now COMPLETED",
    "sources": [
     {
+     "id": "NCT07471269:Recently updated, now COMPLETED",
      "url": "https://clinicaltrials.gov/study/NCT07471269",
      "title": "[Recently updated, now COMPLETED] Online Pain Neuroscience Education For Fear Of Childbirth.",
      "scout": "elion",
@@ -556,6 +570,7 @@
    "flags": "Recently updated, now COMPLETED",
    "sources": [
     {
+     "id": "NCT07413705:Recently updated, now COMPLETED",
      "url": "https://clinicaltrials.gov/study/NCT07413705",
      "title": "[Recently updated, now COMPLETED] BTL-699-2 and HPM-6000UF Devices for the Improvement of Depressive Symptoms and Sexual Function Among Perimenopausal and Postmenopausal Women",
      "scout": "elion",
@@ -593,6 +608,7 @@
    "flags": "Recently updated, now COMPLETED",
    "sources": [
     {
+     "id": "NCT06497946:Recently updated, now COMPLETED",
      "url": "https://clinicaltrials.gov/study/NCT06497946",
      "title": "[Recently updated, now COMPLETED] Effects of SlimTrack® Platform on Diet Adherence, Anthropometry and Arterial Stiffness in Postmenopausal Women",
      "scout": "elion",
@@ -621,7 +637,7 @@
    "verification": "Machine-tagged",
    "tagged_by": "trota",
    "note": "",
-   "product": "Not stated",
+   "product": "",
    "url": "https://pubmed.ncbi.nlm.nih.gov/42981095/",
    "title": "Generative Artificial Intelligence and Maternal Health Outcomes in Pregnant and Postpartum Individuals: A Randomized Clinical Trial.",
    "scout": "trota",
@@ -630,74 +646,12 @@
    "flags": "Randomized Controlled Trial",
    "sources": [
     {
-     "url": "https://news.google.com/rss/articles/CBMi1gFBVV95cUxQek5URnRZYjlPVERGODlFWGJiX2pZU2I0XzZfTGdzcmZOMWxrTDRWSkV6NF82bk5mOU9QOFI4bllXM0xxcTdCY2dUVDJxR1ZSVURyNXFRbmhiWkFGeldldG1sdWRkQkxad2duY1JfU3FGZHVJdk9RZU9QV2kzTGxMU25QWERXSTlmSjg3Nk5lRTE2Ml9MT25SN19zdkJmWGtpUjB4cDV1V0JBeTlKdkE5R1owZGpzOWNKMXhmSjdjbU43MUNxcjU0UU10V2xsbU55Q2xvNWtn?oc=5",
-     "title": "Birmingham university spin-out secures £1.1m to develop new hormone diagnostic tests",
-     "scout": "walker",
-     "date_found": "2026-09-27",
-     "source": "Greater Birmingham Chambers of Commerce"
-    },
-    {
-     "url": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxQS3RVVF9LOVk1UGRPQXBVOFpYRC1aOXNQSUlQZnpkVERMN0pDT3hXMjRyamNJRUY0NWNYNVU2VEVQbU16Q0ZNNk4zdGI5Zk1BcnhkMU5NU1h4TnhuQjdOdTZ6MEJaYnhGcmU2R0tSaXdleWc0TUQxY1J5eGxXbnZRenpYbGltbWph?oc=5",
-     "title": "This AI Breast Cancer Risk Test Is Finally Available Nationwide, and You Can Order It From Home",
-     "scout": "lamarr",
-     "date_found": "2026-10-14",
-     "source": "Oprah Daily"
-    },
-    {
+     "id": "doi:10.1001/jamanetworkopen.2026.41062",
      "url": "https://pubmed.ncbi.nlm.nih.gov/42981095/",
      "title": "Generative Artificial Intelligence and Maternal Health Outcomes in Pregnant and Postpartum Individuals: A Randomized Clinical Trial.",
      "scout": "trota",
      "date_found": "2026-11-09",
      "source": "JAMA network open"
-    },
-    {
-     "url": "https://clinicaltrials.gov/study/NCT07918716",
-     "title": "[New trial registered] AI-Supported Mobile High-Impact and Strengthening Exercise Program in Postmenopausal Women With Low Bone Density",
-     "scout": "elion",
-     "date_found": "2026-11-10",
-     "source": "ClinicalTrials.gov"
-    },
-    {
-     "url": "https://clinicaltrials.gov/study/NCT07928401",
-     "title": "[New trial registered] Voice-Based vs. Text-Based WhatsApp Messaging for Maternal Health Knowledge and Attitudes Among Pregnant and Breastfeeding Women in Abuja, Nigeria",
-     "scout": "elion",
-     "date_found": "2026-11-10",
-     "source": "ClinicalTrials.gov"
-    },
-    {
-     "url": "https://clinicaltrials.gov/study/NCT07928908",
-     "title": "[New trial registered] Transcranial Magnetic Therapy (TMS) for Treatment of Perinatal Depression",
-     "scout": "elion",
-     "date_found": "2026-11-10",
-     "source": "ClinicalTrials.gov"
-    },
-    {
-     "url": "https://clinicaltrials.gov/study/NCT07731711",
-     "title": "[Recently updated, now COMPLETED] High Intensity Magnetic Stimulation on Urge Urinary Incontinence in Postmenopausal Women",
-     "scout": "elion",
-     "date_found": "2026-11-10",
-     "source": "ClinicalTrials.gov"
-    },
-    {
-     "url": "https://clinicaltrials.gov/study/NCT07925762",
-     "title": "[New trial registered] Smartphone-Assisted Single-Session Psychotherapy Intervention for Postpartum Depression",
-     "scout": "elion",
-     "date_found": "2026-11-10",
-     "source": "ClinicalTrials.gov"
-    },
-    {
-     "url": "https://clinicaltrials.gov/study/NCT07922343",
-     "title": "[New trial registered] Virtual Reality's Impact on Reducing Pain During Episiotomy Repair",
-     "scout": "elion",
-     "date_found": "2026-11-10",
-     "source": "ClinicalTrials.gov"
-    },
-    {
-     "url": "https://news.google.com/rss/articles/CBMizAFBVV95cUxPQUpIZ0R5V1kzVGpRRUNRQ2lxUEI0SnRCSTBJYnlCdS1rbU9TME5GbXZ3SjF6c21uQmtiaXY3TnpiWk9Ib1A0OENZRXRleS1nZzJTRmRjR19IZWZHcWw1VnpoQmtmQ1hRbnh2V3M3QzBMWHBkXzhVbC1sTVBtYmFnTkIyQlJhMlRIeDR5WWdVRzdzU2sybXBpUG50djVINHpCdW1fR1VIZGt2QWtqeXhqWWg2d2dWaU5zUzBsVV9WVXNCTWVzcTJoZVRnOFU?oc=5",
-     "title": "Meet Nesma Amin, founder of the first Egyptian-speaking app for women’s reproductive health",
-     "scout": "lamarr",
-     "date_found": "2026-11-11",
-     "source": "EnterpriseAM"
     }
    ]
   },
@@ -730,6 +684,7 @@
    "flags": "",
    "sources": [
     {
+     "id": "doi:10.1016/j.landig.2026.101059",
      "url": "https://pubmed.ncbi.nlm.nih.gov/43020746/",
      "title": "Personalised mobile health coaching from early pregnancy to 12-months postpartum for females at risk of gestational diabetes (Bump2Baby and Me): a multicentre, randomised controlled trial.",
      "scout": "trota",
@@ -767,6 +722,7 @@
    "flags": "",
    "sources": [
     {
+     "id": "doi:10.37737/ace.26015",
      "url": "https://pubmed.ncbi.nlm.nih.gov/43022444/",
      "title": "Consultation Categories, Satisfaction, and Post-use Health Problems of Medical Chatbot Service Providing Medicine Use Recommendations for Women during Pregnancy and Lactation in Japan.",
      "scout": "gilbreth",
@@ -804,6 +760,7 @@
    "flags": "",
    "sources": [
     {
+     "id": "doi:10.4258/hir.2026.32.4.336",
      "url": "https://pubmed.ncbi.nlm.nih.gov/43059072/",
      "title": "Effects of Artificial Intelligence Chatbot Interventions on Women during Pregnancy and Postpartum: A Systematic Review and Meta-analysis.",
      "scout": "trota",
@@ -841,6 +798,7 @@
    "flags": "",
    "sources": [
     {
+     "id": "doi:10.2196/97650",
      "url": "https://pubmed.ncbi.nlm.nih.gov/43050687/",
      "title": "Mobile Health for Postpartum Contraception Knowledge in India (mMitra): Realist Evaluation Using Moderation Analysis and Structural Equation Models.",
      "scout": "gilbreth",
@@ -878,6 +836,7 @@
    "flags": "Recently updated, now COMPLETED",
    "sources": [
     {
+     "id": "NCT07516041:Recently updated, now COMPLETED",
      "url": "https://clinicaltrials.gov/study/NCT07516041",
      "title": "[Recently updated, now COMPLETED] Long-Term Effects of Digital Breastfeeding Education on Breastfeeding Problems, Self-Efficacy, and Motivation",
      "scout": "elion",
@@ -915,6 +874,7 @@
    "flags": "",
    "sources": [
     {
+     "id": "doi:10.1093/jamia/ocag180",
      "url": "https://pubmed.ncbi.nlm.nih.gov/42950882/",
      "title": "Patient trust in health education attributed to generative artificial intelligence versus a physician: a randomized survey study of pregnant and postpartum women.",
      "scout": "trota",
@@ -952,6 +912,7 @@
    "flags": "",
    "sources": [
     {
+     "id": "doi:10.3389/fendo.2026.1944764",
      "url": "https://pubmed.ncbi.nlm.nih.gov/43060967/",
      "title": "Real-world implementation of AI-assisted starting gonadotropin dosing in routine ovarian stimulation: an exposure-defined, propensity score-matched observational cohort study.",
      "scout": "trota",
@@ -989,6 +950,7 @@
    "flags": "",
    "sources": [
     {
+     "id": "doi:10.1016/j.phrs.2026.109639",
      "url": "https://pubmed.ncbi.nlm.nih.gov/42785537/",
      "title": "A RISKmilk framework for predicting drug and chemical exposure in human milk during breastfeeding.",
      "scout": "trota",
@@ -1026,6 +988,7 @@
    "flags": "",
    "sources": [
     {
+     "id": "doi:10.2196/97221",
      "url": "https://pubmed.ncbi.nlm.nih.gov/42766421/",
      "title": "The Alignment Paradox of Medical Large Language Models in Infertility Care: Decoupling Algorithmic Improvement From Clinical Decision-Making Quality.",
      "scout": "trota",
@@ -1063,6 +1026,7 @@
    "flags": "",
    "sources": [
     {
+     "id": "doi:10.3389/fcell.2026.1927235",
      "url": "https://pubmed.ncbi.nlm.nih.gov/42798548/",
      "title": "Multi-omics integration of the vaginal microbiome and inflammatory proteome for non-invasive prediction of infertility: a machine learning approach.",
      "scout": "trota",
@@ -1100,6 +1064,7 @@
    "flags": "Systematic Review",
    "sources": [
     {
+     "id": "doi:10.2196/101677",
      "url": "https://pubmed.ncbi.nlm.nih.gov/42789770/",
      "title": "Perinatal Mental Health Detection and Prediction Using Mobile Sensing Data: Systematic Review.",
      "scout": "trota",
@@ -1137,6 +1102,7 @@
    "flags": "preprint, not peer reviewed",
    "sources": [
     {
+     "id": "doi:10.64898/2026.09.23.26363813",
      "url": "https://doi.org/10.64898/2026.09.23.26363813",
      "title": "Differentiating benign from malignant adnexal masses by biomarker-agnostic plasma proteomics using adaptive machine learning",
      "scout": "trota",
@@ -1174,6 +1140,7 @@
    "flags": "preprint, not peer reviewed",
    "sources": [
     {
+     "id": "doi:10.64898/2026.09.21.26361576",
      "url": "https://doi.org/10.64898/2026.09.21.26361576",
      "title": "A Structure-Aware Self-Supervised Framework for Transferable Fetal Ultrasound Screening",
      "scout": "trota",
@@ -1211,6 +1178,7 @@
    "flags": "",
    "sources": [
     {
+     "id": "doi:10.7759/cureus.115127",
      "url": "https://pubmed.ncbi.nlm.nih.gov/42787565/",
      "title": "Evaluating Maternal and Fetal Risk in Preeclampsia Using Thyroid and Inflammatory Markers: A Naive Bayes and Network Analysis Approach.",
      "scout": "trota",
@@ -1248,6 +1216,7 @@
    "flags": "",
    "sources": [
     {
+     "id": "doi:10.1371/journal.pone.0358557",
      "url": "https://pubmed.ncbi.nlm.nih.gov/42789829/",
      "title": "Artificial intelligence for women's reproductive health: A scoping review of global diagnostic trends, methodological gaps, and a translational research agenda for low-resource settings.",
      "scout": "trota",
@@ -1285,6 +1254,7 @@
    "flags": "",
    "sources": [
     {
+     "id": "doi:10.3390/metabo16090617",
      "url": "https://pubmed.ncbi.nlm.nih.gov/42783742/",
      "title": "A Hybrid and Comparative Machine Learning Framework for Predicting Gestational Diabetes Mellitus via a Prospective Case-Control Design: A Pilot Study Integrating Periodontal Health and Hematological Inflammatory Markers.",
      "scout": "trota",
@@ -1322,6 +1292,7 @@
    "flags": "preprint, not peer reviewed",
    "sources": [
     {
+     "id": "doi:10.64898/2026.09.11.26362818",
      "url": "https://doi.org/10.64898/2026.09.11.26362818",
      "title": "Sex- and Menopause-Specific Hormone-Related ECG Signatures and Incident Cardiovascular Risk in UK Biobank",
      "scout": "trota",
@@ -1359,6 +1330,7 @@
    "flags": "",
    "sources": [
     {
+     "id": "doi:10.3389/fgwh.2026.1857008",
      "url": "https://pubmed.ncbi.nlm.nih.gov/42780915/",
      "title": "Contraceptive ever-use among women of reproductive age in Northern Ghana: a comparative analysis of logistic regression, LASSO penalised regression, and random forest machine learning approaches.",
      "scout": "trota",
@@ -1396,6 +1368,7 @@
    "flags": "news",
    "sources": [
     {
+     "id": "news:7d0d7ce4f6fa30db",
      "url": "https://news.google.com/rss/articles/CBMikgFBVV95cUxOdnNTUC02UjRYZU5veU5jT21BWUY0WmZjdWpzTmhTQ09rRElsTVdTYnNkVlRaUmRpY3RGVGJFVHRsTTJCVkR5ZTFoOUVPN213aU9IWDZjVmZoYW90YkJBcTFaWXduUFFzeVB4b1dCZjR0bklsU2pMZ0RYbXlfbHlRREVIV2hqZFhHQzdNOTM5NkF0UQ?oc=5",
      "title": "WHOOP Data Links Shorter Sleep to Irregular Menstrual Cycles",
      "scout": "lamarr",
@@ -1433,6 +1406,7 @@
    "flags": "",
    "sources": [
     {
+     "id": "doi:10.1093/jamia/ocag130",
      "url": "https://pubmed.ncbi.nlm.nih.gov/42773747/",
      "title": "A co-learning framework for maternal and pediatric pharmacotherapy knowledge gap discovery.",
      "scout": "trota",
@@ -1470,6 +1444,7 @@
    "flags": "",
    "sources": [
     {
+     "id": "doi:10.1002/dmrr.70232",
      "url": "https://pubmed.ncbi.nlm.nih.gov/42781972/",
      "title": "Metabolite Signatures in Postpartum Prediabetes and Diabetes Among Indian Women With Prior Gestational Diabetes Mellitus: Insights From CHIP-F Study.",
      "scout": "trota",
@@ -1507,6 +1482,7 @@
    "flags": "preprint, not peer reviewed",
    "sources": [
     {
+     "id": "doi:10.64898/2026.09.28.26364144",
      "url": "https://doi.org/10.64898/2026.09.28.26364144",
      "title": "Time-aware machine learning enables early intrapartum identification of fetuses at risk of hypoxic-ischemic encephalopathy from cardiotocography",
      "scout": "trota",
@@ -1544,6 +1520,7 @@
    "flags": "",
    "sources": [
     {
+     "id": "doi:10.5935/1518-0557.20260073",
      "url": "https://pubmed.ncbi.nlm.nih.gov/42804684/",
      "title": "Integrating Artificial Intelligence into Reproductive Medicine: A Predictive Algorithm for Noninvasive Live Birth Assessment.",
      "scout": "trota",
@@ -1581,6 +1558,7 @@
    "flags": "",
    "sources": [
     {
+     "id": "doi:10.1371/journal.pdig.0001744",
      "url": "https://pubmed.ncbi.nlm.nih.gov/42804460/",
      "title": "Foundation model-powered deep learning of endometrial histology for predicting the cumulative live birth of an in vitro fertilization cycle.",
      "scout": "trota",
@@ -1618,6 +1596,7 @@
    "flags": "",
    "sources": [
     {
+     "id": "doi:10.1016/j.psychres.2026.117475",
      "url": "https://pubmed.ncbi.nlm.nih.gov/42810281/",
      "title": "Clinical feature grouping-based FT-Transformer for postpartum depression risk prediction: a longitudinal cohort study in perinatal women.",
      "scout": "trota",
@@ -1655,6 +1634,7 @@
    "flags": "",
    "sources": [
     {
+     "id": "doi:10.3389/fpsyt.2026.1887667",
      "url": "https://pubmed.ncbi.nlm.nih.gov/42812601/",
      "title": "Development and external validation of an explainable XGBoost model with a web-based calculator for risk prediction of postpartum depressive symptoms.",
      "scout": "trota",
@@ -1692,6 +1672,7 @@
    "flags": "",
    "sources": [
     {
+     "id": "doi:10.1186/s12884-026-09765-z",
      "url": "https://pubmed.ncbi.nlm.nih.gov/42823675/",
      "title": "Predicting of early miscarriage based on machine learning: a retrospective cohort study in China.",
      "scout": "trota",
@@ -1729,6 +1710,7 @@
    "flags": "",
    "sources": [
     {
+     "id": "doi:10.64898/2026.09.02.749016",
      "url": "https://pubmed.ncbi.nlm.nih.gov/42818242/",
      "title": "Predicting Endometriosis Status and Menstrual Cycle Phase Using DNA Methylation.",
      "scout": "trota",
@@ -1766,6 +1748,7 @@
    "flags": "",
    "sources": [
     {
+     "id": "doi:10.1002/pmf2.70347",
      "url": "https://pubmed.ncbi.nlm.nih.gov/42819622/",
      "title": "The relative importance of neighborhood environment features in explaining preeclampsia risk using machine learning.",
      "scout": "trota",
@@ -1803,6 +1786,7 @@
    "flags": "",
    "sources": [
     {
+     "id": "doi:10.1038/s44294-026-00156-5",
      "url": "https://pubmed.ncbi.nlm.nih.gov/42827437/",
      "title": "Robust forecasting of sedentary bouts in chronic pelvic pain disorders for on-device learning and real-time deployment.",
      "scout": "trota",
@@ -1840,6 +1824,7 @@
    "flags": "preprint, not peer reviewed",
    "sources": [
     {
+     "id": "doi:10.64898/2026.10.01.26364554",
      "url": "https://doi.org/10.64898/2026.10.01.26364554",
      "title": "Beyond Binary Diagnosis: A Genetic Algorithm Optimized Hybrid Machine Learning Model for PCOS Phenotype Prediction",
      "scout": "trota",
@@ -1877,6 +1862,7 @@
    "flags": "preprint, not peer reviewed",
    "sources": [
     {
+     "id": "doi:10.64898/2026.09.29.26364280",
      "url": "https://doi.org/10.64898/2026.09.29.26364280",
      "title": "Mixed-Effects Machine Learning improved prediction of Obstetric Anal Sphincter Injury: a nationwide multicenter cohort study.",
      "scout": "trota",
@@ -1914,6 +1900,7 @@
    "flags": "",
    "sources": [
     {
+     "id": "doi:10.3389/fpubh.2026.1931648",
      "url": "https://pubmed.ncbi.nlm.nih.gov/42827497/",
      "title": "Effect of air pollution on clinical pregnancy outcomes following intrauterine insemination: a machine learning-based analysis.",
      "scout": "trota",
@@ -1951,6 +1938,7 @@
    "flags": "",
    "sources": [
     {
+     "id": "doi:10.1111/aji.70325",
      "url": "https://pubmed.ncbi.nlm.nih.gov/42817756/",
      "title": "Uncovering Placental Endocrine Dysregulation in Gestational Diabetes Mellitus Using Bioinformatics and Machine Learning.",
      "scout": "trota",
@@ -1988,6 +1976,7 @@
    "flags": "",
    "sources": [
     {
+     "id": "doi:10.3389/fgwh.2026.1803064",
      "url": "https://pubmed.ncbi.nlm.nih.gov/42824444/",
      "title": "Factors associated with prior pregnancy loss among multigravid women: a retrospective machine learning analysis from an African population cohort.",
      "scout": "trota",
@@ -2025,6 +2014,7 @@
    "flags": "preprint, not peer reviewed",
    "sources": [
     {
+     "id": "doi:10.64898/2025.12.09.25341902",
      "url": "https://doi.org/10.64898/2025.12.09.25341902",
      "title": "Environmental Chemicals as Modifiers of the Association between Age and Ovarian Reserve",
      "scout": "trota",
@@ -2062,6 +2052,7 @@
    "flags": "",
    "sources": [
     {
+     "id": "doi:10.2147/ijwh.s627925",
      "url": "https://pubmed.ncbi.nlm.nih.gov/42835735/",
      "title": "A Machine Learning-Based Prediction Model for Deep Infiltrating Endometriosis.",
      "scout": "trota",
@@ -2099,6 +2090,7 @@
    "flags": "",
    "sources": [
     {
+     "id": "doi:10.3389/fendo.2026.1916182",
      "url": "https://pubmed.ncbi.nlm.nih.gov/42835123/",
      "title": "Development and external validation of a three-stage model to predict live birth after fresh IVF/ICSI embryo transfer.",
      "scout": "trota",
@@ -2136,6 +2128,7 @@
    "flags": "preprint, not peer reviewed",
    "sources": [
     {
+     "id": "doi:10.64898/2026.09.30.26364393",
      "url": "https://doi.org/10.64898/2026.09.30.26364393",
      "title": "Can we Generate and Validate a Pregnancy Register for Research in the UK Greater Manchester Care Record Database Using Routine Primary Care Records",
      "scout": "trota",
@@ -2173,6 +2166,7 @@
    "flags": "",
    "sources": [
     {
+     "id": "doi:10.1016/j.eurox.2026.100496",
      "url": "https://pubmed.ncbi.nlm.nih.gov/42835309/",
      "title": "Prediction models for endometriosis-associated ovarian malignancy: A systematic review and meta-analysis.",
      "scout": "trota",
@@ -2210,6 +2204,7 @@
    "flags": "",
    "sources": [
     {
+     "id": "doi:10.1038/s41587-026-03303-0",
      "url": "https://pubmed.ncbi.nlm.nih.gov/42839051/",
      "title": "Decoding systemic vascular health and hypertensive disorders in pregnancy through retinal imaging and Visionary AI.",
      "scout": "trota",
@@ -2247,6 +2242,7 @@
    "flags": "preprint, not peer reviewed",
    "sources": [
     {
+     "id": "doi:10.64898/2026.10.08.26365032",
      "url": "https://doi.org/10.64898/2026.10.08.26365032",
      "title": "Real-World Adaptation and External Validation of Machine-Learning Impedance Spectroscopy for Immediate Postpartum Detection of Obstetric Anal Sphincter Injuries",
      "scout": "trota",
@@ -2284,6 +2280,7 @@
    "flags": "",
    "sources": [
     {
+     "id": "doi:10.1016/j.xagr.2026.100692",
      "url": "https://pubmed.ncbi.nlm.nih.gov/42859453/",
      "title": "First-trimester non-invasive prediction of preterm birth using cell-free DNA fragmentomics.",
      "scout": "trota",
@@ -2321,6 +2318,7 @@
    "flags": "",
    "sources": [
     {
+     "id": "doi:10.1016/j.ijmedinf.2026.106761",
      "url": "https://pubmed.ncbi.nlm.nih.gov/42858736/",
      "title": "Evaluating machine learning models for predicting postpartum depression symptoms using mississippi pregnancy risk assessment monitoring system (PRAMS) 2016-2022 data.",
      "scout": "trota",
@@ -2358,6 +2356,7 @@
    "flags": "",
    "sources": [
     {
+     "id": "doi:10.1016/j.ajogmf.2026.102148",
      "url": "https://pubmed.ncbi.nlm.nih.gov/42858874/",
      "title": "Limits of Machine Learning for Predicting Stillbirth at Term: A Population-Based Cohort of 302,192 Pregnancies in Northern Italy.",
      "scout": "trota",
@@ -2395,6 +2394,7 @@
    "flags": "",
    "sources": [
     {
+     "id": "doi:10.4069/whn.2026.09.04",
      "url": "https://pubmed.ncbi.nlm.nih.gov/42860282/",
      "title": "Artificial intelligence technologies in pregnancy and childbirth care: a scoping review from a nursing perspective.",
      "scout": "trota",
@@ -2432,6 +2432,7 @@
    "flags": "preprint, not peer reviewed",
    "sources": [
     {
+     "id": "doi:10.64898/2026.10.04.26364695",
      "url": "https://doi.org/10.64898/2026.10.04.26364695",
      "title": "Contribution of maternal and fetal genetics to fetal weight throughout pregnancy and at birth",
      "scout": "trota",
@@ -2469,6 +2470,7 @@
    "flags": "",
    "sources": [
     {
+     "id": "doi:10.1093/reprod/xaag129",
      "url": "https://pubmed.ncbi.nlm.nih.gov/42858236/",
      "title": "Identification of Immune-Related Hub Genes as Candidate Biomarkers for Preeclampsia: Integrative Transcriptomic and Machine Learning Approaches.",
      "scout": "trota",
@@ -2506,6 +2508,7 @@
    "flags": "preprint, not peer reviewed",
    "sources": [
     {
+     "id": "doi:10.64898/2026.10.13.26365427",
      "url": "https://doi.org/10.64898/2026.10.13.26365427",
      "title": "Stage-Aware and Explainable Machine Learning for Predicting IVF Implantation",
      "scout": "trota",
@@ -2543,6 +2546,7 @@
    "flags": "",
    "sources": [
     {
+     "id": "doi:10.1111/cts.70742",
      "url": "https://pubmed.ncbi.nlm.nih.gov/42876358/",
      "title": "Clinical Decision Support Models to Optimize Controlled Ovarian Hyperstimulation: A Scoping Review.",
      "scout": "trota",
@@ -2580,6 +2584,7 @@
    "flags": "",
    "sources": [
     {
+     "id": "doi:10.3390/jcm15197513",
      "url": "https://pubmed.ncbi.nlm.nih.gov/42881975/",
      "title": "In the Age of Artificial Intelligence: From Standardized Questions to Real-World Breastfeeding Concerns.",
      "scout": "trota",
@@ -2617,6 +2622,7 @@
    "flags": "",
    "sources": [
     {
+     "id": "doi:10.1016/j.maturitas.2026.109151",
      "url": "https://pubmed.ncbi.nlm.nih.gov/42863282/",
      "title": "Digital health technologies for the prevention and management of urinary tract infections in menopausal women: A systematic review.",
      "scout": "trota",
@@ -2654,6 +2660,7 @@
    "flags": "",
    "sources": [
     {
+     "id": "doi:10.1093/hropen/hoag085",
      "url": "https://pubmed.ncbi.nlm.nih.gov/42921485/",
      "title": "Discrete time survival analysis machine learning models for IVF prognosis across multiple cycles.",
      "scout": "trota",
@@ -2691,6 +2698,7 @@
    "flags": "",
    "sources": [
     {
+     "id": "doi:10.1093/hropen/hoag090",
      "url": "https://pubmed.ncbi.nlm.nih.gov/42924271/",
      "title": "Are women cryopreserving enough oocytes for fertility preservation? A probabilistic model integrating AI-based oocyte morphology and age-dependent euploidy.",
      "scout": "trota",
@@ -2728,6 +2736,7 @@
    "flags": "Systematic Review",
    "sources": [
     {
+     "id": "doi:10.1186/s12911-026-03716-6",
      "url": "https://pubmed.ncbi.nlm.nih.gov/42897589/",
      "title": "AI-powered risk prediction models for preventable maternal mortality in rural settings: a systematic review.",
      "scout": "trota",
@@ -2765,6 +2774,7 @@
    "flags": "",
    "sources": [
     {
+     "id": "doi:10.3389/fendo.2026.1941799",
      "url": "https://pubmed.ncbi.nlm.nih.gov/42898283/",
      "title": "Early prediction of gestational diabetes mellitus using deep learning applied to routinely collected clinical data.",
      "scout": "trota",
@@ -2802,6 +2812,7 @@
    "flags": "",
    "sources": [
     {
+     "id": "doi:10.1159/goi/aczag019",
      "url": "https://pubmed.ncbi.nlm.nih.gov/42905619/",
      "title": "Performance of large language models combined with clinical decision support for recurrent pregnancy loss management.",
      "scout": "trota",
@@ -2839,6 +2850,7 @@
    "flags": "preprint, not peer reviewed",
    "sources": [
     {
+     "id": "doi:10.64898/2026.03.02.26347437",
      "url": "https://doi.org/10.64898/2026.03.02.26347437",
      "title": "Electronic Health Record Evaluation of the Preconception Medical Assessment for Maternal Morbidity",
      "scout": "trota",
@@ -2876,6 +2888,7 @@
    "flags": "preprint, not peer reviewed",
    "sources": [
     {
+     "id": "doi:10.64898/2026.10.19.26365869",
      "url": "https://doi.org/10.64898/2026.10.19.26365869",
      "title": "Self-reported diagnoses as training labels for finding uncoded chronic fatigue, fibromyalgia, and endometriosis in the All of Us Research Program",
      "scout": "trota",
@@ -2913,6 +2926,7 @@
    "flags": "Results posted",
    "sources": [
     {
+     "id": "NCT07223996:Results posted",
      "url": "https://clinicaltrials.gov/study/NCT07223996",
      "title": "[Results posted] Use of In-Home Non-Stress Monitoring Device for Fetal Monitoring: A Nonsignificant Risk (NSR) Device Study",
      "scout": "elion",
@@ -2950,6 +2964,7 @@
    "flags": "",
    "sources": [
     {
+     "id": "doi:10.3390/ijms27209275",
      "url": "https://pubmed.ncbi.nlm.nih.gov/42942045/",
      "title": "Maternal Plasma Proteomic Signatures Distinguish Preeclampsia from Healthy Pregnancy but Not Early-Onset from Late-Onset Subtypes: A Leakage-Free Machine-Learning and Explainability Study.",
      "scout": "trota",
@@ -2987,6 +3002,7 @@
    "flags": "",
    "sources": [
     {
+     "id": "doi:10.3390/microorganisms14102388",
      "url": "https://pubmed.ncbi.nlm.nih.gov/42943626/",
      "title": "Cervical Microbiota Dysbiosis as a Driver of Cervical Incompetence.",
      "scout": "trota",
@@ -3024,6 +3040,7 @@
    "flags": "",
    "sources": [
     {
+     "id": "doi:10.3390/bioengineering13101171",
      "url": "https://pubmed.ncbi.nlm.nih.gov/42939026/",
      "title": "Using Long Short-Term Memory and Causal Forest to Identify Preeclampsia Subtypes with Differential Aspirin Associations for Preterm Birth Prevention.",
      "scout": "trota",
@@ -3061,6 +3078,7 @@
    "flags": "",
    "sources": [
     {
+     "id": "doi:10.1016/j.puhe.2026.106535",
      "url": "https://pubmed.ncbi.nlm.nih.gov/42966056/",
      "title": "Predicting adverse maternal outcomes using antenatal and peripartum predictors: A multicenter machine learning study in low- and middle-income countries.",
      "scout": "trota",
@@ -3098,6 +3116,7 @@
    "flags": "",
    "sources": [
     {
+     "id": "doi:10.2147/ijwh.s637498",
      "url": "https://pubmed.ncbi.nlm.nih.gov/42968955/",
      "title": "Stage-Specific Models for Predicting Subsequent Pregnancy Loss in Women with Recurrent Spontaneous Abortion.",
      "scout": "trota",
@@ -3135,6 +3154,7 @@
    "flags": "",
    "sources": [
     {
+     "id": "doi:10.1371/journal.pdig.0001502",
      "url": "https://pubmed.ncbi.nlm.nih.gov/42986809/",
      "title": "Modeling menstrual cycle phases from urinary hormone trajectories using an autoregressive hidden Markov model.",
      "scout": "trota",
@@ -3172,6 +3192,7 @@
    "flags": "",
    "sources": [
     {
+     "id": "doi:10.1177/24731242261442842",
      "url": "https://pubmed.ncbi.nlm.nih.gov/42979087/",
      "title": "Reimagining Maternal Health Through Technology, Community, and System Partnership: Lessons from the InovCares Care Model.",
      "scout": "trota",
@@ -3209,6 +3230,7 @@
    "flags": "",
    "sources": [
     {
+     "id": "doi:10.3389/fpubh.2026.1961647",
      "url": "https://pubmed.ncbi.nlm.nih.gov/42978698/",
      "title": "Beyond accuracy: a three-stage evaluation of large language models for postpartum health consultation and nursing decision support.",
      "scout": "trota",
@@ -3246,6 +3268,7 @@
    "flags": "",
    "sources": [
     {
+     "id": "doi:10.2196/97878",
      "url": "https://pubmed.ncbi.nlm.nih.gov/42971940/",
      "title": "Evaluating the Performance of Five Leading Large Language Models in Generating Health Education Materials for Patients With Infertility: Comparative Analysis.",
      "scout": "trota",
@@ -3283,6 +3306,7 @@
    "flags": "",
    "sources": [
     {
+     "id": "doi:10.2196/101829",
      "url": "https://pubmed.ncbi.nlm.nih.gov/42987309/",
      "title": "Miscarriage Risk Prediction for Women With Polycystic Ovary Syndrome Who Achieve Clinical Pregnancy After Fresh Embryo Transfer: Multicenter Development, Geographic External Validation, and Prospective Temporal Validation Study.",
      "scout": "trota",
@@ -3320,6 +3344,7 @@
    "flags": "",
    "sources": [
     {
+     "id": "doi:10.1016/j.ejogrb.2026.115521",
      "url": "https://pubmed.ncbi.nlm.nih.gov/42994179/",
      "title": "Identification and validation of circadian rhythm-related diagnostic biomarkers for endometriosis through integrating machine learning and single-cell analysis.",
      "scout": "trota",
@@ -3357,6 +3382,7 @@
    "flags": "",
    "sources": [
     {
+     "id": "doi:10.4274/tjod.galenos.2026.10663",
      "url": "https://pubmed.ncbi.nlm.nih.gov/42969655/",
      "title": "Machine learning prediction of IVF outcomes in unexplained infertility.",
      "scout": "trota",
@@ -3394,6 +3420,7 @@
    "flags": "",
    "sources": [
     {
+     "id": "doi:10.1038/s44528-026-00051-0",
      "url": "https://pubmed.ncbi.nlm.nih.gov/43021844/",
      "title": "Evaluation of machine learning-based prediction of pregnancy complications and adverse birth outcomes using routine data.",
      "scout": "trota",
@@ -3431,6 +3458,7 @@
    "flags": "",
    "sources": [
     {
+     "id": "doi:10.1136/bmjment-2026-302945",
      "url": "https://pubmed.ncbi.nlm.nih.gov/43009270/",
      "title": "From preconception risk to perinatal outcomes: machine learning prediction of depression and acute psychiatric care from electronic health records in the UK.",
      "scout": "trota",
@@ -3468,6 +3496,7 @@
    "flags": "",
    "sources": [
     {
+     "id": "doi:10.1186/s12884-026-09742-6",
      "url": "https://pubmed.ncbi.nlm.nih.gov/43035646/",
      "title": "Synchronized dysbiosis of the vaginal-gut microbiota is associated with reduced live birth rates in infertile women undergoing frozen-thawed embryo transfer.",
      "scout": "trota",
@@ -3505,6 +3534,7 @@
    "flags": "",
    "sources": [
     {
+     "id": "doi:10.1016/j.ejogrb.2026.115546",
      "url": "https://pubmed.ncbi.nlm.nih.gov/43033534/",
      "title": "Data-driven cardiometabolic profiling in untreated women with Rotterdam-defined polycystic ovary syndrome: Unsupervised clustering and machine-learning profile assignment.",
      "scout": "trota",
@@ -3542,6 +3572,7 @@
    "flags": "preprint, not peer reviewed",
    "sources": [
     {
+     "id": "doi:10.64898/2026.11.15.26368140",
      "url": "https://doi.org/10.64898/2026.11.15.26368140",
      "title": "Uncertainty-aware longitudinal prediction of multiple adverse pregnancy outcomes",
      "scout": "trota",
@@ -3579,6 +3610,7 @@
    "flags": "",
    "sources": [
     {
+     "id": "doi:10.1016/j.ijmedinf.2026.106813",
      "url": "https://pubmed.ncbi.nlm.nih.gov/43044248/",
      "title": "Predicting late-pregnancy depression using machine learning: A longitudinal study with external validation.",
      "scout": "trota",
@@ -3616,6 +3648,7 @@
    "flags": "",
    "sources": [
     {
+     "id": "doi:10.1177/20552076261496761",
      "url": "https://pubmed.ncbi.nlm.nih.gov/43047890/",
      "title": "Large language model-assisted machine learning for postpartum urinary incontinence prediction: Model development and validation study.",
      "scout": "trota",
@@ -3653,6 +3686,7 @@
    "flags": "",
    "sources": [
     {
+     "id": "doi:10.1038/s41746-026-03071-w",
      "url": "https://pubmed.ncbi.nlm.nih.gov/43069263/",
      "title": "Dynamic prediction of preterm birth and gestational age at delivery based on longitudinal electronic health records.",
      "scout": "trota",
@@ -3690,6 +3724,7 @@
    "flags": "preprint, not peer reviewed",
    "sources": [
     {
+     "id": "doi:10.64898/2026.11.19.26368521",
      "url": "https://doi.org/10.64898/2026.11.19.26368521",
      "title": "Beyond billing codes: a proof-of-concept study of large language models for pregnancy episode reconstruction from clinical notes",
      "scout": "trota",
@@ -3727,6 +3762,7 @@
    "flags": "preprint, not peer reviewed",
    "sources": [
     {
+     "id": "doi:10.64898/2026.11.15.26368137",
      "url": "https://doi.org/10.64898/2026.11.15.26368137",
      "title": "Hidden Dependencies in Endometriosis Microarray Classifiers: Sample Reuse, Outcome-Informed Batch Correction, and Diagnostic Reassessment",
      "scout": "trota",
@@ -3764,6 +3800,7 @@
    "flags": "",
    "sources": [
     {
+     "id": "doi:10.1177/07487304261484795",
      "url": "https://pubmed.ncbi.nlm.nih.gov/43041147/",
      "title": "Quantifying Menstrual Rhythmicity and Physiological Coherence Using Continuous Wearable Data.",
      "scout": "trota",
@@ -3801,6 +3838,7 @@
    "flags": "preprint, not peer reviewed",
    "sources": [
     {
+     "id": "doi:10.64898/2026.09.21.26363416",
      "url": "https://doi.org/10.64898/2026.09.21.26363416",
      "title": "Deep Time-to-Event Models for Intrapartum Fetal Monitoring",
      "scout": "trota",
@@ -3838,6 +3876,7 @@
    "flags": "",
    "sources": [
     {
+     "id": "doi:10.2196/102863",
      "url": "https://pubmed.ncbi.nlm.nih.gov/42790880/",
      "title": "Mobile Heat Early Warning System for Pregnant and Postpartum Women in South Africa: Prospective Observational Evaluation Study.",
      "scout": "trota",
@@ -3875,6 +3914,7 @@
    "flags": "preprint, not peer reviewed",
    "sources": [
     {
+     "id": "doi:10.64898/2026.09.25.26356699",
      "url": "https://doi.org/10.64898/2026.09.25.26356699",
      "title": "Protocol: WorkoutCPP - a pilot series of N-of-1 trials evaluating RL-generated adaptive exercise recommendations for pelvic pain management",
      "scout": "trota",
@@ -3912,6 +3952,7 @@
    "flags": "",
    "sources": [
     {
+     "id": "doi:10.1111/hex.70881",
      "url": "https://pubmed.ncbi.nlm.nih.gov/42788763/",
      "title": "Digital Patient Decision Aids for Endometriosis Management: A Scoping Review.",
      "scout": "trota",
@@ -3949,6 +3990,7 @@
    "flags": "",
    "sources": [
     {
+     "id": "doi:10.1111/birt.70114",
      "url": "https://pubmed.ncbi.nlm.nih.gov/42802509/",
      "title": "Bolstering Reach: Tailoring Perinatal Mental Health Digital Care for Black and Native American Communities.",
      "scout": "trota",
@@ -3986,6 +4028,7 @@
    "flags": "New trial registered",
    "sources": [
     {
+     "id": "NCT07846111:New trial registered",
      "url": "https://clinicaltrials.gov/study/NCT07846111",
      "title": "[New trial registered] Safety and Feasibility of the INGA Sensor System for Fetal and Uterine Monitoring During Cervical Ripening",
      "scout": "elion",
@@ -4023,6 +4066,7 @@
    "flags": "New trial registered",
    "sources": [
     {
+     "id": "NCT07851649:New trial registered",
      "url": "https://clinicaltrials.gov/study/NCT07851649",
      "title": "[New trial registered] A Study to Assess the Bioavailability and Adhesion of Estradiol/Levonorgestrel TDS in Healthy Post-Menopausal Female Participants",
      "scout": "elion",
@@ -4060,6 +4104,7 @@
    "flags": "",
    "sources": [
     {
+     "id": "doi:10.2196/101800",
      "url": "https://pubmed.ncbi.nlm.nih.gov/42814925/",
      "title": "Translation Validation, Software Adaptation, and Usability Testing of a Spanish Contraception Decision Tool: Protocol for a Mixed Methods Pilot Study.",
      "scout": "gilbreth",
@@ -4097,6 +4142,7 @@
    "flags": "",
    "sources": [
     {
+     "id": "doi:10.1016/j.device.2026.101299",
      "url": "https://pubmed.ncbi.nlm.nih.gov/42871933/",
      "title": "Multiplex ovarian hormone monitoring in sweat using a dual-aptamer wearable sensor.",
      "scout": "trota",
@@ -4134,6 +4180,7 @@
    "flags": "",
    "sources": [
     {
+     "id": "doi:10.1016/j.pec.2026.110357",
      "url": "https://pubmed.ncbi.nlm.nih.gov/42914766/",
      "title": "Acceptability of a communication tool to facilitate sexual wellbeing discussions between patients and practitioners in endometriosis care.",
      "scout": "gilbreth",
@@ -4171,6 +4218,7 @@
    "flags": "news",
    "sources": [
     {
+     "id": "news:1660751923591bbf",
      "url": "https://news.google.com/rss/articles/CBMimwFBVV95cUxOZ1JXOHVpdHVSd0wtb3BkYUpEUTFmN3BOUXhtckRJeG1IWHdFOWNyRjg1THdYZTRoRDU3Zm1vbS0xc1VqeTMzd2NBVzliNFNIZG1fZTNXbV9McDdEVEx2elJxcmtLMWt4RkxDUFNtWE1VcWQySl9ZLXlqU2Qtcy0wdkNMN05MdksxN3Y1akRLV010WDd1NVAwUVg4OA?oc=5",
      "title": "Oova and Oura Study Links Menstrual Hormones to Sleep and Readiness",
      "scout": "lamarr",
@@ -4208,6 +4256,7 @@
    "flags": "",
    "sources": [
     {
+     "id": "doi:10.2196/96237",
      "url": "https://pubmed.ncbi.nlm.nih.gov/42954114/",
      "title": "An Education and Support Chatbot for Postpartum Mothers With Opioid Use Disorder: Qualitative Needs Assessment.",
      "scout": "trota",
@@ -4245,6 +4294,7 @@
    "flags": "",
    "sources": [
     {
+     "id": "doi:10.3390/bs16101956",
      "url": "https://pubmed.ncbi.nlm.nih.gov/42938674/",
      "title": "Development and Preliminary Evaluation of an AI Chatbot-Based Psychosocial Self-Management Program for Women with Infertility: A Non-Randomized Feasibility Study.",
      "scout": "trota",
@@ -4282,6 +4332,7 @@
    "flags": "",
    "sources": [
     {
+     "id": "doi:10.1016/j.pec.2026.110375",
      "url": "https://pubmed.ncbi.nlm.nih.gov/42987778/",
      "title": "Digital patient advocacy and Black maternal health: Reimagining communication infrastructure in prenatal and postpartum care.",
      "scout": "trota",
@@ -4319,6 +4370,7 @@
    "flags": "",
    "sources": [
     {
+     "id": "doi:10.1371/journal.pdig.0001821",
      "url": "https://pubmed.ncbi.nlm.nih.gov/42986821/",
      "title": "Supporting engagement, behavior change, and equitable self-management in menstrual and menopausal health: A multi-agent digital-health framework.",
      "scout": "trota",
@@ -4356,6 +4408,7 @@
    "flags": "",
    "sources": [
     {
+     "id": "doi:10.1021/acs.analchem.6c06397",
      "url": "https://pubmed.ncbi.nlm.nih.gov/43010520/",
      "title": "Soft Wearable Aptamer Wristband Enables Real-Time Sweat Dual-Hormone Monitoring for Menstrual Cycle Tracking.",
      "scout": "trota",
@@ -4393,6 +4446,7 @@
    "flags": "New trial registered",
    "sources": [
     {
+     "id": "NCT07930494:New trial registered",
      "url": "https://clinicaltrials.gov/study/NCT07930494",
      "title": "[New trial registered] Feasibility of Remote Blood Pressure Monitoring to Improve Management of Hypertensive Disorders of Pregnancy",
      "scout": "elion",
@@ -4430,6 +4484,7 @@
    "flags": "",
    "sources": [
     {
+     "id": "doi:10.1177/20552076261496031",
      "url": "https://pubmed.ncbi.nlm.nih.gov/43047912/",
      "title": "MomWay: A human-centered mHealth app prototype for postpartum wellness.",
      "scout": "trota",
@@ -4467,6 +4522,7 @@
    "flags": "HCI; preprint, not peer reviewed",
    "sources": [
     {
+     "id": "arxiv:2611.28870",
      "url": "https://arxiv.org/abs/2611.28870",
      "title": "Postpartum Sense-Making and AI in a Fragmented Care System",
      "scout": "gilbreth",
@@ -4504,6 +4560,7 @@
    "flags": "",
    "sources": [
     {
+     "id": "doi:10.2196/96880",
      "url": "https://pubmed.ncbi.nlm.nih.gov/43055755/",
      "title": "An Interactive Booklet for Addressing Postpartum Mood and Anxiety Disorders: Feasibility Assessment Using the APEASE Criteria.",
      "scout": "gilbreth",
@@ -4541,6 +4598,7 @@
    "flags": "New trial registered",
    "sources": [
     {
+     "id": "NCT07833345:New trial registered",
      "url": "https://clinicaltrials.gov/study/NCT07833345",
      "title": "[New trial registered] AI-Assisted Euploid Embryo Selection for Single-Blastocyst Transfer in Women of Advanced Maternal Age",
      "scout": "elion",
@@ -4578,6 +4636,7 @@
    "flags": "news",
    "sources": [
     {
+     "id": "news:8409bd496f949483",
      "url": "https://news.google.com/rss/articles/CBMixgFBVV95cUxPSy16Ym5sRzctaGp3WkM2SXpqUVhVLWF5cWJKcjBoalEtU2R1NWMyeTBtWlJhRzZWZEdfUXBpTmMybl9HdmsyeEJFMFhJdG9wNnNOWUR6LUl6YmgzZUQ5RmhFRkhLcFJ0WmFZM0V5dmpmb3RPV3VOME5KVVZoUU0zbENqTDYyLWdvR2t1c1U0dzZVWE9wODEwU2FBN21ib2g1dTBVTmJxWVJSbmd1UHpoWGtCbGt6c0xvZTdzTXk5SktUdnhMSkE?oc=5",
      "title": "Dr Ariella Heffernan-Marks named Best New Founder as Ovum scales women’s health AI",
      "scout": "walker",
@@ -4615,6 +4674,7 @@
    "flags": "Recently updated, now COMPLETED",
    "sources": [
     {
+     "id": "NCT06640907:Recently updated, now COMPLETED",
      "url": "https://clinicaltrials.gov/study/NCT06640907",
      "title": "[Recently updated, now COMPLETED] Feasibility Study and Pilot Hybrid Effectiveness-Implementation Trial for the Universal Prevention of Maternal Perinatal Mental Disorders as Normalized Routine Practice (e-Perinatal Pilot)",
      "scout": "elion",
@@ -4652,6 +4712,7 @@
    "flags": "news",
    "sources": [
     {
+     "id": "news:794a5020b45dae8b",
      "url": "https://news.google.com/rss/articles/CBMirgFBVV95cUxNeHZtTFhRbGlfT3BveUZwUThPN2tUdzFPSzlHQ3gzdWltRmFsckRVTDNuTmVNRG5zLXZVODVHa0FiNFhPTVZKSVhJTjJXbWxEcDNadkQ4Qms2ZjlmUGwtY1poU01hVE5vUnpySmExYVZNV2tmUFBLVG82UnhXc1FZb2tRamtvMjZYaDVqM0l5Sk5ISXc4SEl6TldDeXI2Y09jdGh0YVJpdFJBOFZCQUE?oc=5",
      "title": "Aurum Digital Consulting launches MidlifeCare Africa for women navigating menopause",
      "scout": "lamarr",
@@ -4659,6 +4720,7 @@
      "source": "The Guardian Nigeria News"
     },
     {
+     "id": "news:0699d8d3f57948f2",
      "url": "https://news.google.com/rss/articles/CBMi3AFBVV95cUxOUmYydFZnVHJyY2VCTTR5VkIzcmM2dGJPdS1rOUxJV3JxMUUtOGQ4Qmh3WmlYWGl4ZU5LZmdHRmFKa2NfczRJX2hTLWo2NkxCeWljV3RDclhZRjJQVFFULWUtcEVJY0hweGNVMC1NLUs3cWE1X1BLY2YzQUFmRTYxTF8wZktTVTA1RmI3aHc3UTZkMXA2dUcteXVHUS1ROHczenZaeUpucVRfRWlRc0Q2RFRNRTRWNlJQZjZzT2xMRjFKX3cySkZGN3VtTUFnSXJhR0JJeEY2QTFzUERC0gHiAUFVX3lxTE5mbE9MampkTC0wNldidUJBd3RZUVM4RlpIdDBvLWYtQXhFQlRacnQ3WWV2M2VlZWRGMm9xRDVyNlRTRVZFZkZGNFFFcWRnNFpKbDExR2ZDS0VXSXhRX2tWdEVRQjJudERZdGV4ajVBSVlMeTljMVM4VXpHMTc3RFIyekJIWHZUVEN4S0s4clM2bl9uRy1YX2NzTlpUcnBUQTVzUThsRnZJX3hndEhOTG0yTFRTOTlWWDhDSjVEUVdfZk93MTNQS2dKYVFKNm8yaXVxRmFRS0QtTWh4SThZd0VDTUE?oc=5",
      "title": "Aurum Digital Consulting launches MidlifeCare Africa, a digital menopause support platform for African women",
      "scout": "lamarr",
@@ -4696,6 +4758,7 @@
    "flags": "news",
    "sources": [
     {
+     "id": "news:74664f0ede8dc47f",
      "url": "https://news.google.com/rss/articles/CBMi1AFBVV95cUxNQ1Q2dExuSm9fam84WFh0UDcwb29jMVZFTVJjdGZ2Y3BWN2ZpbjZGVEVkU2hTUlZBX2J6WTFjVnM1cGU3X0U5ekhSc3B4ekxzNVQ2N0pzM2tZVWIzSUJtbHgwV3hZUU9EbUVDcnFkc3E0QW5WcDMzTkxqaXctOGZ4bDBmUmd6YVRRNUItVHF1aVZQbmJ4b05MdkxCdlA3R09BRWQ0cVdpMG0yVlhOeUxycnAzTTZEdWxuRTcxUjUzRmd0Ymo0aVlKQWlHSEtPcEdVM0JMLQ?oc=5",
      "title": "Xella Health Highlights Integration With Oura to Expand Data-Driven Women’s Health Offering",
      "scout": "walker",
@@ -4703,6 +4766,7 @@
      "source": "TipRanks"
     },
     {
+     "id": "news:cd80d584b77c346d",
      "url": "https://news.google.com/rss/articles/CBMinAFBVV95cUxOcUFfMVQwZFdMTkhrWndzSjVsOFNaQk81dGtHdWtqY0lqUkVSLUZ3RG9Bb0hwRWxfZTg0TDRfcFJaX3hSUy1vT3FKV1U4MFhDbmY0NFJnR0dzWkdoUFhqZFJFRHB3aVhMY1BSWER4dGZzZnlsWjdsQVpjUXZ1VkpMMUROOGtxdjE0ZkRzTmFPblo2VGlrdHZHVHpmY2s?oc=5",
      "title": "Xella Health Integrates with ŌURA to Deliver the First Connected Precision Health Experience Designed for Women's Biology",
      "scout": "lamarr",
@@ -4740,6 +4804,7 @@
    "flags": "news",
    "sources": [
     {
+     "id": "news:8e468d0f6360047d",
      "url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxQUkFQNXROeWVnT2RzRmlDVG9Xb0k5MGduNnFVMTJLbU1oa3pOOWxIRnlNX2hKd3lyN2pRZjZFbkp1N1I1MGM1M0lkcHVRUDRqUkFkMjhkdk1zR0FZYnlJSVBXRFJFN2lXdEgxc0IzYmJ2SUt3UnlheWhFeHlXU1czRHE0S0xQRWVudF9tdWRUN0N0ZGltS19UdjRUekNQN1FfZ2NGetIBqgFBVV95cUxPMUxudmJxaEwzUUxVajliVDdkcXhCTWdFQnp5alFIM0s5MUpCMUJ0VkJFYVg0aVlhUXpRQmlGdTh3QmtKSDlSa1lnNTlWUlB4TzhObmpkTFNtSVpPUzFEOUZmRjA5OFp4Wml2Zi0zQXdnRzhJdkF1bFg4RE1ja0pJWUZjYm8wN29EUGtVZTVfRzlYM0RwNGhBcEhoczN5Z1lOUTBTTmd5VmJWdw?oc=5",
      "title": "Blair Health Raises C$4.2 Million Pre-Seed To Close Specialist Gap In Women’s Health",
      "scout": "walker",
@@ -4777,6 +4842,7 @@
    "flags": "news",
    "sources": [
     {
+     "id": "news:db23d88b6af20e5a",
      "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxQUDVrTUpuTjBfdFlrTTlnclhNN2UzdlR1enhqT0tCU0FoOWF0TXR4UzNzMTZmTTlVQkFpSTFPY29zTWE5cGVMNzR2dU8tV01pNmZoUjk4LWVIcGhGYVNZREpES2JrVm0tV2N6M09xVm85Q3hKa3dNMFIxZXBJaW1oUl9oYTFReW9qT2htaHJwVnI1WTdTZFhJaQ?oc=5",
      "title": "Teal Health Raises $22M to Scale At-Home Cervical Cancer Screening",
      "scout": "walker",
@@ -4784,6 +4850,7 @@
      "source": "Femtech Insider"
     },
     {
+     "id": "news:65e465ac8d5c41b3",
      "url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxOeXVERTlXaWxLWVVveFdnTkhMZ1Z4Wm55LXpVUEZLWXliUWhnR0Y2dE1CTVRlaFZxbjExYU5nOW15RkdTLXRvSmJDRk5GMHFTUjhsdW9vNEx3ZldyUDJZSTFIeElOZWs4NmZoNjYtZVFCb1hqeEVFemZGMGNNQXZhbmFRdVpLV1VyNTRDeHMybFBpTmVxTWZVY0lsLVpqdWpDd3dXYzhCdVJnVTIwWmRnWFdVOA?oc=5",
      "title": "Teal Health raises $22m for at-home HPV cervical cancer screening test",
      "scout": "walker",
@@ -4791,6 +4858,7 @@
      "source": "Medical Device Network"
     },
     {
+     "id": "news:33ecfd595b074f2e",
      "url": "https://news.google.com/rss/articles/CBMitAFBVV95cUxOMDhldDhxLV9aYUR4S0hXOFVlU1pFMms3SHJCdnJZVlQ3NWlLNl80UE93Mk1DdnR6c0g4VDZuY0ttcjVXV3ctUVI4Q0xPQWtjcUwyXzhHLUZ0WF8zUW9wMUR2T0J5Y25UWUxvVG8xWkZPR2JleVhwWlhQTDlLVWJncmhxZDc2VXREbkJyRmtlM2g5TUo5UjZNaHRhWVRhUjBfQjZzX3NYdlRuR3R3MkRRZ3NsZEQ?oc=5",
      "title": "Teal Health Raises $22M Series A to Expand At-Home Cervical Cancer Screening",
      "scout": "walker",
@@ -4798,6 +4866,7 @@
      "source": "citybiz"
     },
     {
+     "id": "news:063a6b0d06dd621c",
      "url": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxNbmw2SWQ0QTBSMnFkVUxkSWxxSS1SS2wzbktESlg3a3R2WVg0V0FTdFZRMmFwVzZnekdzNXVheGdpeEtXTFBqRk0tWXRVNGFXN05DdzNWQmVlTTVnaHVJWHNpZVZETnlYUV9HeGpNTktGZTJfLU5MWWx2TGlvSHNLZERUVmNpZ0RTRk9IVF93WnhrNVI5OGlHdVFjRWxHVXhkV2JpRVdDMWU?oc=5",
      "title": "Teal Health Secures $22M for At-Home HPV Cervical Cancer Screening Device",
      "scout": "walker",
@@ -4805,6 +4874,7 @@
      "source": "MedCity News"
     },
     {
+     "id": "news:a3cd7cbbb873a4b8",
      "url": "https://news.google.com/rss/articles/CBMikwJBVV95cUxNRV81dFcxZnJKdGhkeXYxVko2bXlvQlZuT0h4Sk92WTNKeHFBcXBkOVZ6ZVpScWdEb3dEVFBZWHlmMjk5VlJyaVdYZWZKSUVXZU5MODdIYnFFMDdJelFRblU3anV6dzJaajJvQ0p6blBBRDhGMm9SNndGRVVmNXAwbHVjdnJ0NGR0MzlLSGhyMGJkYkVxaGwzNkcyUlF1S2VieEtPWTJ5eDhocmhKSDZySFNoanp3ampFTVl0Uk9sX3VmS0todnVNeEtTc0YwU1lBTTJkZWI1bGlDNmhKckxPVEgyUFlUSDVjRHBhVTZxd3VOblJIbVZGdmZOLUNzams3LTF6Wk1wckk5cXk3NkZEcHhNUQ?oc=5",
      "title": "Teal Health Raises $22 Million Series A to Expand Access to the Most Accurate FDA-Authorized At-Home HPV Cervical Cancer Screening",
      "scout": "walker",
@@ -4812,6 +4882,7 @@
      "source": "PR Newswire"
     },
     {
+     "id": "news:8519282101000564",
      "url": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxON2ZrMUIxUmRBYTlxYUJ2dlNXVXpLcGRoUkFXU3Rva2RLclRzUndFZzdfX29HdmUzTnE1SEVaQjBoSGduMzZ0ZTI4WjFYNnR4MzMxRFp2cXo5ZWx4VktfOTcwT24zdUNERnZReWNfNWtwT0pRZjdDVXVBcGY1Mkt5OUlmbkZyQ3R2ZVBza21Ha1g1WmZra2FXZWF1bUlKd01pdkZldGh6T1h1R1Z1bTBmcnFaQW9KaXp5bTZ3?oc=5",
      "title": "Teal Health raises $22M to take FDA-authorised at-home cervical cancer screening mainstream",
      "scout": "walker",
@@ -4849,11 +4920,50 @@
    "flags": "news",
    "sources": [
     {
+     "id": "news:1c4cdd65255b3098",
      "url": "https://news.google.com/rss/articles/CBMinAFBVV95cUxOeE1hMjQ3M3VsVDBiVnpfcTFhS2JYVGtrOEtuVEFJQWhjT1ZsMm1fb19uSVFKSl80c1VUbTVHVHNmYWUyZFl0SmpOeUdHMmdoOWpQY190Nnpva084RnFQVjNBYmNnUnlGMzFnYXd1ZEJlTTV3ZG9IRFpveW80X3FaUFNTTkpqXzR5Qk13NUhDLWZFS21EQUYzaTc0YWo?oc=5",
      "title": "Mira launches at-home cortisol tracking kit",
      "scout": "lamarr",
      "date_found": "2026-09-27",
      "source": "FemTech World"
+    }
+   ]
+  },
+  {
+   "find": "news:45f89bf23d7fff73",
+   "entry": "yes",
+   "name": "Hormone diagnostic tests",
+   "category": "Device (AI not stated)",
+   "condition": "Hormone level assessment",
+   "area": "Menopause & midlife",
+   "tech": "Not stated",
+   "use": "Hormone diagnostics for menopause, menstrual health, and reproductive health",
+   "level": 0,
+   "stage": "Funding news",
+   "external": "Not stated",
+   "population": "Not stated",
+   "peer": "n/a",
+   "ux": "",
+   "result": "Not stated",
+   "regulatory": "Not stated",
+   "verification": "Machine-tagged",
+   "tagged_by": "backfill",
+   "note": "",
+   "product": "",
+   "url": "https://news.google.com/rss/articles/CBMi1gFBVV95cUxQek5URnRZYjlPVERGODlFWGJiX2pZU2I0XzZfTGdzcmZOMWxrTDRWSkV6NF82bk5mOU9QOFI4bllXM0xxcTdCY2dUVDJxR1ZSVURyNXFRbmhiWkFGeldldG1sdWRkQkxad2duY1JfU3FGZHVJdk9RZU9QV2kzTGxMU25QWERXSTlmSjg3Nk5lRTE2Ml9MT25SN19zdkJmWGtpUjB4cDV1V0JBeTlKdkE5R1owZGpzOWNKMXhmSjdjbU43MUNxcjU0UU10V2xsbU55Q2xvNWtn?oc=5",
+   "title": "Birmingham university spin-out secures £1.1m to develop new hormone diagnostic tests",
+   "scout": "walker",
+   "date_found": "2026-09-27",
+   "source": "Greater Birmingham Chambers of Commerce",
+   "flags": "news",
+   "sources": [
+    {
+     "id": "news:45f89bf23d7fff73",
+     "url": "https://news.google.com/rss/articles/CBMi1gFBVV95cUxQek5URnRZYjlPVERGODlFWGJiX2pZU2I0XzZfTGdzcmZOMWxrTDRWSkV6NF82bk5mOU9QOFI4bllXM0xxcTdCY2dUVDJxR1ZSVURyNXFRbmhiWkFGeldldG1sdWRkQkxad2duY1JfU3FGZHVJdk9RZU9QV2kzTGxMU25QWERXSTlmSjg3Nk5lRTE2Ml9MT25SN19zdkJmWGtpUjB4cDV1V0JBeTlKdkE5R1owZGpzOWNKMXhmSjdjbU43MUNxcjU0UU10V2xsbU55Q2xvNWtn?oc=5",
+     "title": "Birmingham university spin-out secures £1.1m to develop new hormone diagnostic tests",
+     "scout": "walker",
+     "date_found": "2026-09-27",
+     "source": "Greater Birmingham Chambers of Commerce"
     }
    ]
   },
@@ -4886,6 +4996,7 @@
    "flags": "news",
    "sources": [
     {
+     "id": "news:c7f964946ef1a733",
      "url": "https://news.google.com/rss/articles/CBMi5gFBVV95cUxPZHlCY0lLTm5FMFJfSnNlSktBVGYtdjBENEd3SEFSZHM1eGpna1FXQ00yQVhqQ3lHQk1BSmM5R3VOZkNUNm96bWRubEh5aHN2eHBDd3VmcmNoYUdWY1FZUFlyakE0bDZXdjFlVEEzazN4ZktNWGRRN3A2Z292cVdFWElUU1dSLVJBXzdEbkdGdWluVHhxZU5QVkZDbzBfV01jcEJ6QTVIc0FkQ055NzBkS0R3Vk9FT0hBNHgyYU1ocnowU1h6eldCZjRGY2xLSlY4UUJQamN3V21XUlZyUnRTVmo0aWFkUQ?oc=5",
      "title": "Fertility Brand Bird&Be Raises $13M to Expand Access to Evidence-Backed Fertility Care Nationwide",
      "scout": "walker",
@@ -4893,6 +5004,7 @@
      "source": "PR Newswire"
     },
     {
+     "id": "news:af5f2c4e8e8ee219",
      "url": "https://news.google.com/rss/articles/CBMipgFBVV95cUxNVTN2bkQxejVvb3FNeDBaQlJoMXpqSERYTnh6YUxNeDNibUhxam9ad0tybF9MTUdZdlpOeU5JMGdFVDh2ck9zSnZnaVRxVXk1MDh3eWtaNS1sb3IySU9fRlZtS3FfUWhHX09iQ0c0a01KcThObkxpbnVwX0poTDZranBleDlZTG41WFEzWmI2SEFhUkE3ZWtGYmhvdHZWM21TY3l3aHlR?oc=5",
      "title": "Fertility brand Bird&Be raises $13M to back its \"both partners\" approach",
      "scout": "walker",
@@ -4900,6 +5012,7 @@
      "source": "Dealroom"
     },
     {
+     "id": "news:b3b08b36e1abc2c5",
      "url": "https://news.google.com/rss/articles/CBMiV0FVX3lxTE9xWXNRZkRscXRRaGZlTm5NR2VtSXJFWXdqUDJYWEZsLTZGUHVCc2wzQUtMRGJMdnplbmlfc3J6cHQ1ZkFueC1lVGI5V1FNS3BrVGsxTGM4a9IBXEFVX3lxTE50VTFmc2tJZngxeFl6VjZmZXdFOFNtbVkyLXJzQklxQUZOMEVOVllZb2VTUTRsSGhSYXJWNjVqY1dRWmtvTDAtU3JFU0drTFZRVWFhTF8zWkRyTUNt?oc=5",
      "title": "Bird&Be Raises $13 Million To Expand Supplements, At-Home Testing, And Retail Distribution",
      "scout": "walker",
@@ -4907,6 +5020,7 @@
      "source": "Pulse 2.0"
     },
     {
+     "id": "news:85c912d98b11dca9",
      "url": "https://news.google.com/rss/articles/CBMipgFBVV95cUxPaVBKTW1FWTgxMWpEUUZQbVFXZXd0c1Y2d0VzeDVRSEVudGdRdjlDR1Vha25XdzhHWjZqNDJYd3JJR3ptMFZraWxEdkdlTEJQTmFYeEh5X3RSSHE0bEhKaFBaQkpSN0w0Rnota2JqM0pva0hNOW14Y2RGb0Jld21UVXhQa2JDdVItZ0ZxTHgyb3pXMUpTd18tNVNDMDZaYjhfWTc1bXBn?oc=5",
      "title": "Fertility Brand Bird&Be Raises $13M To Double Down On Its \"Both Partners\" Approach",
      "scout": "walker",
@@ -4914,6 +5028,7 @@
      "source": "Beauty Independent"
     },
     {
+     "id": "news:3e20d4fcedde07f0",
      "url": "https://news.google.com/rss/articles/CBMilwFBVV95cUxPcVFLQncwSjBxTWEtNmpfVm83dGd2YTVIbnZtSmtOczJ2NFRDYV9oWUw0dmxHU0Z3YWE4Nk0yX25IQ0RGc0s3Tlo1RFhoRVRfdHU1QVBHdnduQU9HSHVKdjRfSXl6dUhqMGVXMXB5bHZodExZaVc1T2tEMmR5YmNjeHJDOXlFcG9tNnozZ05rRGtyYUNlQmtr?oc=5",
      "title": "Bird&Be raises $13M Series A to expand its fertility business",
      "scout": "walker",
@@ -4951,6 +5066,7 @@
    "flags": "news",
    "sources": [
     {
+     "id": "news:60cd35210c442739",
      "url": "https://news.google.com/rss/articles/CBMizAFBVV95cUxNYzlFeDFZSV9FZmlnNmZocmd0VTMyRWZmNTEwdmthRmUtVURINktsWUVFQ2NfQUdFSVdSeE1JRmlRNFF4RE1fOHVsWWV6UU5lQThKLU14Sk5SNFhucS04ZzZ4TVNRVFBnMHZ1a0lEWjF5RWN5TzE2RTRJWUo2RGMzbVRVcGZpV0trTTd0SnJ5ZlZubERNaTNOZy1FOUlpTDYxNGFFaGpFVTRfVXlBOVQ1bWZDd2NJWFFpeHQzUlNvdVlmWlRFdWFDN01HZno?oc=5",
      "title": "Evvy Raises $40M to Close the Gender Health Gap Starting with the Vaginal Microbiome",
      "scout": "walker",
@@ -4988,6 +5104,7 @@
    "flags": "news",
    "sources": [
     {
+     "id": "news:d7c0a23dca7e8f51",
      "url": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxOY1J2MEJpdjlBcTRxbzczNFRXVkhJMkdMdEJMWkM1RThrcTJ5S3VxaDdBQTA3aV9QdXlwRFctZ21vbEVvdUtyNTBLVWg3WjNlbHQwcmlXWlVVakVRWVVTdHZuNWU5SGdEd20yOTNKYzdzNVpUZmUyeDRaT1FlUllrdGRZN2pzZE5NdG52cFllZTdJZXBBWExLcXJuc0wwU1AwZ0hsdEljRHFZNDgwOTlvR0dTcTdQT204?oc=5",
      "title": "LivingCare brings Endotest to Yorkshire to transform endometriosis diagnoses",
      "scout": "lamarr",
@@ -5025,6 +5142,7 @@
    "flags": "New trial registered",
    "sources": [
     {
+     "id": "NCT07840118:New trial registered",
      "url": "https://clinicaltrials.gov/study/NCT07840118",
      "title": "[New trial registered] Smartphone-based Incentives Intervention to Increase Smoking Cessation During Pregnancy",
      "scout": "elion",
@@ -5062,6 +5180,7 @@
    "flags": "New trial registered",
    "sources": [
     {
+     "id": "NCT07832240:New trial registered",
      "url": "https://clinicaltrials.gov/study/NCT07832240",
      "title": "[New trial registered] Empowered Relief for Severe Pain After Cesarean Delivery During the Inpatient Period",
      "scout": "elion",
@@ -5099,6 +5218,7 @@
    "flags": "New trial registered",
    "sources": [
     {
+     "id": "NCT07842224:New trial registered",
      "url": "https://clinicaltrials.gov/study/NCT07842224",
      "title": "[New trial registered] The Effect of Digitally Enabled District (DED 2.0) Ecosystem on the Completeness and Timeliness of Maternal and Neonatal Services in Primary Health Care",
      "scout": "elion",
@@ -5136,6 +5256,7 @@
    "flags": "New trial registered",
    "sources": [
     {
+     "id": "NCT07837193:New trial registered",
      "url": "https://clinicaltrials.gov/study/NCT07837193",
      "title": "[New trial registered] Healthy Adaptation to Pregnancy, Postpartum and Parenthood",
      "scout": "elion",
@@ -5173,6 +5294,7 @@
    "flags": "New trial registered",
    "sources": [
     {
+     "id": "NCT07839416:New trial registered",
      "url": "https://clinicaltrials.gov/study/NCT07839416",
      "title": "[New trial registered] On the Effect of a Hybrid Health Literacy Intervention on Sexual Function and Digital Health Literacy in Menopausal Women",
      "scout": "elion",
@@ -5210,6 +5332,7 @@
    "flags": "New trial registered",
    "sources": [
     {
+     "id": "NCT07834216:New trial registered",
      "url": "https://clinicaltrials.gov/study/NCT07834216",
      "title": "[New trial registered] The Effect of Structured Health Information-Seeking Training on Cyberchondria and E-Health Literacy in Menopausal Women: A Randomized Controlled Trial",
      "scout": "elion",
@@ -5247,6 +5370,7 @@
    "flags": "New trial registered",
    "sources": [
     {
+     "id": "NCT07834658:New trial registered",
      "url": "https://clinicaltrials.gov/study/NCT07834658",
      "title": "[New trial registered] Effects of Transcutaneous Tibial and Auricular Vagus Nerve Stimulation in Females With Primary Dysmenorrhea",
      "scout": "elion",
@@ -5284,6 +5408,7 @@
    "flags": "New trial registered",
    "sources": [
     {
+     "id": "NCT07842341:New trial registered",
      "url": "https://clinicaltrials.gov/study/NCT07842341",
      "title": "[New trial registered] MH-Rx Study (Baby on Board: Check-in on You, Your Medication, & Your Blood Pressure)",
      "scout": "elion",
@@ -5321,6 +5446,7 @@
    "flags": "New trial registered",
    "sources": [
     {
+     "id": "NCT07844083:New trial registered",
      "url": "https://clinicaltrials.gov/study/NCT07844083",
      "title": "[New trial registered] Artificial Intelligence in Embryo Selection in Assisted Reproduction for Embryos Cultured to the Fifth Day of Development",
      "scout": "elion",
@@ -5358,6 +5484,7 @@
    "flags": "Recently updated, now COMPLETED",
    "sources": [
     {
+     "id": "NCT06233786:Recently updated, now COMPLETED",
      "url": "https://clinicaltrials.gov/study/NCT06233786",
      "title": "[Recently updated, now COMPLETED] The Effectivenes of Non-invasive Neuromodulation in Adult Women With Primary Dysmenorrhea, Through the TENS Stimulation at Different Times of Menstrual Cycle in Each Group",
      "scout": "elion",
@@ -5395,6 +5522,7 @@
    "flags": "Recently updated, now COMPLETED",
    "sources": [
     {
+     "id": "NCT07224295:Recently updated, now COMPLETED",
      "url": "https://clinicaltrials.gov/study/NCT07224295",
      "title": "[Recently updated, now COMPLETED] The Effect of Non Invasive Stellate Ganglion Disrupting on Sleep Disturbances on Postmenopausal Female",
      "scout": "elion",
@@ -5432,6 +5560,7 @@
    "flags": "Results posted",
    "sources": [
     {
+     "id": "NCT06979154:Results posted",
      "url": "https://clinicaltrials.gov/study/NCT06979154",
      "title": "[Results posted] Pilot Study of Personalized Aperiodic Transcranial Alternating Current Stimulation in Antenatal Depression (PandA-tACS)",
      "scout": "elion",
@@ -5469,6 +5598,7 @@
    "flags": "New trial registered",
    "sources": [
     {
+     "id": "NCT07846306:New trial registered",
      "url": "https://clinicaltrials.gov/study/NCT07846306",
      "title": "[New trial registered] Effectiveness of Gestaverso Virtual Reality Birth Preparation in Women With Previous Negative Birth Experiences",
      "scout": "elion",
@@ -5506,6 +5636,7 @@
    "flags": "news",
    "sources": [
     {
+     "id": "news:ae13a903849c65bc",
      "url": "https://news.google.com/rss/articles/CBMi5wFBVV95cUxNWjFXOV9sT2lyNnZQLW9xbWZyRVpOampQQ2xDU2g0QXlaYl9JOHFxaUtmazdLRWlKM2FHdXZhQ3pYRlMyY0wxbE05R3BfemxReHhXd2Nnc2hnQ3hEUkp6OEh2T2RneVdaVExhTmlMSDczZVZrX000N0dLbjdNSDZ1d0ZSdkRITUZoQmVjRUs2T2Z4b1cyc1V3M2Zkd2lCOFBmd2xGamxaNWtxejBfYmFZUVlJckhwXzRsQW5vYkpxU0VrcFYtRDJRS2t1M2JSNzBNRDQtb056ZXYwVk1sZzhEQV85cThmWk0?oc=5",
      "title": "QALO Launches the SL-1 Smart Band, a Next-Generation Wearable, to Expand Its Health Tech Platform",
      "scout": "lamarr",
@@ -5543,6 +5674,7 @@
    "flags": "news",
    "sources": [
     {
+     "id": "news:7b150e85e409ab2e",
      "url": "https://news.google.com/rss/articles/CBMi0gFBVV95cUxQYV9Bb1ZpVEQ5c0lzRFVualVjLU9UM0JWcm5QQkgzaDJPM3A4bG12cjROU3pOVjZETzh6S2JGYnZIXzNZX2hiX1BDTm1OcFItN0E2aWNrQXQwYVFWUDVlcUJiMTZraVBpcVc4WlNvTXIzRjFpUnFTZjdDVXBUcjc4SmxlUUcxaVZvS0g1LVV0TjhsaDd0TXlVS1ZkNmRndzFFUjZHVkp5VmtGWGdJa20zMko4M0FJeWNPRER6bndIWmtUNlh4c0pCcEZ6LVhIQ1BQSWc?oc=5",
      "title": "Shaili Chopra and Gytree are making the perimenopause journey happy, honest and empowering",
      "scout": "lamarr",
@@ -5580,6 +5712,7 @@
    "flags": "news",
    "sources": [
     {
+     "id": "news:1585dccf84684b80",
      "url": "https://news.google.com/rss/articles/CBMipgFBVV95cUxQU3JlTmZ4d3JXVE9NWTNsYkhZTFNGWFFZWHVVUHR0QmZwOHJyeV9JbFd4dHFOdFRUNk9JUTFrelExMnhYUTFKcEtHM0x0THBXTU9fVk1TS2tDSWtRc3N6dU51LVpJNk9SYk14MlZncEdINEJXZGlrb3pEQ3hSNU5aMFJaMERPWEpXcE94eUl3aDlyVmJ3TWNlcUp5VWFySTlFOWZWQll3?oc=5",
      "title": "Tiny Health Raises $33M to Scale Microbiome Intelligence Across the Lifespan",
      "scout": "walker",
@@ -5617,6 +5750,7 @@
    "flags": "New trial registered",
    "sources": [
     {
+     "id": "NCT07856940:New trial registered",
      "url": "https://clinicaltrials.gov/study/NCT07856940",
      "title": "[New trial registered] GPT-Based Digital Assistant Support During Treatment for Induced Abortion or Missed Abortion",
      "scout": "elion",
@@ -5654,6 +5788,7 @@
    "flags": "news",
    "sources": [
     {
+     "id": "news:2f39625caf6dfeed",
      "url": "https://news.google.com/rss/articles/CBMikwFBVV95cUxPRFVqS2hCSzJ4UzI2UEpEQXc3UDZSSW1uRTNYT2I3SW1KemRPb0c2ZlVWMXhYRFRGWkNxV2NSMkgtR3Z1RTliTE9VZk8xYmUyQ2Q1UzcxUUpIcmptZlNCcjREV2MzM053RnR4aTJtX3NFVVZCWmxFd09LY0ROOXBLY1M5d0VXbDhueC12bkpKUjBpZTg?oc=5",
      "title": "On World Heart Day, Women's Heart Alliance Launches BARBRA, an AI Support Tool for Women Named for Co-Founder Barbra Streisand",
      "scout": "lamarr",
@@ -5691,6 +5826,7 @@
    "flags": "news",
    "sources": [
     {
+     "id": "news:e1ccdcc4f342be47",
      "url": "https://news.google.com/rss/articles/CBMilAFBVV95cUxOaktxN2t1VGlzS0M1emJDeFJtal9KTTVHanRvZVFfOUpySzlhTC1aWlc3YTVKU2pCVjFzYm84R2o2UkRXQWtZS1NJUkNhNHYyZFY5dUxBZ3NwaDdzRXplT1J5YWpBU0JtTS16ekRWUVVzcndxM2NqRUloMXBWNlF1N1FpY0x6cHpkSWRlRE1JWEFtb0pz?oc=5",
      "title": "AI to co-read 250,000 breast scans yearly in Stockholm",
      "scout": "lamarr",
@@ -5728,6 +5864,7 @@
    "flags": "Recently updated, now COMPLETED",
    "sources": [
     {
+     "id": "NCT07154888:Recently updated, now COMPLETED",
      "url": "https://clinicaltrials.gov/study/NCT07154888",
      "title": "[Recently updated, now COMPLETED] Fast Track to Fertility",
      "scout": "elion",
@@ -5765,6 +5902,7 @@
    "flags": "news",
    "sources": [
     {
+     "id": "news:2b8f42907c722d5f",
      "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxOMnRFWTdnQVVQVkFRTGNvckRrZ2g5TGRENlliWkx6NmlkOExDVXdIVW9vbndfTHBwQjdHSTZPektOTnFmVTNSWmxEa2dxQm9JbGYtSFZmY1pqZDE5MkVhbkwxLU5Hd0M1YUtTellUUHpFcXl2aFBuenlTdlNFb0N5ZVpRRVZCS0dJNnpYRHNad3BfSl9lb2NIcQ?oc=5",
      "title": "Flouria raises €1.5M to scale women’s hormonal health clinic",
      "scout": "walker",
@@ -5802,6 +5940,7 @@
    "flags": "news",
    "sources": [
     {
+     "id": "news:4afbdfb981a95e59",
      "url": "https://news.google.com/rss/articles/CBMinAJBVV95cUxQR3FPcy10d19mbEhSSExuNzhzS2R5emhUaEcwaWtSSDVjOVEyY0oyTlM4YUJFajViM0NXZ3FhQ01WeGdvdUJDVWNRMW13SlJHSUxobmpkRVY2N3JSTnNmQ2s0NE1FUzA4Mk42Z2pZMUZNWEVfUnJhVXVPRW5LN1NzWWpldFZpY1V3MU5ndzlBY1VlVjBNS0ppeVBBcUZqN0p0WmlWOGZrQlYtUWFyU3pGVDdSQk5ScVREaC1ZZEpUZlhCZ3BTZXUwMzZzeHJ0VWNya1MzMzdCUmVybDZLU3NEVF9ZMEFodWZwc1pheXFXSmxDRm9VRG0temlaUFh0X21TdTdwUXRTRnFiLWxybDdOWU8tdUtYUVlqQ1Nsbw?oc=5",
      "title": "Biotia Raises New Oversubscribed $9M Financing and Expands Board to Scale Infectious Disease Diagnostics in Women's Health and Orthopedics",
      "scout": "walker",
@@ -5809,6 +5948,7 @@
      "source": "PR Newswire"
     },
     {
+     "id": "news:db129d2e743db1e4",
      "url": "https://news.google.com/rss/articles/CBMihgFBVV95cUxPeWwzdFRXWlhvYUx2YlNISzZJMTdZU2hpekVaTGlDVFBSWVY0S3RyeWJXenpidWF1eExEUGNqX3g2Q0hKNEZyNjZxdWt3Z1NCVE1sOF9GWWhWblJHQnlSNVN0NnpzRE5IRHVmRzg5UF9jVkIxdVdQNWhkUEFXVUthSFc0cUdJQQ?oc=5",
      "title": "Biotia Secures $9M to Scale Testing for Chronic UTIs",
      "scout": "walker",
@@ -5846,6 +5986,7 @@
    "flags": "news",
    "sources": [
     {
+     "id": "news:25a774bbbb2d3bb3",
      "url": "https://news.google.com/rss/articles/CBMi4wFBVV95cUxOZm5Ub1MwMXhDeF85UUJaN2VNUG1KdE9uZXVGcV91Yzlva2hiajJCMC1aR0g0TUNfUl9KREJYd3d6WXN5VWthY3JfZ0RFVnVkREEtVFlSY0JnVlp5TnBZX3Vob2dUWE8xaDlaNVFYYWlOOUVXWEtJSWlkUzZBN05WR3RyeEpIZGJIdF9ZMk5lOVpfeUJXdjZtcVlBejJSNlNFdkc3UU1mVGwzelAwTVo0bHNGWTlDMjhpbGxUWHIydm5mbzg2SjY3S1VZZy1JT0NXNVMzVkdmRkJEOWRCcUFwaDVENA?oc=5",
      "title": "Los Alamos Medical Center Partners With Birthly To Launch Free Bilingual Prenatal Virtual Education Program",
      "scout": "lamarr",
@@ -5883,6 +6024,7 @@
    "flags": "New trial registered",
    "sources": [
     {
+     "id": "NCT07848594:New trial registered",
      "url": "https://clinicaltrials.gov/study/NCT07848594",
      "title": "[New trial registered] The Impact of Overnight Active Temperature Regulation on Gut Microbiome, Inflammation, and Circadian Rhythm.",
      "scout": "elion",
@@ -5920,6 +6062,7 @@
    "flags": "New trial registered",
    "sources": [
     {
+     "id": "NCT07853508:New trial registered",
      "url": "https://clinicaltrials.gov/study/NCT07853508",
      "title": "[New trial registered] Effect of Virtual Reality on Pain and Anxiety in Women With Dysmenorrhea: A Randomized Controlled Trial",
      "scout": "elion",
@@ -5957,6 +6100,7 @@
    "flags": "Recently updated, now COMPLETED",
    "sources": [
     {
+     "id": "NCT05356364:Recently updated, now COMPLETED",
      "url": "https://clinicaltrials.gov/study/NCT05356364",
      "title": "[Recently updated, now COMPLETED] Improving Negative Stressful Perseverations in Insomnia to Revitalize Expecting Moms (INSPIRE)",
      "scout": "elion",
@@ -5994,6 +6138,7 @@
    "flags": "New trial registered",
    "sources": [
     {
+     "id": "NCT07849530:New trial registered",
      "url": "https://clinicaltrials.gov/study/NCT07849530",
      "title": "[New trial registered] Transcranial Magnetic Stimulation for Methamphetamine Use Disorder During Pregnancy",
      "scout": "elion",
@@ -6031,6 +6176,7 @@
    "flags": "New trial registered",
    "sources": [
     {
+     "id": "NCT07856082:New trial registered",
      "url": "https://clinicaltrials.gov/study/NCT07856082",
      "title": "[New trial registered] Opt-IVF for Personalized Medicine for Normal Responders",
      "scout": "elion",
@@ -6068,6 +6214,7 @@
    "flags": "New trial registered",
    "sources": [
     {
+     "id": "NCT07858994:New trial registered",
      "url": "https://clinicaltrials.gov/study/NCT07858994",
      "title": "[New trial registered] Effects of Fractional CO2 Vaginal Laser in Postmenopausal Women With Genitourinary Syndrome of Menopause",
      "scout": "elion",
@@ -6105,6 +6252,7 @@
    "flags": "news",
    "sources": [
     {
+     "id": "news:04ffad474a983d96",
      "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxQSjNOZEppQ2s5LWtqRWhhSUlVMnhhcGthSWc1N0VFLXhlTUUzcy1HRFM4Q0JiQ01PNTlQTzJsbnhDNkdsQlNENktjSVZLcUlUSGhhTXpwZzlrVjhkdGl4NENBY2tsTkVrV3diMFdZVS1sSS1HcGpaa290X0dUTUxVNzR4V2diblZoeDR6U2FiRlYtaS1QVVFKUTFKakRnNHJ5SzN0ajg2WVNYdUxmcTN4bVFn?oc=5",
      "title": "Oura launches in-app AI women's health feature using personal data",
      "scout": "lamarr",
@@ -6142,6 +6290,7 @@
    "flags": "news",
    "sources": [
     {
+     "id": "fda510k:K253673",
      "url": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpmn/pmn.cfm?ID=K253673",
      "title": "510(k) cleared: Mcare System (MW-20) (Marani Health, Inc.)",
      "scout": "lamarr",
@@ -6149,6 +6298,7 @@
      "source": "FDA 510(k) database"
     },
     {
+     "id": "news:dfc55d88439bfce4",
      "url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxNcDAxX01SYWd0Nmc1X1EtUi1PS0hCZ0MxU3U4QVlGNjV4ZmJLcGZhbjZJMGN2UDVZanluMVV6R29TNk9feFNLeW5tN0htSkJ3QjR4QldPSVVhcXI5bVVBTEpqeGRHNFRBQXlEME5NUFdWWnlsRVZ6YWJ1ZWJhQVE4ejMyRjBQTTd5bDJzVnFUN21ybGF0VnQ4LTRMdjJacHBRNzhhZg?oc=5",
      "title": "Marani Health Receives FDA Clearance for Remote Maternal Monitoring System",
      "scout": "lamarr",
@@ -6186,6 +6336,7 @@
    "flags": "news",
    "sources": [
     {
+     "id": "news:e6e5154210215c6c",
      "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxNaU5CY0I4cHFmb1d6LU1XdXZQdUQ5Tnl1aXA4TTZJUjJtRjdlWm8wZzR5NWlfV0ZIcllUZ3ZMRU10LVdzcTU2aTRQVVAyLXRkRUowLVd6R2hHanBOaHlsVHM4R1A2eGpnZU5mRWtyMkdMS2g0amdsdGRqLUZVOV84R214ZGZpRE1XaUhmRmE5WUVHRkdKTDl4aHBuZkJvbjloNDFtMEdONmdXMVVoRE1UMW9B?oc=5",
      "title": "Freyya lands oversubscribed pre-seed to fund FDA push for pelvic health device",
      "scout": "walker",
@@ -6193,6 +6344,7 @@
      "source": "Dealroom"
     },
     {
+     "id": "news:56576c5c098235ef",
      "url": "https://news.google.com/rss/articles/CBMilAFBVV95cUxPaW5YRWhONkJWZ1huRzlER0FZNUFCUHVrVmVzYlp5bGkxbUVPNEhScDUwQlJZeFZzUlBmUXotNFlRbDhES0pScXBQZVpyb2dURXhtcjJIWC1XV0JuYWM3SUZ0ZVJKb0VuSHR1UWhmN0FhZzBCeGpja19qQzdHUnltQmNPaW9tVzBCVVBHd0UxYUpYNjRC?oc=5",
      "title": "Freyya Secures Funding to Bring Pelvic Floor Monitor to Market",
      "scout": "walker",
@@ -6230,6 +6382,7 @@
    "flags": "news",
    "sources": [
     {
+     "id": "news:66117f2ef0bb6948",
      "url": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxNdWV5akZnOHNQR1pfOHQ3R21WNkd3S2thYzFMbzVUSFRJanFHU3BLM3pxcEZFSTRJN1pQWFJoMVZISENvQVJzU1ZVWV9fUVQ4aUQwV0Z1WlVxLTdqcHBUZ2VqbDJtT3BJQndQN0tQVURnQTQ4aFVqUXgydTV5RTVVUDE3MDg2TUdJWGh3?oc=5",
      "title": "NETBALLHer and 28X launch in-app integration",
      "scout": "lamarr",
@@ -6267,6 +6420,7 @@
    "flags": "New trial registered",
    "sources": [
     {
+     "id": "NCT07871903:New trial registered",
      "url": "https://clinicaltrials.gov/study/NCT07871903",
      "title": "[New trial registered] Wearable Ultrasound Patch in Parturients",
      "scout": "elion",
@@ -6304,6 +6458,7 @@
    "flags": "Recently updated, now COMPLETED",
    "sources": [
     {
+     "id": "NCT06618144:Recently updated, now COMPLETED",
      "url": "https://clinicaltrials.gov/study/NCT06618144",
      "title": "[Recently updated, now COMPLETED] Conversational Artificial Intelligence (AI) to Improve PeRiconception Care Access",
      "scout": "elion",
@@ -6341,6 +6496,7 @@
    "flags": "New trial registered",
    "sources": [
     {
+     "id": "NCT07863960:New trial registered",
      "url": "https://clinicaltrials.gov/study/NCT07863960",
      "title": "[New trial registered] Efficacy and Safety of Photobiomodulation for Postoperative Pain After Cesarean Section",
      "scout": "elion",
@@ -6378,11 +6534,50 @@
    "flags": "news",
    "sources": [
     {
+     "id": "news:2bd49675d889178c",
      "url": "https://news.google.com/rss/articles/CBMirAFBVV95cUxQam5GN3JBYjZrenJaRlBoZzBUcWpnYjJKSDhnLXY1TGtySmRPR0NKaDJES01XdU9TdFBlVGRyZHNFS1VELXhLN3Z6azF2eHcyMWtlM3RvRk1BVEN4X0VKeUNmOGZXWTIxWGRxaTRmWWYxZlBLRzNlZ1dRckN3Y1FKcnZoY2FPZU55RExGZUFoLXYzVEJ6aVFCMG0xTTg1Tk5ZR1ljeDRFS3d1X3JL?oc=5",
      "title": "Why this startup is taking its AI to predict breast cancer risk directly to patients",
      "scout": "lamarr",
      "date_found": "2026-10-14",
      "source": "STAT"
+    }
+   ]
+  },
+  {
+   "find": "news:57b358c994b680b9",
+   "entry": "yes",
+   "name": "AI breast cancer risk test",
+   "category": "AI product (commercial)",
+   "condition": "breast cancer risk assessment",
+   "area": "Cancer & screening",
+   "tech": "AI for cancer risk assessment",
+   "use": "At-home breast cancer risk screening",
+   "level": 0,
+   "stage": "Launch",
+   "external": "n/a",
+   "population": "Not stated",
+   "peer": "n/a",
+   "ux": "At-home ordering available",
+   "result": "Now available nationwide for at-home ordering",
+   "regulatory": "Not stated",
+   "verification": "Machine-tagged",
+   "tagged_by": "backfill",
+   "note": "",
+   "product": "",
+   "url": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxQS3RVVF9LOVk1UGRPQXBVOFpYRC1aOXNQSUlQZnpkVERMN0pDT3hXMjRyamNJRUY0NWNYNVU2VEVQbU16Q0ZNNk4zdGI5Zk1BcnhkMU5NU1h4TnhuQjdOdTZ6MEJaYnhGcmU2R0tSaXdleWc0TUQxY1J5eGxXbnZRenpYbGltbWph?oc=5",
+   "title": "This AI Breast Cancer Risk Test Is Finally Available Nationwide, and You Can Order It From Home",
+   "scout": "lamarr",
+   "date_found": "2026-10-14",
+   "source": "Oprah Daily",
+   "flags": "news",
+   "sources": [
+    {
+     "id": "news:57b358c994b680b9",
+     "url": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxQS3RVVF9LOVk1UGRPQXBVOFpYRC1aOXNQSUlQZnpkVERMN0pDT3hXMjRyamNJRUY0NWNYNVU2VEVQbU16Q0ZNNk4zdGI5Zk1BcnhkMU5NU1h4TnhuQjdOdTZ6MEJaYnhGcmU2R0tSaXdleWc0TUQxY1J5eGxXbnZRenpYbGltbWph?oc=5",
+     "title": "This AI Breast Cancer Risk Test Is Finally Available Nationwide, and You Can Order It From Home",
+     "scout": "lamarr",
+     "date_found": "2026-10-14",
+     "source": "Oprah Daily"
     }
    ]
   },
@@ -6415,6 +6610,7 @@
    "flags": "news",
    "sources": [
     {
+     "id": "news:6fb04e3433617ea3",
      "url": "https://news.google.com/rss/articles/CBMixAFBVV95cUxNZDBfUjVKSEMyXzR5YlZEdHRPMGx3U0htb3Y5Mi03elJ3VWtzTE5JSUNHaGxoMGY0UWxsT2gzaW5rU2Mzb1VYaDd4UUF4R2JrNTFzNHRXSzJQOHNEWFZicE82djRDRThRbWRqeU5EYXNUeXdxXzJkWDJjWDN0Rjh0cTQybm1sNGVnUVY5LUhqSDNOQnRvSlQ5ekpiYWxqa0lVdFdIbVU3YmVNMjIxLXdHNVA1S2xTemhNeFBoOGR6MVFLX2gz?oc=5",
      "title": "SheMed Launches At-Home PMOS Screening Kit, Connecting Women to Answers and Care",
      "scout": "lamarr",
@@ -6422,6 +6618,7 @@
      "source": "Lelezard"
     },
     {
+     "id": "news:f2a77a3812f83bb2",
      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTFBXUWh2a1RJVkptLWU2eXJsUDBjODBKR3ljUEpPR285NW8xWjlEVTdxcm5ya0FVRllOMDZseFlPV0xLNVNWTFZGV3BNNG5VeDVZbHc5R2tYUzczdTM0SlVjVm53NDhBRzZ6OHNxaW5FOXJ6WnJ1M1h5MzNfSktHREU?oc=5",
      "title": "SheMed Launches At-Home Screening Kit for PMOS",
      "scout": "lamarr",
@@ -6459,6 +6656,7 @@
    "flags": "news",
    "sources": [
     {
+     "id": "news:cf47e2b9f3c7c9ab",
      "url": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxPMUZlZ1J2WjBpZVZmQUJtLUpjbzdvaUl6TS1aWHF5Mmg5djVnNnVtbTh1MDNYYk1sS2l0bkpkM1FqenNOLVliX3RqcVFSNFVXTElkWVFWS1hxQUNFZDlZQ0RqZFdaSXI0eFU5TGlCbF9sQno2V1dBV2tCU090OGNSRGRsSzViUi1QUW9j?oc=5",
      "title": "Feminai Pilots At-Home Breast Exam Kit With Midi Health",
      "scout": "lamarr",
@@ -6496,6 +6694,7 @@
    "flags": "news",
    "sources": [
     {
+     "id": "news:6c79a92841c8b391",
      "url": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxOU0NyNE5QelJEYlltTTBxLW5JNFNYbUt2X0dCSkRlSUtCamVvbU5QeWRBWFgwT0MwbDZrdzZnSmdtcXo2emFrNzkycUJ3TjYxMG5mYW1Dbk1sLXYydFBfQmtpajYtZDdqTUkxV24yUVlRWWdDakp1Q3NEZVNFQ2ZJaFdLWllkVVZXQ2ktZUsteTN5bkxmUEdwdVZ3S3BZb05WYWN0VGZlNXlSak4wVXFSbG52anVqNGloNFow?oc=5",
      "title": "Google partners with Flo Health to develop women’s health wearables",
      "scout": "lamarr",
@@ -6533,6 +6732,7 @@
    "flags": "news",
    "sources": [
     {
+     "id": "news:4317dc0856e5770d",
      "url": "https://news.google.com/rss/articles/CBMikgFBVV95cUxPY0RKQTJPZGI3UktLbnVNLWhRazJJLW8yYWo0TXZJX3VpVXRnd1JtcW5oQ2NjSFM5aHJWRkhmSXpGd2piczhFd05EenAxdnJzeDl2SkpfajY2OXJyLVZTTUt0bHF0LTRxcmVTRTg3Q3JEZE1zUWNod192enFjQ05mRkZ4TjFoZjQ2cnZfMEdqXzNIQQ?oc=5",
      "title": "CollectiveX raises $3.2M to fix women's health data gap",
      "scout": "walker",
@@ -6570,6 +6770,7 @@
    "flags": "New trial registered",
    "sources": [
     {
+     "id": "NCT07883993:New trial registered",
      "url": "https://clinicaltrials.gov/study/NCT07883993",
      "title": "[New trial registered] Comparing AI and Standard Pregnancy Chatbots",
      "scout": "elion",
@@ -6607,6 +6808,7 @@
    "flags": "Recently updated, now WITHDRAWN",
    "sources": [
     {
+     "id": "NCT06520696:Recently updated, now WITHDRAWN",
      "url": "https://clinicaltrials.gov/study/NCT06520696",
      "title": "[Recently updated, now WITHDRAWN] MILC: A Comprehensive Mobile Application That Addresses the Breastfeeding Challenges of Low-income Hispanic Mothers",
      "scout": "elion",
@@ -6644,6 +6846,7 @@
    "flags": "Recently updated, now WITHDRAWN",
    "sources": [
     {
+     "id": "NCT05985876:Recently updated, now WITHDRAWN",
      "url": "https://clinicaltrials.gov/study/NCT05985876",
      "title": "[Recently updated, now WITHDRAWN] KULEA-NET: A Mobile Application for African American/Black Mothers to Promote Exclusive and Continuous Breastfeeding",
      "scout": "elion",
@@ -6681,6 +6884,7 @@
    "flags": "New trial registered",
    "sources": [
     {
+     "id": "NCT07880288:New trial registered",
      "url": "https://clinicaltrials.gov/study/NCT07880288",
      "title": "[New trial registered] YO® Smartphone Home Sperm Test Versus Manual Semen Analysis in Egyptian Men",
      "scout": "elion",
@@ -6718,6 +6922,7 @@
    "flags": "New trial registered",
    "sources": [
     {
+     "id": "NCT07873177:New trial registered",
      "url": "https://clinicaltrials.gov/study/NCT07873177",
      "title": "[New trial registered] Internet-Delivered CBT Program for Menopausal Vasomotor Symptoms",
      "scout": "elion",
@@ -6755,6 +6960,7 @@
    "flags": "news",
    "sources": [
     {
+     "id": "news:4d68f685bf5aef7b",
      "url": "https://news.google.com/rss/articles/CBMilAFBVV95cUxNUzJpeXZyeExZRGphSUlYZG1WSDhoQmUtby1yeC0zMTFMRXhmbms0WmtORnlqQ1RYeVkwR0p0YzJLYWtQaFMyZnRBVms0Z2ZEMHlXT2tUYU9WUXd6N3JtR2NJV0oyQ2FvMXpCZVJHX3BXU2NYN091NV90M0dZVjRwa0JBcUwySGhRQ1dnbVpqVzRLOWVD?oc=5",
      "title": "Oura Launches Study to Identify Early Signals of Preterm Birth",
      "scout": "lamarr",
@@ -6792,6 +6998,7 @@
    "flags": "news",
    "sources": [
     {
+     "id": "news:383c9039e2dbfcda",
      "url": "https://news.google.com/rss/articles/CBMijwFBVV95cUxQMVVvWVBYYm13cGk5U28yTy1YTWFOcThYWW91OHYzRFliM1pVNkRORmVfNEU4RGVrb0pHMGQwejByX2diWHFlajlwQnRTdTFpbmFYN1N2M1JmNGVQbTgxcjFpWHRpc3V2Z1JFcVFQYWNKcjVEajFzczA3QkFBV2t5MDk4STNrLUlnV2d6dDRONA?oc=5",
      "title": "Lume Health Unveils Continuous Hormone-Monitoring Wearable",
      "scout": "lamarr",
@@ -6829,6 +7036,7 @@
    "flags": "news",
    "sources": [
     {
+     "id": "news:3ae69d71ee7bab2c",
      "url": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxOS2VxcWRDQVpwelhXMUd0ZmlRRzNpS2VZWHMtejRxZXZRd2R3ME9xeVlhbExZdkladEZYZFFycGRucEdRQng1eElaVTIwajEyTm5YbGdZRnNLVVB4SEpvWUFwMm5xZi1QTElzMkwwN0VNaDRuc1pEbVBoYVJwTVU5Y3dkSUhDTFFRa3lwdG43U3BVRDdobEZIYzBfWGdDdG5ETlMwV1NjSWxHaFBfbTJaNC1wSVhxWUJ1VzBLRVVFNHg?oc=5",
      "title": "AI-powered preconception platform Soonr named finalist in digital health awards",
      "scout": "lamarr",
@@ -6866,6 +7074,7 @@
    "flags": "news",
    "sources": [
     {
+     "id": "news:126eac1611c2f983",
      "url": "https://news.google.com/rss/articles/CBMivgFBVV95cUxPRG5XN2dZT1RIRVc2OTl3R2dmYkhfTXNMYWhRVDVzdUxsVHl2T2I5ZGx3UjZDc3RYRWFUMEJEdnZaNF94d0VXMm95RzY2Z0w3QjlfWVRZNVNGQzNVbzRnNF9aZFpvall4NDFOSU5uLVFyVUFLOHhBczl6dnR6d3lWYU9XbC00VXc3VXlCSjlvazhrbUR6SWprVlJPQV9DMjlyOWpyakRxaU41cDRqRENPZC1TZnZTQUNNLXl1dkRn?oc=5",
      "title": "Irish femtech firm Peri joins Apple and Anthropic on Time’s ‘best inventions of 2026’ list",
      "scout": "lamarr",
@@ -6903,6 +7112,7 @@
    "flags": "news",
    "sources": [
     {
+     "id": "news:3501cd49fc869836",
      "url": "https://news.google.com/rss/articles/CBMigwFBVV95cUxPM1BjSzRVQ2MwMlVrTlRDWnhLZ25KX2RVZXlQMmN4VjZKVUdzOTNZQTlUNDU1bUF6bzlqZ1hMdTlhc081Y3FFMnZ2d1N5ekpHMGwwZThlNk5LMVduMFBYeVZWSnRtVEtfUXowbGlkZUF4d1pjekdxSmtRdDVmZ2JmUGh4WQ?oc=5",
      "title": "Clue links cycle data to new fertility insurance cover",
      "scout": "lamarr",
@@ -6910,6 +7120,7 @@
      "source": "FemTech World"
     },
     {
+     "id": "news:ca4b41095ea20bc8",
      "url": "https://news.google.com/rss/articles/CBMi3wFBVV95cUxNUmp2amE1OV9hU0JLRXU0WEtWQUhLekFpRXhqR0YzVUJsQ0llY3RhWUtWUzBYZGV3MTJ2Si1ETFBWSEptU3NoVldlUnQxZDNlZGRTT1BRemctUHFFRXVUbmVEXy1sbGF0T0Noak1fZnhWZXdDNWIxM2FlYXBYcWJ5X0lNVmVLRURuY1JmT2dtRjlUeTBhVVJzZm1HbE83ckNsZzN2X29Cekk0ZjRWVTJRSWxrVEEwSXNvdmlsVEU2WHFGX29wVzI1SzBNNjYxcVlzaFozUUE4ZTU5MVNGSGJZ?oc=5",
      "title": "FEMTECH LEADERS FLORA FERTILITY AND CLUE PARTNER TO ADVANCE FERTILITY EDUCATION AND ACCESS",
      "scout": "lamarr",
@@ -6917,6 +7128,7 @@
      "source": "PR Newswire"
     },
     {
+     "id": "news:d1ec7020b44fe5a8",
      "url": "https://news.google.com/rss/articles/CBMiggJBVV95cUxNdnQ3MzVvU3ZjT0ljU1ZxZDkyM0JPSXM3emE5T0lzOEE1MC1ZeTRjRE9CVExHMm1yWnVKVUlMWEpQSkVHQWVWbWVBeUE0RHFwLXh1YnhLVTBDSi1ybVpEWDF4Rm1ibk9HWmlSZmNIUTZITXEtUG9HajNaYUJHNG0wYm9YTkxUMlBza082S3VHeDFYdjdPVTBsRkE4RlN3U1BKenRwRXBnTDhWTmdVbWMxbmtBYWdoZWEtc0ZDTlhnd1JYYkVOeFItSVpQWDllaDlPd2JHejBabThwRmw2QmRiTzZNanFNQmoxWlFzcVBiTWY2dVJQODV1MDlBZjJFNmNTZVE?oc=5",
      "title": "Clue Transforms Period Tracking Into a Gateway to Healthcare With Launch of Free ‘Get Care’ Initiative",
      "scout": "lamarr",
@@ -6924,6 +7136,7 @@
      "source": "GlobeNewswire"
     },
     {
+     "id": "news:6a5703b76fa12a87",
      "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxQaTQtenp4bmNtM0MxRnpwajVRNDZpSGRyV0lKSVRvb0NUWGE2UEI1OFNzOU9feDFpeFNEQkthU29WNkpzVDJpOW9ZWi1GRS1tRUVBX0tGMFpraE9oVmxEUVlOUU0xOEtUYmVmendSdTJ2RFdoNm5HTFZmUDhTTmFhS3lBSHZITE4tQlJ2UzJpTlNEaHhsTE9yWVRaWXpmdmxsVktTdmpuaFBVc1kzOFozN2Nn?oc=5",
      "title": "Clue Launches Free ‘Get Care’ Initiative, Connecting Users to Women’s Health Specialists",
      "scout": "lamarr",
@@ -6961,6 +7174,7 @@
    "flags": "news",
    "sources": [
     {
+     "id": "news:c810c8cc921b8145",
      "url": "https://news.google.com/rss/articles/CBMinAFBVV95cUxOSkNzRERKOGNveGJDbGVqdDM2R1I2c1NzODE5d1JDSnFGQTB5UmVGOG45SVJiRVg1X1dQU0pHSmtETHB5YXo1cVktVTJrWnk3V1NNZXF0eVlPSzhzWDZXN2NZRXpZLVRSMUl6V2otUG40ZTV6aVNqcDNfWlhsOHBfV01aNXMycTFNWWZ1RVluclEtNm9DUWQxaDkzeWY?oc=5",
      "title": "Collective X Health Raises $3.2M to Build Women’s Health Data Platform",
      "scout": "walker",
@@ -6968,6 +7182,7 @@
      "source": "Femtech Insider"
     },
     {
+     "id": "news:b50ade774f96e9fe",
      "url": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxNYll1dF9lTTJtQ1NZUmhlRUc2d3o3ZUZPZVg1LTlhc1VELUpXXzFkRzh6STlVRThVTWZpYTJEWjBIWDlxdXpsd3dKblFFaHNXNjl6LWFhWXVpUHlYNXZQOFdySGxydW5aWE1Nd2NhWFpHVG5yMlJKTEJqR0pXbC0wQ3F0VDZ4aUotLWFxQnNKWUdxZllhMld3ajE0UG12dWMtOUcwU0RKRnFwcUNQT1dNaVdETHdBMkItWWM0?oc=5",
      "title": "Collective X Health Launches With $3.2 Million Pre-Seed To Build Women’s Health Intelligence Platform",
      "scout": "walker",
@@ -6975,6 +7190,7 @@
      "source": "Pulse 2.0"
     },
     {
+     "id": "news:76ae11932da43391",
      "url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxQdm9vSzlUbk9qUDFWemR1Vk5kTUdDY0lVUF9zY0RFazBNU0dCNWY5T1h4QTRBc3FKVGRYaHFKa0NsbGpVNDI2b2ZZUHUyaEtvbWJMS0VVdjZmNGp6WE5qU2o0ZnU3TERxOVV2STc2ZWtLeEswdDNuS0hDZnpqcm5TelY3ZkRNWTRmbElMRE1iUXRleThPY3QxNEVGUWxqcE5QQmdhcw?oc=5",
      "title": "Collective X Health launches with US$3.2 million pre-seed round",
      "scout": "walker",
@@ -7012,6 +7228,7 @@
    "flags": "news",
    "sources": [
     {
+     "id": "news:93dd5cb0ef01e403",
      "url": "https://news.google.com/rss/articles/CBMilwFBVV95cUxNR3dPdjVFY1J1ZlNqeTVYSXBpdG8yYWNueEkwRVpudkdkekJXNkkxWWNKM25rUHhGZ09oT3M4WF9NRGduLWRENnR3YVI1ZU5YLVZoQzNkMG1EbktGN1lUcmxxb1R5WUFudGlrSnVUZVE0aFA5OW1IczFyT2ZmOXRUMDRQRHFIc0hGdjJGQW11YlpqNGtWdDA0?oc=5",
      "title": "Allara Raises $30 Million To Expand AI-Enabled Women’s Healthcare Platform",
      "scout": "walker",
@@ -7049,6 +7266,7 @@
    "flags": "news",
    "sources": [
     {
+     "id": "news:d9a977884cc35ff8",
      "url": "https://news.google.com/rss/articles/CBMilAFBVV95cUxPT3pKZExmQXU4dkxpZWdyMTBGM3VkSl8xZFczZXBiUHZyUFBfRklsU1hBZVNNUldiODB4N1Vhak55S1pjSnNET3EyRmdUZm5ub0hUTjlvQll0RkFHMVp2NW9WTmdId1hDSnBiWjJVVXR0aHJxTXpHU3VtMGVQcC1jZDRlTXlYdktMUzY5SDBwM2E3S3NV?oc=5",
      "title": "NABTA Health Secures Funding For AI-Assisted Women’s Healthcare",
      "scout": "walker",
@@ -7056,6 +7274,7 @@
      "source": "Femtech Insider"
     },
     {
+     "id": "news:ce3b825f47105c83",
      "url": "https://news.google.com/rss/articles/CBMifEFVX3lxTE5NUWJ2b2dmX0cxY1dXSVEzMndnWkxrMFNlbWo1dXVTQ2pLNndiUXEwUEFxOER5b2dDRnl5akZWUUpLQmRTTk12c2VaT21aSnNJLUJfbDVCc2Z6TWVtNXItdTQ0MW5MbDBqQzhYVDlORG4yN1lWdXJ1RTc4WDU?oc=5",
      "title": "UAE-Based Nabta Health Raises $3 Million to Accelerate Commercial Expansion in Preventive Healthcare",
      "scout": "walker",
@@ -7093,6 +7312,7 @@
    "flags": "news",
    "sources": [
     {
+     "id": "news:a16f65bb8c97954b",
      "url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxPZVBrZWtlbEhudU95Znlrdi0tc3ZYS3dCNmI3bnNvZ3ZRZ3BrQXR5Xy15Z3VBTnJFeERPQ3AyMmt6RWFDTTB1ZUx2XzZfTEJrYlpLUnR0WHEtWDl0RkFkNklVVUhOUl9aSUhxRWRoMzdvT3ZfOUhYSjd6Nk0wWlVZZmpMeUN5X2dpc1NUYjlmeXlTNXJ0SnpSalBxZmpQWGNJX19LWWc5bGlQX3g1d3J0LWJ2QQ?oc=5",
      "title": "Hormone tracking startup Unravel Health raises €2.96 million",
      "scout": "walker",
@@ -7100,6 +7320,7 @@
      "source": "FemTech World"
     },
     {
+     "id": "news:2b939310733dd996",
      "url": "https://news.google.com/rss/articles/CBMilwFBVV95cUxPaHdaWFY4eGNjcUJYd2ptcTAtc1pQSmlZSldKNGhaTUJJd2xFRXF1MEFVbjhxMnVjd2VBQ1dpeXNDUDdBX1hhR1FybXVNbHY1R0dTek1vaHBldUdXS3plQjg2WHBfSldpZVBCYko2YVJ2R2dEMnpnMEtxTVpNWVBvNndWeXhGUldsODZmYnFTZ0RWaklJUmtr?oc=5",
      "title": "Unravel Health Raises £2.5M to Launch At-Home Saliva Hormone Test",
      "scout": "walker",
@@ -7107,6 +7328,7 @@
      "source": "Femtech Insider"
     },
     {
+     "id": "news:9bcae03c2609fdfb",
      "url": "https://news.google.com/rss/articles/CBMitgFBVV95cUxOcnBsdG1xZ2ZSYjNnbjR6Y2pFMTMyWFFGbktsSFVoUmxyU2U4WFJldHRtZDNHMi1WbFRRZVl2OXpFMFlwcWhobHdOSXdyLTJWY1BsT2dLa3B2MFkteW5uVTQ4Y0RhZVctb0lnNk5rMENlX05XM0dsWmVKVGsxSktLWDBlaGhxTG9WQ0FyQ09lXy16UGthd3lPZWVKaVNkUlktNGRwY2tmQnNyRkl3eUxRUXVVZ2Q0dw?oc=5",
      "title": "Family office backs London femtech startup building saliva hormone-testing device",
      "scout": "walker",
@@ -7114,6 +7336,7 @@
      "source": "Dealroom"
     },
     {
+     "id": "news:9cd8e3fdf87347f6",
      "url": "https://news.google.com/rss/articles/CBMi1gFBVV95cUxQZG0yM09qcVdKYVlaWl9wUEhsY0k3SDVyNGNtcXo0dDI4LXNpTVprMTF0TGRManJpem5IbGdfQTVMOXNHekJrMHZraVc5NW5EdFdHMWdXWTRkbERNUnZmYVQ1WUtzSUp6NThjWEhySGRrcERiQ01pR1lRYlNCeVAtWTV2aU1yTnJKcnJxN3h1OG4xN2pIQVd2OXpWY3N4N2l5VWFxZGhGX1R5c2k0T0NOY3dDMFlnVVBkVl9yTFcwR1Y2czE0dk9kbmdKeXlxQmJVRWZ6RFZB?oc=5",
      "title": "London’s Unravel Health raises €2.96 million to help women track hormones at home with a palm-sized lab",
      "scout": "walker",
@@ -7151,6 +7374,7 @@
    "flags": "Recently updated, now COMPLETED",
    "sources": [
     {
+     "id": "NCT07402668:Recently updated, now COMPLETED",
      "url": "https://clinicaltrials.gov/study/NCT07402668",
      "title": "[Recently updated, now COMPLETED] Does AI Make Clinicians More Appropriately Confident? A Randomized Study in Preterm Birth Prediction",
      "scout": "elion",
@@ -7188,6 +7412,7 @@
    "flags": "New trial registered",
    "sources": [
     {
+     "id": "NCT07894302:New trial registered",
      "url": "https://clinicaltrials.gov/study/NCT07894302",
      "title": "[New trial registered] Improving Women's Fertility Awareness and Reducing Anxiety Through Ovarian Reserve Screening and AI Counseling",
      "scout": "elion",
@@ -7225,6 +7450,7 @@
    "flags": "Status changed NOT_YET_RECRUITING to RECRUITING",
    "sources": [
     {
+     "id": "NCT07842224:Status changed NOT_YET_RECRUITING to RECRUITING",
      "url": "https://clinicaltrials.gov/study/NCT07842224",
      "title": "[Status changed NOT_YET_RECRUITING to RECRUITING] The Effect of Digitally Enabled District (DED 2.0) Ecosystem on the Completeness and Timeliness of Maternal and Neonatal Services in Primary Health Care",
      "scout": "elion",
@@ -7262,6 +7488,7 @@
    "flags": "Status changed NOT_YET_RECRUITING to RECRUITING",
    "sources": [
     {
+     "id": "NCT07876726:Status changed NOT_YET_RECRUITING to RECRUITING",
      "url": "https://clinicaltrials.gov/study/NCT07876726",
      "title": "[Status changed NOT_YET_RECRUITING to RECRUITING] Effect of Video -Based vs Standard ınformation on Maternal Anxiety and Procedure Decision in Pregnant Woman Offered Amniocentesis or Cvs",
      "scout": "elion",
@@ -7299,6 +7526,7 @@
    "flags": "New trial registered",
    "sources": [
     {
+     "id": "NCT07898176:New trial registered",
      "url": "https://clinicaltrials.gov/study/NCT07898176",
      "title": "[New trial registered] e-Perinatal Butterfly: An Embedded Study for Parents Experiencing Perinatal Loss",
      "scout": "elion",
@@ -7336,6 +7564,7 @@
    "flags": "Status changed RECRUITING to ENROLLING_BY_INVITATION",
    "sources": [
     {
+     "id": "NCT07688720:Status changed RECRUITING to ENROLLING_BY_INVITATION",
      "url": "https://clinicaltrials.gov/study/NCT07688720",
      "title": "[Status changed RECRUITING to ENROLLING_BY_INVITATION] Transcutaneous Auricular Neurostimulation (tAN) for Premenstrual Dysphoric Disorder (PMDD) and Perimenopause",
      "scout": "elion",
@@ -7373,6 +7602,7 @@
    "flags": "news",
    "sources": [
     {
+     "id": "news:7e46dafeab161305",
      "url": "https://news.google.com/rss/articles/CBMizAFBVV95cUxNbGFUNFZpUUN1ZGxUUXczYUVldThUXzExclpwX29ZanBUQzVVMnBIbkhtWUNVTjBLbE45UlVKTE9KRnZMTC1BVklmOHFvb2ZCY3RBelF3YkdzYkR0UW5VaTFpVTRqWFJ1Z3FOY0ZOVE9RZHk3aTRNeklXSUNTU2l3S19BOUJYNGpmUk5lanA3MGFjZElqNnJxQXVCa0RVWVJuU2dhSmhqQ2JNeEJzV184OW1wMG45MkV4UG9wWVVVTzQ1eVphU3FnbHF1b0bSAcwBQVVfeXFMTWxhVDRWaVFDdWRsVFF3M2FFZXU4VF8xMXJacF9vWWpwVEM1VTJwSG5IbVlDVU4wS2xOOVJVSkxPSkZ2TEwtQVZJZjhxb29mQmN0QXpRd2JHc2JEdFFuVWkxaVU0alhSdWdxTmNGTlRPUWR5N2k0TXpJV0lDU1Npd0tfQTlCWDRqZlJOZWpwNzBhY2RJajZycUF1QmtEVVlSblNnYUpoakNiTXhCc1dfODltcDBuOTJFeFBvcFlVVU80NXlaYVNxZ2xxdW9G?oc=5",
      "title": "Baptist Health launches AI-driven platform for improving outcomes for mothers and babies",
      "scout": "lamarr",
@@ -7410,6 +7640,7 @@
    "flags": "news",
    "sources": [
     {
+     "id": "news:0ec053d86f3be216",
      "url": "https://news.google.com/rss/articles/CBMirgFBVV95cUxQOTdZRnlvQnhoajZvSVJFdmNQbUR4ZmRscGRDOUVCUE83NFgxd1B3akNZc1gyb2JLMG05VnFMS1NxdTBkT1Vycm5aVUJtQkdRNHRndDByZlg1TDBFN1lCdDNDLXJQbl9wbGdEZGU2MldsRTR3ZHIxRFJzakx0UHdmaTgxZjB1cjVGYVBJM2xlTmMxdWNyRGtPRlVzSlZ4QnVNRWdDdnI2dUZsakxEV3c?oc=5",
      "title": "MEDAI® Launches OVARIANA®: a Women’s Health Journal and Knowledge Platform",
      "scout": "lamarr",
@@ -7447,6 +7678,7 @@
    "flags": "news",
    "sources": [
     {
+     "id": "news:ab331e16ad46bd11",
      "url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxOY2MyRTA4c2hwZzdaQkE2Q2hFMjlwYmFGc1VqVW1SbFg1eUtaeGpCTWRkalQyN0dWcDRoc05ZZV94enhsck9HczE5ejdUY2x2SFRyeFByQklyV0hsMzJxYkY4Nkp5X3oyVVJJWE8xQXlTWFFRUU83THYzNkJlSEF4b1NhV3FzYTl2RWxmUWxKVjhwU0dVb3FMWFNrRnBONUdwdHdPcEVDSkhGLVBLeVZDc2xiSQ?oc=5",
      "title": "Leucine Rich Bio Launches Bug Speaks Vaginal Microbiome Test for Women’s Health",
      "scout": "lamarr",
@@ -7484,6 +7716,7 @@
    "flags": "",
    "sources": [
     {
+     "id": "doi:10.3389/fgwh.2026.1889953",
      "url": "https://pubmed.ncbi.nlm.nih.gov/42947952/",
      "title": "A mobile health-assisted cardiovascular follow-up after pregnancy complications (MumCare): protocol for a randomized controlled trial.",
      "scout": "trota",
@@ -7521,6 +7754,7 @@
    "flags": "New trial registered",
    "sources": [
     {
+     "id": "NCT07902375:New trial registered",
      "url": "https://clinicaltrials.gov/study/NCT07902375",
      "title": "[New trial registered] Methylation Profiling in Self-samples for Identification of (Epi)Genetic Biomarkers for Gynecological Cancers",
      "scout": "elion",
@@ -7558,6 +7792,7 @@
    "flags": "Recently updated, now COMPLETED",
    "sources": [
     {
+     "id": "NCT05596318:Recently updated, now COMPLETED",
      "url": "https://clinicaltrials.gov/study/NCT05596318",
      "title": "[Recently updated, now COMPLETED] Perinatal Research on Improving Sleep and Mental Health",
      "scout": "elion",
@@ -7595,6 +7830,7 @@
    "flags": "New trial registered",
    "sources": [
     {
+     "id": "NCT07907679:New trial registered",
      "url": "https://clinicaltrials.gov/study/NCT07907679",
      "title": "[New trial registered] Virtual Reality for Pain and Anxiety During Surgical Uterine Evacuation After Early Pregnancy Loss",
      "scout": "elion",
@@ -7632,10 +7868,239 @@
    "flags": "New trial registered",
    "sources": [
     {
+     "id": "NCT07914491:New trial registered",
      "url": "https://clinicaltrials.gov/study/NCT07914491",
      "title": "[New trial registered] Mobile Health Application for Fertility-Related Stress and Healthy Lifestyle in Women With Infertility",
      "scout": "elion",
      "date_found": "2026-11-03",
+     "source": "ClinicalTrials.gov"
+    }
+   ]
+  },
+  {
+   "find": "NCT07918716:New trial registered",
+   "entry": "yes",
+   "name": "AI-Supported Mobile High-Impact and Strengthening Exercise Program",
+   "category": "AI product (commercial)",
+   "condition": "Osteopenia",
+   "area": "Menopause & midlife",
+   "tech": "Mobile application with AI support",
+   "use": "Exercise program delivery",
+   "level": 0,
+   "stage": "Trial registered",
+   "external": "n/a",
+   "population": "Postmenopausal women with low bone density",
+   "peer": "n/a",
+   "ux": "",
+   "result": "",
+   "regulatory": "Not stated",
+   "verification": "Machine-tagged",
+   "tagged_by": "elion",
+   "note": "",
+   "product": "",
+   "url": "https://clinicaltrials.gov/study/NCT07918716",
+   "title": "[New trial registered] AI-Supported Mobile High-Impact and Strengthening Exercise Program in Postmenopausal Women With Low Bone Density",
+   "scout": "elion",
+   "date_found": "2026-11-10",
+   "source": "ClinicalTrials.gov",
+   "flags": "New trial registered",
+   "sources": [
+    {
+     "id": "NCT07918716:New trial registered",
+     "url": "https://clinicaltrials.gov/study/NCT07918716",
+     "title": "[New trial registered] AI-Supported Mobile High-Impact and Strengthening Exercise Program in Postmenopausal Women With Low Bone Density",
+     "scout": "elion",
+     "date_found": "2026-11-10",
+     "source": "ClinicalTrials.gov"
+    }
+   ]
+  },
+  {
+   "find": "NCT07928401:New trial registered",
+   "entry": "yes",
+   "name": "Voice-Based vs. Text-Based WhatsApp Maternal Health Messaging",
+   "category": "Digital tool (non-AI)",
+   "condition": "Maternal health literacy",
+   "area": "Pregnancy & birth",
+   "tech": "WhatsApp messaging",
+   "use": "Maternal health education via audio and text messages",
+   "level": 0,
+   "stage": "Trial registered",
+   "external": "n/a",
+   "population": "Pregnant and breastfeeding women in Abuja, Nigeria",
+   "peer": "n/a",
+   "ux": "",
+   "result": "",
+   "regulatory": "Not stated",
+   "verification": "Machine-tagged",
+   "tagged_by": "elion",
+   "note": "",
+   "product": "",
+   "url": "https://clinicaltrials.gov/study/NCT07928401",
+   "title": "[New trial registered] Voice-Based vs. Text-Based WhatsApp Messaging for Maternal Health Knowledge and Attitudes Among Pregnant and Breastfeeding Women in Abuja, Nigeria",
+   "scout": "elion",
+   "date_found": "2026-11-10",
+   "source": "ClinicalTrials.gov",
+   "flags": "New trial registered",
+   "sources": [
+    {
+     "id": "NCT07928401:New trial registered",
+     "url": "https://clinicaltrials.gov/study/NCT07928401",
+     "title": "[New trial registered] Voice-Based vs. Text-Based WhatsApp Messaging for Maternal Health Knowledge and Attitudes Among Pregnant and Breastfeeding Women in Abuja, Nigeria",
+     "scout": "elion",
+     "date_found": "2026-11-10",
+     "source": "ClinicalTrials.gov"
+    }
+   ]
+  },
+  {
+   "find": "NCT07928908:New trial registered",
+   "entry": "yes",
+   "name": "Transcranial Magnetic Stimulation (TMS)",
+   "category": "Device (AI not stated)",
+   "condition": "Perinatal depression",
+   "area": "Postpartum & mental health",
+   "tech": "Transcranial magnetic stimulation",
+   "use": "Treatment of perinatal depression",
+   "level": 0,
+   "stage": "Trial registered",
+   "external": "n/a",
+   "population": "Not stated",
+   "peer": "n/a",
+   "ux": "",
+   "result": "",
+   "regulatory": "Not stated",
+   "verification": "Machine-tagged",
+   "tagged_by": "elion",
+   "note": "",
+   "product": "",
+   "url": "https://clinicaltrials.gov/study/NCT07928908",
+   "title": "[New trial registered] Transcranial Magnetic Therapy (TMS) for Treatment of Perinatal Depression",
+   "scout": "elion",
+   "date_found": "2026-11-10",
+   "source": "ClinicalTrials.gov",
+   "flags": "New trial registered",
+   "sources": [
+    {
+     "id": "NCT07928908:New trial registered",
+     "url": "https://clinicaltrials.gov/study/NCT07928908",
+     "title": "[New trial registered] Transcranial Magnetic Therapy (TMS) for Treatment of Perinatal Depression",
+     "scout": "elion",
+     "date_found": "2026-11-10",
+     "source": "ClinicalTrials.gov"
+    }
+   ]
+  },
+  {
+   "find": "NCT07731711:Recently updated, now COMPLETED",
+   "entry": "yes",
+   "name": "High Intensity Magnetic Stimulation (HIMS)",
+   "category": "Device (AI not stated)",
+   "condition": "Urge urinary incontinence",
+   "area": "Menopause & midlife",
+   "tech": "High intensity magnetic stimulation",
+   "use": "Treatment of urge urinary incontinence",
+   "level": 0,
+   "stage": "Trial completed",
+   "external": "n/a",
+   "population": "Postmenopausal women",
+   "peer": "n/a",
+   "ux": "",
+   "result": "",
+   "regulatory": "Not stated",
+   "verification": "Machine-tagged",
+   "tagged_by": "elion",
+   "note": "",
+   "product": "",
+   "url": "https://clinicaltrials.gov/study/NCT07731711",
+   "title": "[Recently updated, now COMPLETED] High Intensity Magnetic Stimulation on Urge Urinary Incontinence in Postmenopausal Women",
+   "scout": "elion",
+   "date_found": "2026-11-10",
+   "source": "ClinicalTrials.gov",
+   "flags": "Recently updated, now COMPLETED",
+   "sources": [
+    {
+     "id": "NCT07731711:Recently updated, now COMPLETED",
+     "url": "https://clinicaltrials.gov/study/NCT07731711",
+     "title": "[Recently updated, now COMPLETED] High Intensity Magnetic Stimulation on Urge Urinary Incontinence in Postmenopausal Women",
+     "scout": "elion",
+     "date_found": "2026-11-10",
+     "source": "ClinicalTrials.gov"
+    }
+   ]
+  },
+  {
+   "find": "NCT07925762:New trial registered",
+   "entry": "yes",
+   "name": "Smartphone-Assisted Single-Session Psychotherapy Intervention",
+   "category": "Digital tool (non-AI)",
+   "condition": "Postpartum depression",
+   "area": "Postpartum & mental health",
+   "tech": "Smartphone application",
+   "use": "Single-session psychotherapy delivery for postpartum depression",
+   "level": 0,
+   "stage": "Trial registered",
+   "external": "n/a",
+   "population": "Women with postpartum depression",
+   "peer": "n/a",
+   "ux": "",
+   "result": "",
+   "regulatory": "Not stated",
+   "verification": "Machine-tagged",
+   "tagged_by": "elion",
+   "note": "",
+   "product": "",
+   "url": "https://clinicaltrials.gov/study/NCT07925762",
+   "title": "[New trial registered] Smartphone-Assisted Single-Session Psychotherapy Intervention for Postpartum Depression",
+   "scout": "elion",
+   "date_found": "2026-11-10",
+   "source": "ClinicalTrials.gov",
+   "flags": "New trial registered",
+   "sources": [
+    {
+     "id": "NCT07925762:New trial registered",
+     "url": "https://clinicaltrials.gov/study/NCT07925762",
+     "title": "[New trial registered] Smartphone-Assisted Single-Session Psychotherapy Intervention for Postpartum Depression",
+     "scout": "elion",
+     "date_found": "2026-11-10",
+     "source": "ClinicalTrials.gov"
+    }
+   ]
+  },
+  {
+   "find": "NCT07922343:New trial registered",
+   "entry": "yes",
+   "name": "Virtual Reality Glasses for Pain Reduction",
+   "category": "Device (AI not stated)",
+   "condition": "Pain during episiotomy repair",
+   "area": "Postpartum & mental health",
+   "tech": "Virtual reality display",
+   "use": "Pain reduction during postpartum episiotomy repair",
+   "level": 0,
+   "stage": "Trial completed",
+   "external": "n/a",
+   "population": "Postpartum women undergoing episiotomy repair",
+   "peer": "n/a",
+   "ux": "",
+   "result": "",
+   "regulatory": "Not stated",
+   "verification": "Machine-tagged",
+   "tagged_by": "elion",
+   "note": "",
+   "product": "",
+   "url": "https://clinicaltrials.gov/study/NCT07922343",
+   "title": "[New trial registered] Virtual Reality's Impact on Reducing Pain During Episiotomy Repair",
+   "scout": "elion",
+   "date_found": "2026-11-10",
+   "source": "ClinicalTrials.gov",
+   "flags": "New trial registered",
+   "sources": [
+    {
+     "id": "NCT07922343:New trial registered",
+     "url": "https://clinicaltrials.gov/study/NCT07922343",
+     "title": "[New trial registered] Virtual Reality's Impact on Reducing Pain During Episiotomy Repair",
+     "scout": "elion",
+     "date_found": "2026-11-10",
      "source": "ClinicalTrials.gov"
     }
    ]
@@ -7669,6 +8134,7 @@
    "flags": "news",
    "sources": [
     {
+     "id": "news:30a8e52b6bf340e4",
      "url": "https://news.google.com/rss/articles/CBMimwFBVV95cUxQMkxxbHJoZ3VPMDBhNHF6ZUs1WnBNRnRxZ3FCcjdrN1Q3dU9wa3N4bWFmckJSLTJnWUNGVUN1Q1N4SEsyWEdhOHFXOURSaXBBaHRTMjB1LU9zTVhrbXV0LWoxaGZCcEtKVlFqTVBfUXRGYjJuaTY4ejJCUGlQMHpGRE5zVE5hSUIxakNSSkwtMk1udzZ4alZocTJTRQ?oc=5",
      "title": "ŌURA Launches IPO of 50 Million Shares at $40 to $44 Range",
      "scout": "lamarr",
@@ -7676,6 +8142,7 @@
      "source": "citybiz"
     },
     {
+     "id": "news:a6d924658cbc3da4",
      "url": "https://news.google.com/rss/articles/CBMitgFBVV95cUxNVjNsN0FRRnZpNkhhSTBza3h1cmJ6aEYtaUYza2dXTW13aFR0QS1OWlBBRG04Q0VZNU1zUGw4cWF2ZFF0NmxDUzJPblJTM0JaSnBXdG9ic3E0eVIzUC0zVEtVSXFQczAxN1hxMENhaVY0b2NDTnRVMWNWY3JrT09uRFlKeGVoV2t2b2ZEYVhLUG53STgzS2ozZzJEdEl6dndXT3hDV05iX0RhaVZiaG1NaUZpM1ZfQQ?oc=5",
      "title": "Oura launches advisor chatbot for women's health using biometric data",
      "scout": "lamarr",
@@ -7683,6 +8150,7 @@
      "source": "NewsBytes"
     },
     {
+     "id": "news:4429211a9f62d5d3",
      "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxOclhLdnhFeVkxV1k5c3MxYkJDczF6am1lemlMTUpYSWp4dFlVTE1HM0xjZTdhNGFFQ0FoMFJvbmgtMFZndWxlazVOeTJsbmxVNGRrVUlXd0k0MXNzc0tTUTlhNnluR0FpNUxJdWpCbHRaWnBZNzdyd0E0LTZyOWNpbA?oc=5",
      "title": "Oura to buy AI care startup Counsel Health for $625M",
      "scout": "lamarr",
@@ -7720,11 +8188,50 @@
    "flags": "news",
    "sources": [
     {
+     "id": "news:7817da7e38c61166",
      "url": "https://news.google.com/rss/articles/CBMingFBVV95cUxQYVRQbWZCQ3d1Sm5CUjZVei1ScGRSUG1tc0xQUEx0dWU4bFF6bEtkWGc0MUQxUG5FendqZjE5YS1TQjhUUHJ3MzVUVGQxbFlZR0pCLUxXemd5RWdOdWJFc3RDTzk3YkRYNHRlTFZQQk9HOE83THdIZ2g2ZG9UNlppN3hlaDAtVzJxdGNBNmh1Y2lLallNLXFiNUFESnV6QQ?oc=5",
      "title": "Google Backs Helium Health’s AI-Powered Maternal Healthcare Initiative",
      "scout": "lamarr",
      "date_found": "2026-11-11",
      "source": "Femtech Insider"
+    }
+   ]
+  },
+  {
+   "find": "news:deb88e5cebf45542",
+   "entry": "yes",
+   "name": "Egyptian-speaking app for women's reproductive health",
+   "category": "Digital tool (non-AI)",
+   "condition": "Women's reproductive health",
+   "area": "Cross-condition",
+   "tech": "Not stated",
+   "use": "Reproductive health information and support",
+   "level": 0,
+   "stage": "Launched",
+   "external": "n/a",
+   "population": "Egypt",
+   "peer": "n/a",
+   "ux": "",
+   "result": "",
+   "regulatory": "Not stated",
+   "verification": "Machine-tagged",
+   "tagged_by": "lamarr",
+   "note": "",
+   "product": "",
+   "url": "https://news.google.com/rss/articles/CBMizAFBVV95cUxPQUpIZ0R5V1kzVGpRRUNRQ2lxUEI0SnRCSTBJYnlCdS1rbU9TME5GbXZ3SjF6c21uQmtiaXY3TnpiWk9Ib1A0OENZRXRleS1nZzJTRmRjR19IZWZHcWw1VnpoQmtmQ1hRbnh2V3M3QzBMWHBkXzhVbC1sTVBtYmFnTkIyQlJhMlRIeDR5WWdVRzdzU2sybXBpUG50djVINHpCdW1fR1VIZGt2QWtqeXhqWWg2d2dWaU5zUzBsVV9WVXNCTWVzcTJoZVRnOFU?oc=5",
+   "title": "Meet Nesma Amin, founder of the first Egyptian-speaking app for women’s reproductive health",
+   "scout": "lamarr",
+   "date_found": "2026-11-11",
+   "source": "EnterpriseAM",
+   "flags": "news",
+   "sources": [
+    {
+     "id": "news:deb88e5cebf45542",
+     "url": "https://news.google.com/rss/articles/CBMizAFBVV95cUxPQUpIZ0R5V1kzVGpRRUNRQ2lxUEI0SnRCSTBJYnlCdS1rbU9TME5GbXZ3SjF6c21uQmtiaXY3TnpiWk9Ib1A0OENZRXRleS1nZzJTRmRjR19IZWZHcWw1VnpoQmtmQ1hRbnh2V3M3QzBMWHBkXzhVbC1sTVBtYmFnTkIyQlJhMlRIeDR5WWdVRzdzU2sybXBpUG50djVINHpCdW1fR1VIZGt2QWtqeXhqWWg2d2dWaU5zUzBsVV9WVXNCTWVzcTJoZVRnOFU?oc=5",
+     "title": "Meet Nesma Amin, founder of the first Egyptian-speaking app for women’s reproductive health",
+     "scout": "lamarr",
+     "date_found": "2026-11-11",
+     "source": "EnterpriseAM"
     }
    ]
   },
@@ -7757,6 +8264,7 @@
    "flags": "Status changed RECRUITING to ACTIVE_NOT_RECRUITING",
    "sources": [
     {
+     "id": "NCT07842224:Status changed RECRUITING to ACTIVE_NOT_RECRUITING",
      "url": "https://clinicaltrials.gov/study/NCT07842224",
      "title": "[Status changed RECRUITING to ACTIVE_NOT_RECRUITING] The Effect of Digitally Enabled District (DED 2.0) Ecosystem on the Completeness and Timeliness of Maternal and Neonatal Services in Primary Health Care",
      "scout": "elion",
@@ -7794,6 +8302,7 @@
    "flags": "Results posted",
    "sources": [
     {
+     "id": "NCT05847790:Results posted",
      "url": "https://clinicaltrials.gov/study/NCT05847790",
      "title": "[Results posted] Remote Pregnancy Monitoring to Improve Access",
      "scout": "elion",
@@ -7831,6 +8340,7 @@
    "flags": "New trial registered",
    "sources": [
     {
+     "id": "NCT07937865:New trial registered",
      "url": "https://clinicaltrials.gov/study/NCT07937865",
      "title": "[New trial registered] Early Intervention for Postpartum PTSD: Comparing Written Exposure and Capnometry-Guided Breathing Therapy - Phase 2",
      "scout": "elion",
@@ -7868,6 +8378,7 @@
    "flags": "New trial registered",
    "sources": [
     {
+     "id": "NCT07943364:New trial registered",
      "url": "https://clinicaltrials.gov/study/NCT07943364",
      "title": "[New trial registered] Transcutaneous Auricular Vagus Nerve Stimulation in Perimenopause",
      "scout": "elion",
@@ -7905,6 +8416,7 @@
    "flags": "news",
    "sources": [
     {
+     "id": "news:cc318b3b0c656b16",
      "url": "https://news.google.com/rss/articles/CBMijAFBVV95cUxQaDd0Z1NtMWZ5aVdEYXFESGtrS2ZDc0VFNWlUU2x3ZVhfeDAwbUFyVmhTTTZPTnpsd1lBc3JhcWFxbFhUNGdVeDlzY3Qxa2ZEckZpLW03UDlya3BNdWV4SWJNVGF5dnZXQ1pkVDBDV0szek9Kd0Rxb3ZweTJCZUVkTWhuWWhDX2xOalpYcA?oc=5",
      "title": "Natural Cycles Launches Smart Ring, NextGen Wearable Band",
      "scout": "lamarr",
@@ -7942,6 +8454,7 @@
    "flags": "news",
    "sources": [
     {
+     "id": "news:372e687a74683fd1",
      "url": "https://news.google.com/rss/articles/CBMisAFBVV95cUxQQW5xVW1KcGxGR01sMjlQSFJyQU02RFhpV1NkcmVzQXI0VWVadDVvYVc2WUY1dTE0djZfY1JkRXU0RTkya0pzMDROOTViQ09XUENnNnA4NmpDcUxsamw2OVc2eHF5N1gzcGdUVW5XMzdQQlEtenJ3VGxiMk9TQmJ0NHFtNDhxMnFwclBtd1owWm5UVjdCSDlKbk5DTTRINkZTdHVndEZjT3hnZlZTVmVoTA?oc=5",
      "title": "Longevitix launches women’s health extension to AI platform",
      "scout": "lamarr",
@@ -7979,6 +8492,7 @@
    "flags": "Recently updated, now TERMINATED",
    "sources": [
     {
+     "id": "news:be21b6321232d1e4",
      "url": "https://news.google.com/rss/articles/CBMiogFBVV95cUxNengySzRMcmNWYU9KMHYtQUdPeHJyNW5DTEFvWVdCMHdfbWRCOW85ZUtTNERxa1BWQXdES1RFMWNlUU5IZkhyV0RYZ2VrdVFOTkhwYi1YNjZDWFlsdWU0ck1QcGRGZDYxS3JvM09aNlFoazF3bnFFZ3RmY3RJdVFYdy13TTM2ak1tMnMyWUlvSnNvclBKMW1wMFdjRWY4QVlyY0E?oc=5",
      "title": "Overture Life Launches Robot-Assisted Fertilization Technology in the US",
      "scout": "lamarr",
@@ -7986,6 +8500,7 @@
      "source": "Femtech Insider"
     },
     {
+     "id": "NCT05607771:Recently updated, now SUSPENDED",
      "url": "https://clinicaltrials.gov/study/NCT05607771",
      "title": "[Recently updated, now SUSPENDED] DaVitri: Semi-Automated Vitrificacion Clinical Study",
      "scout": "elion",
@@ -7993,6 +8508,7 @@
      "source": "ClinicalTrials.gov"
     },
     {
+     "id": "NCT05633316:Recently updated, now TERMINATED",
      "url": "https://clinicaltrials.gov/study/NCT05633316",
      "title": "[Recently updated, now TERMINATED] Automated Intracytoplasmic Sperm Injection (ICSIA)",
      "scout": "elion",
@@ -8030,6 +8546,7 @@
    "flags": "",
    "sources": [
     {
+     "id": "doi:10.1186/s12889-026-28821-z",
      "url": "https://pubmed.ncbi.nlm.nih.gov/43046046/",
      "title": "Be a Mom implementation study protocol: integrating a universal digital intervention for postpartum depression into the Portuguese national health service.",
      "scout": "trota",
@@ -8067,6 +8584,7 @@
    "flags": "",
    "sources": [
     {
+     "id": "doi:10.2196/107570",
      "url": "https://pubmed.ncbi.nlm.nih.gov/43069753/",
      "title": "Understanding Emotions and Coping for Patients, Partners, and Social Supporters During In Vitro Fertilization: Protocol for a Mixed Methods Study.",
      "scout": "gilbreth",
@@ -8104,6 +8622,7 @@
    "flags": "New trial registered",
    "sources": [
     {
+     "id": "NCT07947095:New trial registered",
      "url": "https://clinicaltrials.gov/study/NCT07947095",
      "title": "[New trial registered] Investigating the Effectiveness of Calisda, a Digital Health Intervention for Patients With Menopause Symptoms",
      "scout": "elion",
@@ -8141,6 +8660,7 @@
    "flags": "Status changed NOT_YET_RECRUITING to RECRUITING",
    "sources": [
     {
+     "id": "NCT07873177:Status changed NOT_YET_RECRUITING to RECRUITING",
      "url": "https://clinicaltrials.gov/study/NCT07873177",
      "title": "[Status changed NOT_YET_RECRUITING to RECRUITING] Internet-Delivered CBT Program for Menopausal Vasomotor Symptoms",
      "scout": "elion",
@@ -8178,6 +8698,7 @@
    "flags": "New trial registered",
    "sources": [
     {
+     "id": "NCT07956143:New trial registered",
      "url": "https://clinicaltrials.gov/study/NCT07956143",
      "title": "[New trial registered] Stelo SPARK Study: Behavioral and Glycemic Effects of Glucose Visibility",
      "scout": "elion",
@@ -8215,6 +8736,7 @@
    "flags": "Status changed NOT_YET_RECRUITING to RECRUITING",
    "sources": [
     {
+     "id": "NCT07875894:Status changed NOT_YET_RECRUITING to RECRUITING",
      "url": "https://clinicaltrials.gov/study/NCT07875894",
      "title": "[Status changed NOT_YET_RECRUITING to RECRUITING] Effects of Sensorimotor Balance Training vs Digitally Augmented Core Stabilization in Women With Osteoporosis",
      "scout": "elion",
@@ -8252,6 +8774,7 @@
    "flags": "news",
    "sources": [
     {
+     "id": "news:67eac649d313fcea",
      "url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxPeTdDOUpZT1ZnZHVIX3A5bldIcFloSDNpa1E1RnNackJyOHVBMUd6TmlOcmNYYWcxZ2ZLRFh3OC1zRzNzbDIyUWI3WGtQaDk2bkctWkRIcTV1TXhTaktobTVJX3R2bWY2QTBJcW0wZmMzOEZaVUcxU3JYYjVXem1YTnNlSXhhd2RJTU52QXRPRW9SNHJ3ZVYwaVNnaWdqSGFKbTJ1Vw?oc=5",
      "title": "UK launches world-largest AI breast cancer screening trial",
      "scout": "lamarr",
@@ -8289,6 +8812,7 @@
    "flags": "news",
    "sources": [
     {
+     "id": "news:205dd4a1d251d91d",
      "url": "https://news.google.com/rss/articles/CBMimwFBVV95cUxOM0MwOFRCcWVJaUc4VkdEZzhQcUdiVXRVRTk0TjBldXVwM3dONGN4TzFjVGhMQWhoSlVFR3B0WEpra0VwWXVRU2lEa19XT2lLWU0ydHN1TWZLT3VtTHdlSXN6clBQaGE1aXM3TXdBSGZ6YnRBVTRXbE9iczlmYjFoVGQzTGhfWF81TFVjYmp2cnhnN0hNdkpTeEU1Zw?oc=5",
      "title": "Vire Health Launches Women’s Health Wearable, Backed by Oura Founders",
      "scout": "lamarr",
@@ -8296,6 +8820,7 @@
      "source": "Femtech Insider"
     },
     {
+     "id": "news:38713924408cc4bd",
      "url": "https://news.google.com/rss/articles/CBMipwFBVV95cUxQUHVKeGFJSlJqcFNSQ2tNQVdIVDZiMUM5MGVCYzJuZFNyU2F6ZXVudXkxT0pkWWdRbFdHXzZhSlpyWFgzZ3ZnU2RoMzRPMFQtTi11QmRMRTE4THZrNjRNTVpBcjNxU25MYkZWVlFlVVI4RGZ1YkFydW5aZWxCS2FqZ0R2NlJVZWtha1ZwRzdGV1RwM21xUV9uRzlxU3hIWmtBNjM4MXh0TQ?oc=5",
      "title": "Backed By Oura’s Founders, Vire Health Takes Women’s Health Tracking to the Waist",
      "scout": "lamarr",
@@ -8303,6 +8828,7 @@
      "source": "Athletech News"
     },
     {
+     "id": "news:69df1db912ceb00c",
      "url": "https://news.google.com/rss/articles/CBMieEFVX3lxTE02Tnp1SjhwUHdua0ZrN2E4RWJwdzJKTGNab1R0TF9yVjNuX2hGb3hPbEd3bDI4R3F0VjVma2F2Yk9YTjdnQUE0bDhkU21yUDBfZEQxTW4wT29NTzVBT0tWM3c3bDl4RDRSbERTTTFRYUxYSG9zeXVkMQ?oc=5",
      "title": "Vire Clip invites 100 Women to Shape a £449 Health Wearable",
      "scout": "lamarr",
@@ -8340,6 +8866,7 @@
    "flags": "news",
    "sources": [
     {
+     "id": "news:02dd8408d36ae27d",
      "url": "https://news.google.com/rss/articles/CBMi9AFBVV95cUxNZ2NPMVc4akNCUDNNQXY3YVRiQTZlandxdmRjX0d5N0lKRFNVb1I3MWFEZTR2dnVINjBOaUhQQm90alVyRlIwYlQzZy1qQUJKeGpJSlBTM25VdHhYRFlvYkRUUXJnZkhYUTJ4MlR5VFFfNFZyN1IzWHV0UTNLQWNQQ0ZadnIxMmtsd2ZaZE8tVDd3TTRVTF9UamJMdHcwY3VGRGZKZml3U0FDM21iU080RjVOQ0hxVVk4eEFOWFBMQUdHU2U3WTljdi1Nd0FjWnMxaWdEVUo1ZG1la2VHT1ItQlNQTDJUZHJCdFFreU12YWxhYVRE?oc=5",
      "title": "Mount Sinai Launches MyPath Moms Postpartum Recovery Program at Carolyn Rowan Center for Women’s Health and Wellness",
      "scout": "lamarr",
@@ -8377,6 +8904,7 @@
    "flags": "news",
    "sources": [
     {
+     "id": "news:9baccb25758fbb68",
      "url": "https://news.google.com/rss/articles/CBMi7gFBVV95cUxNSjF4bkJwZjIxbWN0WXBGRnZ5dkYyMWJtakFad3ZxSXg1QlIxN3lFNWp6T1k4ZzJtR29GSGdjYXpYcUJqUk9XQUtXOUJ6c21vbjJKT3k1a2lFNy1BeUUyR1VIc0NVdWt1UXdiMzFPMzRGbFZQMTRzNEZVNWFDZWh2a19iQnBMcGpOamFLeTkwMnQ5aVlrOVJJZElsbE9XdkZrNWk1UXVsTDdyeE5yZkhkZjZZREtMVkI5TzF2UVpoSTY5d3BHSTI3ZWlUbTg1ZUwwSVNaUHloSGJYazl3RHBwaE9kLTVkbDZsU0V2UmF3?oc=5",
      "title": "iFour Technolab Launches PlusGynec, an AI-Powered Gynecology Software Designed to Simplify Women’s Healthcare",
      "scout": "lamarr",
@@ -8414,6 +8942,7 @@
    "flags": "news",
    "sources": [
     {
+     "id": "news:3d224c2221847d9c",
      "url": "https://news.google.com/rss/articles/CBMilwFBVV95cUxNdG5mNEZnMzQwZEl2Uy1wODU0Vzg3UThjbm1aVDZWanpnZXBXY3Etc1BoMEJVMmJVNVh4X21Ea1JfUHFXdGJIQ3hlVW5nRldDMVo4NENPaHlrNlBVV3lwWHFpWTU0bExjcFU5YjNZOFBiWTgxZHVvV3ZxM1RMbS01OGw5djhVS1d0UmVpc1ZDWVp3Y092dXpJ?oc=5",
      "title": "NHS Launches ‘World's Largest’ AI-Assisted Breast Screening Trial",
      "scout": "lamarr",
@@ -8451,6 +8980,7 @@
    "flags": "",
    "sources": [
     {
+     "id": "doi:10.3389/fendo.2026.1910448",
      "url": "https://pubmed.ncbi.nlm.nih.gov/42769651/",
      "title": "Implementation readiness of artificial intelligence in in vitro fertilization: a multi-framework appraisal with special reference to advanced reproductive age patients.",
      "scout": "trota",
@@ -8488,6 +9018,7 @@
    "flags": "",
    "sources": [
     {
+     "id": "doi:10.3390/medicina62091790",
      "url": "https://pubmed.ncbi.nlm.nih.gov/42796396/",
      "title": "Augmented Reality, Mixed Reality, Computer Vision, and Three-Dimensional Modeling in Fertility-Preserving Minimally Invasive Gynecologic Surgery: A Scoping Review with Narrative Synthesis.",
      "scout": "trota",
@@ -8525,6 +9056,7 @@
    "flags": "",
    "sources": [
     {
+     "id": "doi:10.7759/cureus.115276",
      "url": "https://pubmed.ncbi.nlm.nih.gov/42801055/",
      "title": "Vaginal Microbiome Profiles and Reproductive Outcomes: Implications for Natural Conception and Assisted Reproduction.",
      "scout": "trota",
@@ -8562,6 +9094,7 @@
    "flags": "preprint, not peer reviewed",
    "sources": [
     {
+     "id": "doi:10.64898/2026.09.21.26363564",
      "url": "https://doi.org/10.64898/2026.09.21.26363564",
      "title": "Systematic Review and External Validation of Clinical Prediction Models for Adverse Pregnancy Outcomes Using Routinely Collected Pre-Conception and Early Pregnancy Data",
      "scout": "trota",
@@ -8599,6 +9132,7 @@
    "flags": "",
    "sources": [
     {
+     "id": "doi:10.3390/diagnostics16182963",
      "url": "https://pubmed.ncbi.nlm.nih.gov/42793748/",
      "title": "Artificial Intelligence for the Prediction of Preeclampsia: Current Evidence, Comparison with Conventional Screening Models, and Future Perspectives.",
      "scout": "trota",
@@ -8636,6 +9170,7 @@
    "flags": "",
    "sources": [
     {
+     "id": "doi:10.1002/pmf2.70327",
      "url": "https://pubmed.ncbi.nlm.nih.gov/42788044/",
      "title": "Educational tools that address pregnancy-related complications in the postpartum period: A scoping review.",
      "scout": "trota",
@@ -8673,6 +9208,7 @@
    "flags": "",
    "sources": [
     {
+     "id": "doi:10.2147/ijwh.s629602",
      "url": "https://pubmed.ncbi.nlm.nih.gov/42812694/",
      "title": "Artificial Intelligence and Machine Learning for predicting Major Obstetric Emergencies: Current Evidence, Clinical Translation, and Future Directions.",
      "scout": "trota",
@@ -8710,6 +9246,7 @@
    "flags": "",
    "sources": [
     {
+     "id": "doi:10.12688/hrbopenres.14515.2",
      "url": "https://pubmed.ncbi.nlm.nih.gov/42827419/",
      "title": "mHealth Applications in the Assessment of Musculoskeletal Pain in Menopausal Women: Protocol for a Scoping Review.",
      "scout": "trota",
@@ -8747,11 +9284,50 @@
    "flags": "",
    "sources": [
     {
+     "id": "doi:10.1097/gme.0000000000002929",
      "url": "https://pubmed.ncbi.nlm.nih.gov/42837123/",
      "title": "Exploring the use of technology in menopause education for patients: a scoping review of the literature.",
      "scout": "trota",
      "date_found": "2026-10-07",
      "source": "Menopause (New York, N.Y.)"
+    }
+   ]
+  },
+  {
+   "find": "doi:10.3389/fpsyt.2026.1933085",
+   "entry": "yes",
+   "name": "Evidence summary of digital health interventions for postpartum depression screening and management",
+   "category": "Evidence review",
+   "condition": "Postpartum depression",
+   "area": "Postpartum & mental health",
+   "tech": "Digital health tools",
+   "use": "Screening and management",
+   "level": null,
+   "stage": "Evidence summary",
+   "external": "n/a",
+   "population": "Review of 16 publications (2 guidelines, 13 systematic reviews) through May 2026",
+   "peer": "Yes",
+   "ux": "",
+   "result": "Identified which digital tools have evidence support and revealed gaps in current knowledge",
+   "regulatory": "n/a",
+   "verification": "Machine-tagged",
+   "tagged_by": "backfill",
+   "note": "",
+   "product": "",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/42818816/",
+   "title": "Summary of current evidence for digital health interventions in the screening and management of postpartum depression.",
+   "scout": "trota",
+   "date_found": "2026-10-07",
+   "source": "Frontiers in psychiatry",
+   "flags": "",
+   "sources": [
+    {
+     "id": "doi:10.3389/fpsyt.2026.1933085",
+     "url": "https://pubmed.ncbi.nlm.nih.gov/42818816/",
+     "title": "Summary of current evidence for digital health interventions in the screening and management of postpartum depression.",
+     "scout": "trota",
+     "date_found": "2026-10-07",
+     "source": "Frontiers in psychiatry"
     }
    ]
   },
@@ -8784,6 +9360,7 @@
    "flags": "",
    "sources": [
     {
+     "id": "doi:10.3389/fpubh.2026.1967813",
      "url": "https://pubmed.ncbi.nlm.nih.gov/42857035/",
      "title": "Putting equity first: reorienting artificial intelligence for population-level postpartum depression prevention.",
      "scout": "trota",
@@ -8821,6 +9398,7 @@
    "flags": "preprint, not peer reviewed",
    "sources": [
     {
+     "id": "doi:10.1101/2024.05.31.24308272",
      "url": "https://doi.org/10.1101/2024.05.31.24308272",
      "title": "A scoping review of the format, content, effectiveness and acceptability of reproductive life planning tools.",
      "scout": "trota",
@@ -8858,6 +9436,7 @@
    "flags": "",
    "sources": [
     {
+     "id": "doi:10.5114/pm.2026.163772",
      "url": "https://pubmed.ncbi.nlm.nih.gov/42871716/",
      "title": "Osteoporosis: current diagnostic possibilities, a literature review.",
      "scout": "trota",
@@ -8895,6 +9474,7 @@
    "flags": "",
    "sources": [
     {
+     "id": "doi:10.3390/healthcare14193261",
      "url": "https://pubmed.ncbi.nlm.nih.gov/42881700/",
      "title": "Effectiveness of Mobile Applications for Promoting Healthy and Active Lifestyles During Pregnancy and the Postpartum Period: A Systematic Review.",
      "scout": "trota",
@@ -8932,6 +9512,7 @@
    "flags": "",
    "sources": [
     {
+     "id": "doi:10.1093/hropen/hoag086",
      "url": "https://pubmed.ncbi.nlm.nih.gov/42923733/",
      "title": "AI-assisted IVF company websites: a content analysis of marketing claims, information quality, legal and ethical issues.",
      "scout": "trota",
@@ -8969,6 +9550,7 @@
    "flags": "",
    "sources": [
     {
+     "id": "doi:10.1055/s-0046-1829015",
      "url": "https://pubmed.ncbi.nlm.nih.gov/42921404/",
      "title": "Ensuring Safe and Responsible Use of Artificial Intelligence in Medical Imaging: Pitfalls and Practical Solutions through the Lens of Obstetric Ultrasound.",
      "scout": "trota",
@@ -9006,6 +9588,7 @@
    "flags": "",
    "sources": [
     {
+     "id": "doi:10.1007/s11033-026-12967-5",
      "url": "https://pubmed.ncbi.nlm.nih.gov/42909700/",
      "title": "Dissecting polycystic metabolic ovarian syndrome heterogeneity (PMOS): multi-omics, AI subtyping, and precision management.",
      "scout": "trota",
@@ -9043,6 +9626,7 @@
    "flags": "",
    "sources": [
     {
+     "id": "doi:10.3389/fmed.2026.1951037",
      "url": "https://pubmed.ncbi.nlm.nih.gov/42921513/",
      "title": "Digital health-enabled life-course management of endometriosis: from early recognition and assisted diagnosis to symptom monitoring and self-management.",
      "scout": "trota",
@@ -9080,6 +9664,7 @@
    "flags": "",
    "sources": [
     {
+     "id": "doi:10.2147/dmso.s621355",
      "url": "https://pubmed.ncbi.nlm.nih.gov/42953578/",
      "title": "Decision-Supported Collaborative Care for Gestational Diabetes: A Narrative Review of Development Pathways and Evaluation in Routine Clinical Practice.",
      "scout": "trota",
@@ -9117,6 +9702,7 @@
    "flags": "",
    "sources": [
     {
+     "id": "doi:10.3390/healthcare14203491",
      "url": "https://pubmed.ncbi.nlm.nih.gov/42940535/",
      "title": "Evaluation of Infertility-Related Mobile Applications Using an Adapted APPLICATIONS Scoring System and a Holistic Care Framework.",
      "scout": "trota",
@@ -9154,6 +9740,7 @@
    "flags": "Systematic Review",
    "sources": [
     {
+     "id": "doi:10.3389/fmed.2026.1907483",
      "url": "https://pubmed.ncbi.nlm.nih.gov/42959151/",
      "title": "Machine learning and deep learning for diagnosis of endometriosis: systematic review and meta-analysis.",
      "scout": "trota",
@@ -9191,6 +9778,7 @@
    "flags": "",
    "sources": [
     {
+     "id": "doi:10.34172/hpp.45284",
      "url": "https://pubmed.ncbi.nlm.nih.gov/42968721/",
      "title": "Digital Health Coaching in Pregnancy: A Scoping Review of Interventions and Outcomes.",
      "scout": "trota",
@@ -9228,6 +9816,7 @@
    "flags": "",
    "sources": [
     {
+     "id": "doi:10.1016/j.diabres.2026.113642",
      "url": "https://pubmed.ncbi.nlm.nih.gov/42966405/",
      "title": "Patient-held tools supporting gestational diabetes mellitus (GDM) care across the perinatal continuum: a scoping review.",
      "scout": "trota",
@@ -9256,7 +9845,7 @@
    "verification": "Machine-tagged",
    "tagged_by": "backfill",
    "note": "",
-   "product": "n/a",
+   "product": "",
    "url": "https://pubmed.ncbi.nlm.nih.gov/42933705/",
    "title": "Digital health interventions for managing menopausal symptoms: A systematic review.",
    "scout": "trota",
@@ -9265,13 +9854,7 @@
    "flags": "",
    "sources": [
     {
-     "url": "https://pubmed.ncbi.nlm.nih.gov/42818816/",
-     "title": "Summary of current evidence for digital health interventions in the screening and management of postpartum depression.",
-     "scout": "trota",
-     "date_found": "2026-10-07",
-     "source": "Frontiers in psychiatry"
-    },
-    {
+     "id": "doi:10.1016/j.ctim.2026.103466",
      "url": "https://pubmed.ncbi.nlm.nih.gov/42933705/",
      "title": "Digital health interventions for managing menopausal symptoms: A systematic review.",
      "scout": "trota",
@@ -9309,6 +9892,7 @@
    "flags": "",
    "sources": [
     {
+     "id": "doi:10.2196/92476",
      "url": "https://pubmed.ncbi.nlm.nih.gov/42976329/",
      "title": "Maternal Health Outcomes of Digital Health Interventions in Low- and Middle-Income Countries in Southeast Asia: Scoping Review.",
      "scout": "trota",
@@ -9346,6 +9930,7 @@
    "flags": "Meta-Analysis",
    "sources": [
     {
+     "id": "doi:10.2196/108128",
      "url": "https://pubmed.ncbi.nlm.nih.gov/43013342/",
      "title": "Digital Health Interventions for Pregnancy- and Childbirth-Related Posttraumatic Stress Disorder Symptoms in Postpartum Women: Systematic Review and Meta-Analysis.",
      "scout": "trota",
@@ -9383,6 +9968,7 @@
    "flags": "",
    "sources": [
     {
+     "id": "doi:10.1055/a-2920-1072",
      "url": "https://pubmed.ncbi.nlm.nih.gov/43017700/",
      "title": "Artificial Intelligence in Obstetrics and Prenatal Medicine: Current Evidence, Clinical Validation and Implementation.",
      "scout": "trota",
@@ -9420,6 +10006,7 @@
    "flags": "",
    "sources": [
     {
+     "id": "doi:10.5653/cerm.2025.08900",
      "url": "https://pubmed.ncbi.nlm.nih.gov/43004885/",
      "title": "Artificial intelligence in the in vitro fertilization laboratory: A scoping review and SWOT-based evaluation of emerging applications.",
      "scout": "trota",
@@ -9457,6 +10044,7 @@
    "flags": "",
    "sources": [
     {
+     "id": "doi:10.1016/j.diabres.2026.113667",
      "url": "https://pubmed.ncbi.nlm.nih.gov/43025468/",
      "title": "Clinical readiness of first-trimester gestational diabetes prediction: From risk score to care pathway.",
      "scout": "trota",
@@ -9494,6 +10082,7 @@
    "flags": "",
    "sources": [
     {
+     "id": "doi:10.2196/92968",
      "url": "https://pubmed.ncbi.nlm.nih.gov/43068359/",
      "title": "Mobile Apps for Women's Physiology Tracking: Structured Narrative Review.",
      "scout": "trota",
@@ -9531,6 +10120,7 @@
    "flags": "",
    "sources": [
     {
+     "id": "doi:10.1177/22799036261496006",
      "url": "https://pubmed.ncbi.nlm.nih.gov/43048196/",
      "title": "The effectiveness of health information systems in supporting early detection and referral pathways for high-risk pregnancies: A systematic review.",
      "scout": "trota",
