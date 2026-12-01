@@ -6,12 +6,14 @@
 // frame, so nothing jumps when the pointer moves quickly from one agent to the next.
 let THREE, POST = null;   // three.js and its post-processing passes, from the page's import map (jsDelivr, r160)
 const PASSES = ["EffectComposer", "RenderPass", "UnrealBloomPass", "ShaderPass", "OutputPass"];
+let RoomEnvironment = null;   // a soft studio environment, so the busts have gentle reflections and fill
 async function load() {
   THREE = await import("three");
   try {   // the glow and the film grade are a finish; the hall works without them
     const mods = await Promise.all(PASSES.map(n => import(`three/addons/postprocessing/${n}.js`)));
     POST = Object.fromEntries(PASSES.map((n, i) => [n, mods[i][n]]));
   } catch (e) { POST = null; }
+  try { RoomEnvironment = (await import("three/addons/environments/RoomEnvironment.js")).RoomEnvironment; } catch (e) { RoomEnvironment = null; }
 }
 
 const H = window.femswarmHall;
@@ -94,10 +96,11 @@ async function raster(svg, scale, style = "") {
 
 // a figure plane: two textures and a mix, so a face can change smoothly. Unlit, so the drawing keeps its own colours.
 // Textures are premultiplied and blended as such: edges stay clean against whatever is behind, with no pale fringe.
-const FIG_VS = "varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }";
-const FIG_FS = `uniform sampler2D a; uniform sampler2D b; uniform float t; varying vec2 vUv;
+const FIG_VS = "varying vec2 vUv; varying vec3 vN; void main() { vUv = uv; vN = normalize(normalMatrix * normal); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }";
+const FIG_FS = `uniform sampler2D a; uniform sampler2D b; uniform float t; varying vec2 vUv; varying vec3 vN;
 void main() { vec4 c = mix(texture2D(a, vUv), texture2D(b, vUv), t); if (c.a < 0.004) discard;
-  gl_FragColor = vec4(c.rgb / c.a, 1.0);
+  float shade = 0.74 + 0.26 * max(dot(normalize(vN), normalize(vec3(-0.45, 0.5, 0.75))), 0.0);   // the features take the head's light
+  gl_FragColor = vec4(c.rgb / c.a * shade, 1.0);
   #include <colorspace_fragment>
   gl_FragColor = vec4(gl_FragColor.rgb * c.a, c.a); }`;
 const figMaterial = tex => new THREE.ShaderMaterial({
@@ -402,42 +405,68 @@ function portal(scene, T, view) {
 /* ---------- the agents as sculpted busts ---------- */
 const Y = py => TOP - py * U;   // a height on the 200-unit portrait canvas, in the hall
 const HEAD = { rx: 31 * U, ry: 37 * U, rz: 37 * U, at: (150 - 94) * U };   // the head ellipsoid, and its centre above the neck pivot
-const clay = c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.82, metalness: 0 });
-const ellipsoid = (sx, sy, sz, mat, seg = 40) => { const m = new THREE.Mesh(new THREE.SphereGeometry(1, seg, Math.round(seg * 0.7)), mat); m.scale.set(sx, sy, sz); return m; };
+const clay = c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.62, metalness: 0, envMapIntensity: 0.55 });
+const fabric = c => new THREE.MeshPhysicalMaterial({ color: c, roughness: 0.92, sheen: 0.8, sheenRoughness: 0.6,
+  sheenColor: new THREE.Color(c).lerp(new THREE.Color(0xFFFFFF), 0.45), envMapIntensity: 0.35 });
+const glaze = c => new THREE.MeshPhysicalMaterial({ color: c, roughness: 0.42, clearcoat: 0.35, clearcoatRoughness: 0.45, envMapIntensity: 0.7 });
+const ellipsoid = (sx, sy, sz, mat, seg = 56) => { const m = new THREE.Mesh(new THREE.SphereGeometry(1, seg, Math.round(seg * 0.7)), mat); m.scale.set(sx, sy, sz); return m; };
 
-// the face's features, drawn flat, wrapped onto the front of the head as if projected from in front
+// the head, sculpted from one sphere: a fuller cranium, a jaw that narrows to the chin, a softly flattened face,
+// cheeks, and a nose grown out of it, so the light runs over it in one smooth surface
+function sculptHead(x, y, z) {
+  let X = x, Yy = y, Z = z;
+  if (Yy < 0) { const j = Math.pow(-Yy, 1.6); X *= 1 - 0.24 * j; Z *= 1 - 0.1 * j; }   // jaw to chin
+  if (Z < 0) Z *= 1.1;                                                                  // the back of the head
+  if (Yy > 0.25) X *= 1 + 0.04 * (Yy - 0.25);                                          // a broad brow
+  const front = Math.max(0, Z);
+  Z += 0.06 * front * Math.exp(-((Math.abs(X) - 0.5) ** 2) / 0.04 - ((Yy + 0.15) ** 2) / 0.05);   // cheeks
+  Z += 0.16 * front * Math.exp(-(X * X) / 0.006 - ((Yy + 0.1) ** 2) / 0.03);                      // the nose
+  return [X * HEAD.rx, Yy * HEAD.ry, Z * HEAD.rz];
+}
+function headGeometry() {
+  const g = new THREE.SphereGeometry(1, 72, 56), pos = g.attributes.position;
+  for (let i = 0; i < pos.count; i++) pos.setXYZ(i, ...sculptHead(pos.getX(i), pos.getY(i), pos.getZ(i)));
+  g.computeVertexNormals();
+  return g;
+}
+
+// the face's features, drawn flat, wrapped onto the sculpted head as if projected from in front
 function faceGeometry() {
   const g = new THREE.PlaneGeometry(1, 1, 28, 28), pos = g.attributes.position, uv = g.attributes.uv;
   for (let i = 0; i < pos.count; i++) {
     const px = 70 + uv.getX(i) * 60, py = 66 + (1 - uv.getY(i)) * 60;   // FACE_BOX in portraits.py
     const u = (px - 100) / 31, v = (py - 94) / 37, d = u * u + v * v;
-    // the face follows the head's front, with the cheeks, brow, and chin built up in front of it
-    const lift = 0;
-    pos.setXYZ(i, u * HEAD.rx, -v * HEAD.ry, (d < 1 ? Math.sqrt(1 - d) : 0) * HEAD.rz * 1.012 + 0.004 + lift);
+    const [X, Yy, Z] = sculptHead(u, -v, d < 1 ? Math.sqrt(1 - d) : 0);   // the same surface as the head, a hair in front of it
+    pos.setXYZ(i, X * 1.008, Yy * 1.008, Z * 1.012 + 0.003);
   }
   g.computeVertexNormals();
   return g;
 }
 
 function bust(k, c, faceTex) {
-  const skin = clay(c.skin), hair = clay(c.hair), cloth = clay(c.cloth), trim = clay(c.trim), accent = clay(c.accent);
-  // shoulders: the portrait's shoulder line turned on a lathe, flattened front to back
-  const prof = [[0.465, Y(200) - 0.05], [0.455, Y(185)], [0.43, Y(170)], [0.385, Y(160)], [0.3, Y(152)], [0.19, Y(148.5)], [0.085, Y(146.5)], [0.001, Y(146)]];
-  const bodyMesh = new THREE.Mesh(new THREE.LatheGeometry(prof.map(([r, y]) => new THREE.Vector2(r, y)), 48), cloth);
-  bodyMesh.scale.z = 0.52;
+  const skin = clay(c.skin), hair = glaze(c.hair), cloth = fabric(c.cloth), trim = fabric(c.trim), accent = glaze(c.accent);
+  // the torso: the portrait's shoulder line, smoothed and turned on a lathe, then shaped: square shoulders, a chest,
+  // and a flatter back, in one surface
+  const prof = [[0.47, Y(200) - 0.05], [0.465, Y(186)], [0.44, Y(176)], [0.39, Y(166)], [0.32, Y(158)], [0.24, Y(152)], [0.15, Y(148.5)], [0.075, Y(146.8)], [0.001, Y(146)]];
+  const curve = new THREE.SplineCurve(prof.map(([r, y]) => new THREE.Vector2(r, y)));
+  const torso = new THREE.LatheGeometry(curve.getPoints(40), 72), tp = torso.attributes.position;
+  for (let i = 0; i < tp.count; i++) {
+    const x = tp.getX(i), y = tp.getY(i), z = tp.getZ(i), r = Math.hypot(x, z) || 1, c2 = Math.abs(x) / r;
+    const sq = 1 + 0.12 * Math.pow(c2, 4) * (y > Y(160) ? 1 : 0.4);   // squarer at the shoulders
+    tp.setXYZ(i, x * sq, y, z * (z > 0 ? 0.6 : 0.48));
+  }
+  torso.computeVertexNormals();
+  const bodyMesh = new THREE.Mesh(torso, cloth);
   const front = y => {   // how far the clothes come forward at height y
     for (let i = 0; i < prof.length - 1; i++) {
       const [r0, y0] = prof[i], [r1, y1] = prof[i + 1];
-      if (y >= y0 && y <= y1) return (r0 + (r1 - r0) * (y - y0) / (y1 - y0)) * 0.52;
+      if (y >= y0 && y <= y1) return (r0 + (r1 - r0) * (y - y0) / (y1 - y0)) * 0.6;
     }
     return 0;
   };
   const extra = [];
   const put = (m, x, y, z) => { m.position.set(x, y, z); extra.push(m); return m; };
-  const neckMesh = put(new THREE.Mesh(new THREE.CylinderGeometry(0.066, 0.075, Y(118) - Y(172), 24), skin), 0, (Y(118) + Y(172)) / 2, 0);
-  // volume: rounded shoulders and a chest, so the bust has a body under the clothes
-  [-1, 1].forEach(s => put(ellipsoid(0.16, 0.075, 0.13, cloth), s * 0.29, Y(163), -0.01));
-  put(ellipsoid(0.24, 0.13, 0.15, cloth), 0, Y(170), 0.04);
+  const neckMesh = put(new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.074, Y(118) - Y(172), 40, 1, true), skin), 0, (Y(118) + Y(172)) / 2, -0.01);
   // clothes: a collar, a neckline, a brooch, pearls
   if (["gilbreth", "walker", "wells"].includes(k)) {
     const collar = put(new THREE.Mesh(new THREE.TorusGeometry(0.085, 0.022, 12, 40), trim), 0, Y(145), 0.005); collar.rotation.x = Math.PI / 2 - 0.25; collar.scale.set(1, 0.8, 1);
@@ -461,17 +490,14 @@ function bust(k, c, faceTex) {
   const head = new THREE.Group();
   head.position.y = HEAD.at;
   turn.add(head);
-  head.add(ellipsoid(HEAD.rx, HEAD.ry, HEAD.rz, skin));
-  const nose = ellipsoid(0.02, 0.036, 0.026, skin, 16); nose.position.set(0, -0.022, HEAD.rz * 0.95); head.add(nose);
-  // ears, and a jaw that narrows toward the chin, so the head reads as a head from the side
-  const jaw = ellipsoid(HEAD.rx * 0.78, HEAD.ry * 0.5, HEAD.rz * 0.8, skin, 28); jaw.position.set(0, -HEAD.ry * 0.45, -0.01); head.add(jaw);
-  [-1, 1].forEach(s => { const ear = ellipsoid(0.022, 0.04, 0.018, skin, 14); ear.position.set(s * HEAD.rx * 0.98, -0.02, -0.01); head.add(ear); });
+  head.add(new THREE.Mesh(headGeometry(), skin));
+  [-1, 1].forEach(s => { const ear = ellipsoid(0.016, 0.036, 0.024, skin, 24); ear.position.set(s * HEAD.rx * 0.97, -0.03, -0.012); ear.rotation.y = s * 0.3; head.add(ear); });
   const headMat = figMaterial(faceTex);
   const faceMesh = new THREE.Mesh(faceGeometry(), headMat);
   faceMesh.renderOrder = 2;
   head.add(faceMesh);
   const cap = (theta, tilt, s = 1.12, side = 0) => {   // hair over the crown: a cap of the sphere, tipped back so the hairline sits high in front
-    const m = new THREE.Mesh(new THREE.SphereGeometry(1, 40, 24, 0, Math.PI * 2, 0, theta), hair);
+    const m = new THREE.Mesh(new THREE.SphereGeometry(1, 72, 40, 0, Math.PI * 2, 0, theta), hair);
     m.scale.set(HEAD.rx * s, HEAD.ry * s, HEAD.rz * s * 1.02); m.rotation.set(-tilt, 0, side); m.position.y = 0.006; head.add(m); return m;
   };
   const ball = (px, py, r, z, mat = hair) => { const m = ellipsoid(r * U, r * U, r * U, mat, 20); m.position.set((px - 100) * U, (94 - py) * U, z); head.add(m); return m; };
@@ -698,6 +724,11 @@ async function build() {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0xEDE8E1);
   scene.fog = new THREE.Fog(0xF6F3EE, 12, 38);
+  if (RoomEnvironment) {   // soft studio reflections for the busts only (the room's plaster ignores them)
+    const pm = new THREE.PMREMGenerator(renderer);
+    scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
+    pm.dispose();
+  }
   scene.add(new THREE.HemisphereLight(0xFFFFFF, 0xCFC4B6, 1.25));
   // a key light from the front left models the busts (light side, shadow side); the doorway behind them rims their edges
   const key = new THREE.DirectionalLight(0xFFF1E0, 1.35);
