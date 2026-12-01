@@ -121,7 +121,7 @@ function room(scene, T, shadows) {
     scene.add(m);
     return m;
   };
-  const floor = add(new THREE.PlaneGeometry(NAVE * 2, L), new THREE.MeshLambertMaterial({ color: 0xF1EBE2, map: T.floor }), 0, 0, zc);
+  const floor = add(new THREE.PlaneGeometry(NAVE * 2, L), new THREE.MeshStandardMaterial({ color: 0xEDE6DC, map: T.floor, roughness: 0.38, metalness: 0, envMapIntensity: 0.5 }), 0, 0, zc);
   floor.rotation.x = -Math.PI / 2;
   [-1, 1].forEach(s => {
     const wall = add(new THREE.PlaneGeometry(L, 4), stone(s < 0 ? 0xF4F0EA : 0xEDE8E1, L, 4), s * NAVE, 2, zc);
@@ -666,6 +666,104 @@ function bust(k, c, faceTex) {
   return { bodyMesh, neck, turn, headMat, extra };
 }
 
+/* ---------- the hall's furnishings: a rug under the table, low bookcases along both walls, iron candle stands,
+   olive trees in terracotta pots, a globe, and a lectern by the doorway. Built once; only the candles move. ---------- */
+function furnish(scene, T, shadows) {
+  let seed = 7;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const std = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.6, ...o });
+  const wood = std(0x6E5240, { roughness: 0.5, envMapIntensity: 0.5 }), iron = std(0x3B3631, { metalness: 0.7, roughness: 0.45 });
+  const brass = std(0xC1A06A, { metalness: 0.85, roughness: 0.3 });
+  const put = (m, x, y, z, ry = 0) => { m.position.set(x, y, z); m.rotation.y = ry; m.castShadow = m.receiveShadow = shadows; scene.add(m); return m; };
+  const flames = [];
+
+  // a rug under the long table, woven in the hall's stone colours with a border of arches
+  const rugTex = canvasTexture(1024, 420, (g, w, h) => {
+    g.fillStyle = "#B9A58C"; g.fillRect(0, 0, w, h);
+    g.fillStyle = "#8E6F55"; g.fillRect(18, 18, w - 36, h - 36);
+    g.fillStyle = "#CDBBA2"; g.fillRect(40, 40, w - 80, h - 80);
+    g.strokeStyle = "#7D5F49"; g.lineWidth = 6;
+    for (let x = 60; x < w - 60; x += 48) { g.beginPath(); g.arc(x + 24, 64, 18, Math.PI, 0); g.stroke(); g.beginPath(); g.arc(x + 24, h - 64, 18, 0, Math.PI); g.stroke(); }
+    g.fillStyle = "rgba(125,95,73,.35)";
+    for (let i = 0; i < 9; i++) { const cx = 140 + i * 95; g.beginPath(); g.moveTo(cx, h / 2 - 50); g.lineTo(cx + 34, h / 2); g.lineTo(cx, h / 2 + 50); g.lineTo(cx - 34, h / 2); g.closePath(); g.fill(); }
+    for (let i = 0; i < 6000; i++) { g.fillStyle = `rgba(60,40,30,${Math.random() * 0.06})`; g.fillRect(Math.random() * w, Math.random() * h, 2, 1); }   // the weave
+  });
+  const rug = new THREE.Mesh(new THREE.PlaneGeometry(10.4, 4.3), std(0xFFFFFF, { map: rugTex, roughness: 0.95, envMapIntensity: 0.2 }));
+  rug.rotation.x = -Math.PI / 2; rug.position.set(0, 0.006, -0.2); rug.receiveShadow = shadows; scene.add(rug);
+
+  // low bookcases under the windows and the banners, full of books
+  const cases = [];
+  [1.25, -2.75, -6.75, -10.75, -14.75].forEach(z => [-1, 1].forEach(sd => cases.push([sd * (NAVE - 0.28), z, sd])));
+  const bookGeo = new THREE.BoxGeometry(1, 1, 1), bookMat = std(0xFFFFFF, { roughness: 0.7 });
+  const covers = [0x7A3B2E, 0x5C4A3A, 0x3F4B3A, 0x2F3B52, 0x8A6A3F, 0xE8DFCF, 0x6B2F3A, 0x4E5A4B, 0xA0855C, 0x34302C];
+  const perShelf = 30, books = new THREE.InstancedMesh(bookGeo, bookMat, cases.length * 3 * perShelf);
+  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), col = new THREE.Color();
+  let bi = 0;
+  cases.forEach(([x, z, sd]) => {
+    const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = -sd * Math.PI / 2; scene.add(g);
+    const box = (w, h, d, px, py, pz) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), wood); b.position.set(px, py, pz); b.castShadow = b.receiveShadow = shadows; g.add(b); };
+    box(1.6, 1.15, 0.03, 0, 0.575, -0.19); [-0.8, 0.8].forEach(px => box(0.04, 1.15, 0.4, px, 0.575, 0)); box(1.68, 0.05, 0.44, 0, 1.17, 0.01);
+    [0.06, 0.42, 0.78].forEach(py => box(1.56, 0.03, 0.38, 0, py, 0));
+    g.updateMatrixWorld();
+    [0.075, 0.435, 0.795].forEach(py => {
+      let bx = -0.76;
+      for (let n = 0; n < perShelf && bx < 0.74; n++) {
+        const w = 0.025 + rnd() * 0.03, h = 0.2 + rnd() * 0.11, d = 0.22 + rnd() * 0.08, lean = rnd() < 0.08 ? 0.18 : 0;
+        q.setFromEuler(new THREE.Euler(0, 0, lean));
+        m4.compose(new THREE.Vector3(bx + w / 2, py + h / 2, -0.02), q, new THREE.Vector3(w, h, d));
+        m4.premultiply(g.matrixWorld);
+        books.setMatrixAt(bi, m4); books.setColorAt(bi, col.setHex(covers[Math.floor(rnd() * covers.length)]).multiplyScalar(0.85 + rnd() * 0.3));
+        bi++; bx += w + 0.002 + (rnd() < 0.06 ? 0.06 : 0);
+      }
+    });
+  });
+  books.count = bi; books.castShadow = books.receiveShadow = shadows; scene.add(books);
+
+  // iron candle stands along the nave, three candles each
+  [[-3.7, -4.6], [3.7, -4.6], [-3.7, -12.6], [3.7, -12.6]].forEach(([x, z]) => {
+    const st = put(lathe([[0, 0], [0.2, 0], [0.2, 0.03], [0.05, 0.08], [0.03, 0.12], [0.025, 1.45], [0.06, 1.48], [0, 1.5]], iron, 32), x, 0, z);
+    const arm = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.012, 8, 40, Math.PI), iron); arm.position.y = 1.45; st.add(arm);
+    [-0.16, 0, 0.16].forEach(dx => {
+      const c = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.16, 12), std(0xFBF6EC, { roughness: 0.4 })); c.position.set(dx, 1.53 + (dx ? 0 : 0.08), 0); st.add(c);
+      flames.push(flame(st, new THREE.Vector3(dx, 1.63 + (dx ? 0 : 0.08), 0), T, 0.65));
+    });
+  });
+
+  // olive trees in terracotta pots, by the entrance and either side of the doorway
+  const leaf = std(0x7C8A62, { roughness: 0.8 }), leaf2 = std(0x95A07A, { roughness: 0.8 }), clay = std(0xB4693F, { roughness: 0.85 }), bark = std(0x6B5B4B, { roughness: 0.9 });
+  [[-4.2, 7.4], [4.2, 7.4], [-3.0, Z1 + 1.5], [3.0, Z1 + 1.5]].forEach(([x, z], i) => {
+    const pot = put(lathe([[0, 0], [0.22, 0], [0.3, 0.5], [0.34, 0.52], [0.34, 0.56], [0, 0.56]], clay, 32), x, 0, z);
+    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.06, 1.0, 10), bark); trunk.position.y = 1.0; trunk.rotation.z = (i % 2 ? 1 : -1) * 0.08; pot.add(trunk);
+    for (let n = 0; n < 9; n++) {
+      const r = 0.16 + rnd() * 0.12, blob = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 2), n % 3 ? leaf : leaf2);
+      blob.position.set((rnd() - 0.5) * 0.55, 1.45 + rnd() * 0.45, (rnd() - 0.5) * 0.45); blob.scale.y = 0.8; blob.castShadow = shadows; pot.add(blob);
+    }
+  });
+
+  // a globe on a wooden stand, near the entrance
+  const globeTex = canvasTexture(512, 256, (g, w, h) => {
+    g.fillStyle = "#D9CDB4"; g.fillRect(0, 0, w, h);
+    g.fillStyle = "#A88C62";
+    for (let i = 0; i < 40; i++) { g.beginPath(); g.ellipse(rnd() * w, h * (0.2 + rnd() * 0.6), 10 + rnd() * 40, 6 + rnd() * 24, rnd() * 3, 0, 6.29); g.fill(); }
+    g.strokeStyle = "rgba(90,70,50,.35)"; g.lineWidth = 1;
+    for (let x = 0; x < w; x += w / 12) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); }
+    for (let y = h / 6; y < h; y += h / 6) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
+  });
+  const globe = put(new THREE.Group(), 3.6, 0, 4.6, -0.6);
+  globe.add(lathe([[0, 0], [0.22, 0], [0.22, 0.03], [0.06, 0.06], [0.04, 0.75], [0, 0.75]], wood, 32));
+  const sphere = new THREE.Mesh(new THREE.SphereGeometry(0.24, 48, 32), std(0xFFFFFF, { map: globeTex, roughness: 0.45, envMapIntensity: 0.6 }));
+  sphere.position.y = 1.0; sphere.rotation.z = 0.41; globe.add(sphere);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.27, 0.008, 8, 64), brass); ring.position.y = 1.0; ring.rotation.y = Math.PI / 2; globe.add(ring);
+
+  // a lectern by the doorway with a great open book
+  const lect = put(new THREE.Group(), -3.1, 0, Z1 + 2.2, 0.5);
+  lect.add(lathe([[0, 0], [0.26, 0], [0.26, 0.04], [0.07, 0.08], [0.05, 1.05], [0, 1.05]], wood, 24));
+  const desk = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.04, 0.46), wood); desk.position.y = 1.12; desk.rotation.x = -0.35; lect.add(desk);
+  const leaves = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.035, 0.4), std(0xF3ECDD, { roughness: 0.9 })); leaves.position.set(0, 1.16, 0.006); leaves.rotation.x = -0.35; lect.add(leaves);
+
+  return { flames, tick: time => { sphere.rotation.y = time * 0.05; } };
+}
+
 /* ---------- the plaque by the entrance: how the hall is made ---------- */
 const PLAQUE = { x: -3.9, z: 3.2 };
 function plaque(scene) {
@@ -849,15 +947,20 @@ async function build() {
     g.textAlign = "center";
     const at = x => (x + HALF + 0.05) / (HALF * 2 + 0.1) * w;
     const label = (x, name, sub, color) => {
-      g.fillStyle = color; g.font = '600 46px "Instrument Sans", system-ui, sans-serif';
-      if ("letterSpacing" in g) g.letterSpacing = "10px";
-      g.fillText(name, at(x), 130);
-      g.fillStyle = "#8A7C6B"; g.font = '500 30px "Instrument Sans", system-ui, sans-serif';
-      if ("letterSpacing" in g) g.letterSpacing = "6px";
-      g.fillText(sub, at(x), 182);
+      g.globalAlpha = 0.75;   // stitched into the cloth, not printed on it
+      g.fillStyle = color; g.font = '500 30px "Instrument Sans", system-ui, sans-serif';
+      if ("letterSpacing" in g) g.letterSpacing = "8px";
+      g.fillText(name, at(x), 112);
+      g.fillStyle = "#8A7C6B"; g.font = '500 20px "Instrument Sans", system-ui, sans-serif';
+      if ("letterSpacing" in g) g.letterSpacing = "5px";
+      g.fillText(sub, at(x), 148);
+      g.globalAlpha = 1;
     };
-    ORDER.forEach(k => label(SEAT[k], k.toUpperCase(), k === "wells" ? (view.digest ? "EDITION WRITTEN" : "WRITES FRIDAY") : `${view.counts[k]} ${view.counts[k] === 1 ? "FIND" : "FINDS"}`, H.agents[k].color));
-    label(0, "THE EDITION", view.current ? "THIS WEEK" : `ISSUE ${view.issue}`, "#5C5246");
+    // the cloth carries no lettering where the hall is explored (pointing at someone names her); elsewhere, names and counts
+    if (!(WALK && EXPLORE())) {
+      ORDER.forEach(k => label(SEAT[k], k.toUpperCase(), k === "wells" ? (view.digest ? "EDITION WRITTEN" : "WRITES FRIDAY") : `${view.counts[k]} ${view.counts[k] === 1 ? "FIND" : "FINDS"}`, H.agents[k].color));
+      label(0, "THE EDITION", view.current ? "THIS WEEK" : `ISSUE ${view.issue}`, "#5C5246");
+    }
     T.cloth.needsUpdate = true;
   };
   const paintPortal = () => {
@@ -882,7 +985,7 @@ async function build() {
   /* scene */
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0xEDE8E1);
-  scene.fog = new THREE.Fog(0xF6F3EE, 12, 38);
+  scene.fog = new THREE.Fog(0xF3EEE7, 18, 55);   // a little air down the nave, without washing out the table
   if (RoomEnvironment) {   // soft studio reflections for the busts only (the room's plaster ignores them)
     const pm = new THREE.PMREMGenerator(renderer);
     scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
@@ -913,8 +1016,9 @@ async function build() {
   scene.add(doorLight, candleLight, coronaLight);
 
   room(scene, T, shadows);
+  const furnished = furnish(scene, T, shadows);
   const dustMat = dust(scene, beams(scene, T), T);
-  const flames = [...corona(scene, T), ...center(scene, T)];
+  const flames = [...corona(scene, T), ...center(scene, T), ...furnished.flames];
   table(scene, T, shadows);
   const screen = portal(scene, T, view);
 
@@ -930,13 +1034,14 @@ async function build() {
     // her chair: a tall arched back in her colour
     const chairShape = new THREE.Shape();
     chairShape.moveTo(-0.46, 0); chairShape.lineTo(-0.46, 1.0); chairShape.absarc(0, 1.0, 0.46, Math.PI, 0, true); chairShape.lineTo(0.46, 0); chairShape.closePath();
-    const chair = new THREE.Mesh(new THREE.ExtrudeGeometry(chairShape, { depth: 0.08, bevelEnabled: true, bevelThickness: 0.015, bevelSize: 0.015, bevelSegments: 2, curveSegments: 32 }),
-      new THREE.MeshLambertMaterial({ color: t.t3 }));
+    const chair = new THREE.Mesh(new THREE.ExtrudeGeometry(chairShape, { depth: 0.08, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.02, bevelSegments: 4, curveSegments: 48 }),
+      new THREE.MeshStandardMaterial({ color: 0x7A5C44, roughness: 0.45, envMapIntensity: 0.6 }));   // dark carved wood
     chair.position.set(x, 0.52, FIG_Z - 0.48);
     chair.castShadow = chair.receiveShadow = shadows;
     scene.add(chair);
-    const panel = new THREE.Mesh(new THREE.ShapeGeometry(chairShape, 32), new THREE.MeshLambertMaterial({ color: t.t2 }));
-    panel.scale.set(0.82, 0.86, 1); panel.position.set(x, 0.6, FIG_Z - 0.38);
+    const panel = new THREE.Mesh(new THREE.ExtrudeGeometry(chairShape, { depth: 0.02, bevelEnabled: true, bevelThickness: 0.025, bevelSize: 0.03, bevelSegments: 6, curveSegments: 48 }),
+      new THREE.MeshPhysicalMaterial({ color: t.t3, roughness: 0.9, sheen: 1, sheenRoughness: 0.5, sheenColor: new THREE.Color(t.t1), envMapIntensity: 0.3 }));   // upholstered in her colour
+    panel.scale.set(0.84, 0.88, 1); panel.position.set(x, 0.6, FIG_Z - 0.4);
     scene.add(panel);
     // the figure: a sculpted bust, matte like painted plaster. The head turns on the neck; the face is her drawing.
     const fig = new THREE.Group();
@@ -1001,7 +1106,11 @@ async function build() {
   // the finish: candles, windows, and the doorway glow; a soft vignette and grain; a fade into the page past the door
   let composer = null, bloom = null, grade = null;
   if (POST) {
-    composer = new POST.EffectComposer(renderer);
+    // multisampled, so edges stay clean through the post-processing (a composer's plain target would lose the antialiasing)
+    const target = new THREE.WebGLRenderTarget(art.clientWidth || 1, art.clientHeight || 1, { type: THREE.HalfFloatType, samples: narrow() ? 2 : 4 });
+    composer = new POST.EffectComposer(renderer, target);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;   // a filmic curve: deeper shadows, softer highlights
+    renderer.toneMappingExposure = 0.92;
     composer.addPass(new POST.RenderPass(scene, camera));
     if (!narrow()) { bloom = new POST.UnrealBloomPass(new THREE.Vector2(512, 512), 0.22, 0.5, 0.985); composer.addPass(bloom); }
     grade = new POST.ShaderPass(GRADE);
@@ -1120,7 +1229,7 @@ async function build() {
   // exploring: each thing has its own view; the panel sits on the right (below, on a phone)
   const poseFor = b => {
     if (A[b]) return POSE.agent(A[b].x);
-    if (b === "edition") return narrow() ? { x: 0, y: 0.72, z: 0.15, r: 2.1 } : { x: 0.55, y: 1.0, z: 0.15, r: 2.0 };
+    if (b === "edition") return narrow() ? { x: 0, y: 0.6, z: 0.2, r: 2.4 } : { x: 0.7, y: 1.2, z: 0.2, r: 2.7 };
     if (b === "door") return POSE.door();
     if (b === "how") return narrow() ? { x: PLAQUE.x + 0.4, y: 1.0, z: PLAQUE.z, r: 3.2 } : { x: PLAQUE.x + 1.2, y: 1.5, z: PLAQUE.z - 0.3, r: 3.4 };
     return POSE.arrive();
@@ -1330,6 +1439,7 @@ async function build() {
     B.halo.material.opacity = B.lift * 0.55;
     B.leaves.forEach(h => { h.rotation.z = h.userData.s * (0.09 - B.lift * 0.05 - B.open * 0.12); });   // pages fall open flatter
     if (Math.abs(B.lift - B.liftTo) > 0.002 || Math.abs(B.open - B.openTo) > 0.002) moving = true;
+    if (!calm) furnished.tick(time);
     hangings.forEach(m => { m.rotation.z = calm ? 0 : Math.sin(time * 0.4 + m.userData.seed) * 0.008; });
     if (composer) {
       const d = doorAt(), fade = WALK && d >= 0 ? THREE.MathUtils.clamp((S.p - d - 0.3) / 0.6, 0, 1) : 0;
