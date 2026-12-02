@@ -507,9 +507,9 @@ function emblem(k, t) {
 
 function center(scene, T) {
   const flames = [];
-  [-0.2, 0.2].forEach(x => {
+  [-0.4, 0.4].forEach(x => {   // either side of the scroll, clear of its sheet and its knobs
     const g = new THREE.Group();
-    g.position.set(x, TABLE_Y, 0.05);
+    g.position.set(x, TABLE_Y, -0.12);
     const brass = new THREE.MeshLambertMaterial({ color: 0xD9CFC2 });
     g.add(lathe([[0, 0], [0.05, 0], [0.05, 0.01], [0.012, 0.03], [0.012, 0.11], [0.03, 0.12], [0, 0.125]], brass));
     const candle = new THREE.Mesh(new THREE.CylinderGeometry(0.017, 0.017, 0.16, 16), new THREE.MeshLambertMaterial({ color: 0xFFFDF8 }));
@@ -519,41 +519,151 @@ function center(scene, T) {
     scene.add(g);
   });
   const carafe = new THREE.Group();
-  carafe.position.set(-0.36, TABLE_Y, 0.08);
+  carafe.position.set(-0.4, TABLE_Y, 0.36);
   carafe.add(lathe([[0, 0], [0.07, 0], [0.085, 0.06], [0.08, 0.12], [0.03, 0.2], [0.025, 0.27]], glassMat()));
   carafe.add(lathe([[0, 0.004], [0.068, 0.004], [0.082, 0.06], [0.07, 0.1], [0, 0.1]], new THREE.MeshLambertMaterial({ color: 0x7A4F57 })));
   scene.add(carafe);
-  // the edition: an open book in the middle of the table. It lifts and glows under the pointer, and opens the issue.
-  const book = new THREE.Group();
-  book.position.set(0, TABLE_Y, 0.2);
-  book.scale.setScalar(1.6);   // large enough to read as the week's edition from across the hall
-  const cover = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.012, 0.25), new THREE.MeshLambertMaterial({ color: 0x5C5246 }));
-  cover.position.y = 0.006;
-  book.add(cover);
-  const leaves = [-1, 1].map(s => {
-    const hinge = new THREE.Group();   // each page turns on the spine
-    hinge.position.y = 0.014;
-    const leaf = new THREE.Mesh(new THREE.PlaneGeometry(0.17, 0.24), new THREE.MeshLambertMaterial({ map: s < 0 ? T.pageL : T.pageR, side: THREE.DoubleSide }));
-    leaf.rotation.x = -Math.PI / 2;
-    leaf.position.x = s * 0.087;
-    hinge.add(leaf);
-    hinge.userData.s = s;
-    book.add(hinge);
-    return hinge;
-  });
-  const halo = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 0.6), new THREE.MeshBasicMaterial({ map: T.glow, color: 0xFFF3DC, transparent: true, opacity: 0,
-    depthWrite: false, blending: THREE.AdditiveBlending }));
-  halo.rotation.x = -Math.PI / 2; halo.position.y = 0.004;
-  book.add(halo);
-  scene.add(book);
-  center.book = { group: book, leaves, halo, lift: 0, liftTo: 0, open: 0, openTo: 0 };
+  // (the edition itself is the scroll in the middle of the table: `scroll`, below)
   const grape = new THREE.MeshLambertMaterial({ color: 0x8D6A72 });
   [[0, 0], [0.035, 0.005], [-0.035, 0.005], [0.018, 0.03], [-0.018, 0.03], [0, 0.058], [0.05, 0.03], [-0.05, 0.03]].forEach(([x, y]) => {
     const b = new THREE.Mesh(new THREE.SphereGeometry(0.02, 12, 10), grape);
-    b.position.set(0.37 + x * 0.8, TABLE_Y + 0.02 + y * 0.8, 0.1);
+    b.position.set(0.4 + x * 0.8, TABLE_Y + 0.02 + y * 0.8, 0.38);
     scene.add(b);
   });
   return flames;
+}
+
+// a canvas texture with lettering, drawn again once the page's fonts have arrived
+function lettered(w, h, draw, fonts) {
+  const t = canvasTexture(w, h, draw);
+  fonts.then(() => { const g = t.image.getContext("2d"); g.clearRect(0, 0, w, h); draw(g, w, h); t.needsUpdate = true; });
+  return t;
+}
+const spacing = (g, px) => { if ("letterSpacing" in g) g.letterSpacing = `${px}px`; };
+// words set into lines no wider than `width`; at most `most` lines, the last one ending in an ellipsis if cut
+function setLines(g, text, width, most) {
+  const words = String(text || "").split(/\s+/).filter(Boolean), lines = [];
+  let line = "";
+  for (const w of words) {
+    const next = line ? `${line} ${w}` : w;
+    if (g.measureText(next).width <= width || !line) line = next;
+    else { lines.push(line); line = w; }
+  }
+  if (line) lines.push(line);
+  if (lines.length > most) {
+    const cut = lines.slice(0, most);
+    let last = cut[most - 1];
+    while (last && g.measureText(`${last}…`).width > width) last = last.replace(/\s*\S+$/, "");
+    cut[most - 1] = `${last}…`;
+    return cut;
+  }
+  return lines;
+}
+
+/* ---------- the edition: a broadsheet rolled up in the middle of the table, tied with a ribbon and tagged with its
+   number. Chosen, it rolls out toward the reader: the masthead first, then Wells's headline and the top five. The sheet
+   is one strip of vertices; the part not yet unrolled winds round a spiral that thins as it unwinds. ---------- */
+function scroll(scene, T, view, fonts) {
+  const W = 0.52, L = 0.92, Z0 = -0.42, Y0 = TABLE_Y + 0.003, CORE = 0.011, TH = 0.0016, N = 240;
+  const P = view.paper || { issue: view.issue, dates: "", headline: "", top: [] };
+  const ROMAN = ["I", "II", "III", "IV", "V"];
+  const print = lettered(768, 1359, (g, w, h) => {
+    g.fillStyle = "#F7F1E4"; g.fillRect(0, 0, w, h);
+    let s = 5; const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+    for (let i = 0; i < 5000; i++) { g.fillStyle = `rgba(110,90,60,${rnd() * 0.05})`; g.fillRect(rnd() * w, rnd() * h, 2, 2); }   // the paper's tooth
+    const edge = g.createRadialGradient(w / 2, h / 2, h * 0.3, w / 2, h / 2, h * 0.75);
+    edge.addColorStop(0, "rgba(140,110,70,0)"); edge.addColorStop(1, "rgba(140,110,70,.16)");
+    g.fillStyle = edge; g.fillRect(0, 0, w, h);
+    const m = 58, ink = "#1D1915", soft = "#5E5244";
+    g.fillStyle = ink; g.fillRect(m, 64, w - 2 * m, 3);
+    g.font = '600 17px "Instrument Sans", system-ui, sans-serif'; spacing(g, 5);
+    g.textAlign = "left"; g.fillText("FEMSWARM", m, 100);
+    g.textAlign = "right"; g.fillText(`NO. ${P.issue}`, w - m, 100);
+    g.textAlign = "center"; spacing(g, 0);
+    let size = 66;
+    do { g.font = `500 ${size}px "EB Garamond", Georgia, serif`; size -= 2; } while (g.measureText("Women’s Health, Computed").width > w - 2 * m && size > 30);
+    g.fillText("Women’s Health, Computed", w / 2, 178);
+    g.fillStyle = soft; g.font = 'italic 400 25px "EB Garamond", Georgia, serif';
+    g.fillText(P.dates || "", w / 2, 222);
+    g.fillStyle = ink; g.fillRect(m, 246, w - 2 * m, 3); g.fillRect(m, 254, w - 2 * m, 1);
+    g.font = '500 50px "EB Garamond", Georgia, serif';
+    let y = 330;
+    setLines(g, P.headline, w - 2 * m, 4).forEach(line => { g.fillText(line, w / 2, y); y += 58; });
+    g.fillStyle = soft; g.fillRect(w / 2 - 40, y - 10, 80, 2);
+    y += 52;
+    g.font = '600 16px "Instrument Sans", system-ui, sans-serif'; spacing(g, 5); g.fillStyle = soft;
+    g.fillText("THE TOP FIVE", w / 2, y); spacing(g, 0);
+    y += 40;
+    (P.top || []).slice(0, 5).forEach((it, i) => {
+      g.textAlign = "left"; g.fillStyle = soft; g.font = '500 26px "EB Garamond", Georgia, serif';
+      g.fillText(ROMAN[i], m, y + 2);
+      g.fillStyle = ink; g.font = '500 28px "EB Garamond", Georgia, serif';
+      setLines(g, it.title, w - 2 * m - 54, 2).forEach((line, n) => g.fillText(line, m + 54, y + n * 32));
+      const used = Math.min(2, setLines(g, it.title, w - 2 * m - 54, 2).length);
+      g.fillStyle = soft; g.font = '600 13px "Instrument Sans", system-ui, sans-serif'; spacing(g, 3);
+      if (it.by) g.fillText(`FOUND BY ${it.by.toUpperCase()}`, m + 54, y + used * 32 + 4);
+      spacing(g, 0);
+      g.fillStyle = "rgba(124,110,93,.35)"; g.fillRect(m, y + used * 32 + 26, w - 2 * m, 1);
+      y += used * 32 + 62;
+    });
+    g.textAlign = "center"; g.fillStyle = ink; g.fillRect(m, h - 92, w - 2 * m, 1);
+    g.fillStyle = soft; g.font = 'italic 400 22px "EB Garamond", Georgia, serif';
+    g.fillText("Six agents read the week. Wells edits the edition.", w / 2, h - 56);
+  }, fonts);
+  // the strip: two vertices across, N+1 along; the printed side faces up where it lies flat (and inward on the roll)
+  const geo = new THREE.BufferGeometry(), pos = new Float32Array((N + 1) * 6), uv = new Float32Array((N + 1) * 4), idx = [];
+  for (let i = 0; i <= N; i++) for (let j = 0; j < 2; j++) { uv[(i * 2 + j) * 2] = j; uv[(i * 2 + j) * 2 + 1] = 1 - i / N; }
+  for (let i = 0; i < N; i++) { const a = i * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
+  geo.setAttribute("position", new THREE.BufferAttribute(pos, 3)); geo.setAttribute("uv", new THREE.BufferAttribute(uv, 2)); geo.setIndex(idx);
+  const group = new THREE.Group();
+  scene.add(group);
+  const front = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: print, color: 0xE2DBCD, roughness: 0.95, envMapIntensity: 0.12 }));   // toned down: the table candle burns right above it
+  const back = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 0xEFE6D3, roughness: 0.9, side: THREE.BackSide, envMapIntensity: 0.3 }));
+  front.castShadow = back.castShadow = true; front.receiveShadow = true;
+  group.add(front, back);
+  // the rod it is wound on, with turned knobs; a red ribbon and a paper tag while it is still rolled
+  const oak = new THREE.MeshStandardMaterial({ color: 0x8A6847, roughness: 0.45, envMapIntensity: 0.5 });
+  const rod = new THREE.Group(); group.add(rod);
+  const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.0075, 0.0075, W + 0.09, 16), oak); bar.rotation.z = Math.PI / 2; rod.add(bar);
+  [-1, 1].forEach(sd => { const knob = new THREE.Mesh(new THREE.SphereGeometry(0.017, 20, 14), oak); knob.position.x = sd * (W / 2 + 0.05); knob.scale.x = 0.8; rod.add(knob); });
+  const R0 = Math.sqrt(CORE * CORE + L * TH / Math.PI);
+  const tie = new THREE.Group(); group.add(tie);
+  const ribbon = new THREE.MeshStandardMaterial({ color: 0x8E2F2A, roughness: 0.35, envMapIntensity: 0.6 });
+  const band = new THREE.Mesh(new THREE.CylinderGeometry(R0 + 0.0022, R0 + 0.0022, 0.026, 48, 1, true), ribbon); band.rotation.z = Math.PI / 2; band.position.x = 0.1; tie.add(band);
+  [-1, 1].forEach(sd => { const end = new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.003, 0.09), ribbon); end.position.set(0.1 + sd * 0.012, -R0 + 0.002, R0 + 0.04); end.rotation.set(0.15, sd * 0.25, 0); tie.add(end); });
+  const tag = lettered(160, 96, (g, w, h) => {
+    g.fillStyle = "#F4EDDD"; g.fillRect(0, 0, w, h); g.strokeStyle = "#B5A795"; g.lineWidth = 3; g.strokeRect(4, 4, w - 8, h - 8);
+    g.fillStyle = "#3E3326"; g.textAlign = "center"; g.font = '600 15px "Instrument Sans", system-ui, sans-serif'; spacing(g, 4); g.fillText("THIS ISSUE", w / 2, 36);
+    g.font = '500 36px "EB Garamond", Georgia, serif'; spacing(g, 0); g.fillText(`No. ${P.issue}`, w / 2, 78);
+  }, fonts);
+  const label = new THREE.Mesh(new THREE.PlaneGeometry(0.075, 0.045), new THREE.MeshStandardMaterial({ map: tag, roughness: 0.8 }));
+  label.position.set(-0.08, R0 + 0.004, 0.006); label.rotation.x = -Math.PI / 2 + 0.25; tie.add(label);
+  const halo = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.7), new THREE.MeshBasicMaterial({ map: T.glow, color: 0xFFF3DC, transparent: true, opacity: 0,
+    depthWrite: false, blending: THREE.AdditiveBlending }));
+  halo.rotation.x = -Math.PI / 2; halo.position.set(0, Y0 + 0.001, Z0 + 0.1);
+  group.add(halo);
+  const ease = t => t * t * (3 - 2 * t);
+  function set(p) {   // p: 0 rolled up, 1 lying open
+    const s = ease(Math.min(1, Math.max(0, p))) * L, R = Math.sqrt(CORE * CORE + (L - s) * TH / Math.PI), zc = Z0 + s, yc = Y0 + R;
+    let phi = 0, r = R, wound = false;
+    for (let i = 0; i <= N; i++) {
+      const u = i / N * L;
+      let y = Y0, z = Z0 + u;
+      if (u > s) {
+        phi = wound ? phi + (L / N) / Math.max(r, CORE) : (u - s) / R;
+        wound = true;
+        r = Math.max(CORE, R - TH * phi / (Math.PI * 2));
+        z = zc + r * Math.sin(phi); y = yc - r * Math.cos(phi);
+      }
+      for (let j = 0; j < 2; j++) { const o = (i * 2 + j) * 3; pos[o] = (j ? 1 : -1) * W / 2; pos[o + 1] = y; pos[o + 2] = z; }
+    }
+    geo.attributes.position.needsUpdate = true;
+    geo.computeVertexNormals(); geo.computeBoundingSphere();
+    rod.position.set(0, yc, zc); rod.rotation.x = s / ((R0 + CORE) / 2);   // it turns as it travels
+    tie.position.set(0, Y0 + R0, Z0); tie.visible = p < 0.02;              // the ribbon slips off as it starts to roll
+  }
+  set(0);
+  return { group, halo, set, lift: 0, liftTo: 0, open: 0, openTo: 0, shown: 0 };
 }
 
 /* ---------- the doorway, which works as a screen ---------- */
@@ -920,14 +1030,16 @@ function stations(scene, shadows, view, fonts) {
   const lettered = (w, h, draw) => { const t = canvasTexture(w, h, draw); fonts.then(() => { const g = t.image.getContext("2d"); g.clearRect(0, 0, w, h); draw(g, w, h); t.needsUpdate = true; }); return t; };
   const spaced = (g, px) => { if ("letterSpacing" in g) g.letterSpacing = `${px}px`; };
 
-  /* All editions: the bookcase under Gilbreth's banner becomes a glazed press; its top shelf holds one bound volume per issue */
+  /* All editions: the bookcase under Gilbreth's banner becomes a glazed press; its top shelf holds one bound volume per
+     issue. Chosen, its doors swing open and the volumes come forward in a wave; a volume chosen on its own is taken off
+     the shelf, lifted, and turned to show its cover, and then its issue opens. */
   const press = new THREE.Group();
   press.position.set(NAVE - 0.28, 0, 1.25); press.rotation.y = -Math.PI / 2;   // its front faces into the nave
   scene.add(press);
-  const issues = Math.max(1, Math.min(16, view.issue || 1)), first = Math.max(1, (view.issue || 1) - issues + 1);
+  const known = (view.editions || []).slice(-16);
+  const shelf = known.length ? known : Array.from({ length: Math.max(1, Math.min(16, view.issue || 1)) }, (_, i) => ({ n: Math.max(1, (view.issue || 1) - 15) + i, href: "/femswarm/editions", dates: "" }));
   const cloth = ["#6E2C2A", "#5F2724"], boards = std(0x652927, { roughness: 0.6 }), leaves = std(0xE9DFCB, { roughness: 0.9 });
-  for (let i = 0; i < issues; i++) {
-    const n = first + i;
+  const vols = shelf.map((ed, i) => {
     const spine = lettered(64, 256, (g, w, h) => {
       g.fillStyle = cloth[i % 2]; g.fillRect(0, 0, w, h);
       g.fillStyle = "rgba(255,255,255,.06)"; g.fillRect(0, 0, w * 0.35, h);   // the round of the spine catching the light
@@ -936,26 +1048,83 @@ function stations(scene, shadows, view, fonts) {
       g.textAlign = "center"; g.font = '600 13px "Instrument Sans", system-ui, sans-serif'; spaced(g, 2);
       g.fillText("NO.", w / 2, 92);
       g.font = '500 34px "EB Garamond", Georgia, serif'; spaced(g, 0);
-      g.fillText(String(n), w / 2, 130);
+      g.fillText(String(ed.n), w / 2, 130);
     });
-    // boards on the sides, page edges top, bottom, and back, and the lettered spine facing out
-    mesh(new THREE.BoxGeometry(0.072, 0.27, 0.22), [boards, boards, leaves, leaves, std(0xFFFFFF, { map: spine, roughness: 0.6 }), leaves], -0.72 + i * 0.078 + 0.036, 0.795 + 0.135, -0.02, press);
-  }
+    const cover = lettered(256, 320, (g, w, h) => {
+      g.fillStyle = cloth[i % 2]; g.fillRect(0, 0, w, h);
+      g.strokeStyle = "#C9A764"; g.lineWidth = 3; g.strokeRect(14, 14, w - 28, h - 28); g.lineWidth = 1; g.strokeRect(22, 22, w - 44, h - 44);
+      g.fillStyle = "#D8BC7E"; g.textAlign = "center";
+      g.font = '600 13px "Instrument Sans", system-ui, sans-serif'; spaced(g, 3); g.fillText("WOMEN’S HEALTH,", w / 2, 78); g.fillText("COMPUTED", w / 2, 98); spaced(g, 0);
+      g.font = '500 64px "EB Garamond", Georgia, serif'; g.fillText(`No. ${ed.n}`, w / 2, 190);
+      g.font = 'italic 400 19px "EB Garamond", Georgia, serif'; g.fillText(ed.dates || "", w / 2, 240);
+    });
+    const g = new THREE.Group(), bx = -0.72 + i * 0.078 + 0.036, by = 0.795 + 0.135, bz = -0.02;
+    g.position.set(bx, by, bz); press.add(g);
+    // its cover board on the side that turns toward the reader, the back board, page edges, and the lettered spine facing out
+    const m = mesh(new THREE.BoxGeometry(0.072, 0.27, 0.22), [std(0xFFFFFF, { map: cover, roughness: 0.55 }), boards, leaves, leaves, std(0xFFFFFF, { map: spine, roughness: 0.6 }), leaves], 0, 0, 0, g);
+    m.userData.k = `vol:${i}`;
+    return { ...ed, g, mesh: m, bx, by, bz, out: 0, outTo: 0, show: 0, showTo: 0, at: 0, next: null };
+  });
   // a bookend after the last issue: the rest of the shelf waits for the issues to come
-  box(0.012, 0.16, 0.16, brass, -0.72 + issues * 0.078 + 0.02, 0.795 + 0.08, -0.02, press);
-  // glazed doors in brass frames, and a lettered plate on the top rail
+  box(0.012, 0.16, 0.16, brass, -0.72 + vols.length * 0.078 + 0.02, 0.795 + 0.08, -0.02, press);
+  // glazed doors in brass frames, each hung on its outer edge so it can swing open; and a lettered plate on the top rail
   const glass = new THREE.MeshStandardMaterial({ color: 0xFFFFFF, transparent: true, opacity: 0.1, roughness: 0.05, metalness: 0, envMapIntensity: 1.2, depthWrite: false });
-  [-0.4, 0.4].forEach(x => {
-    mesh(new THREE.PlaneGeometry(0.76, 1.08), glass, x, 0.6, 0.215, press);
-    [[0.78, 0.022, 0, 0.545], [0.78, 0.022, 0, -0.545], [0.022, 1.1, 0.38, 0], [0.022, 1.1, -0.38, 0], [0.76, 0.014, 0, 0]].forEach(([w, h, dx, dy]) => box(w, h, 0.012, brass, x + dx, 0.6 + dy, 0.222, press));
+  const doors = [-1, 1].map(sd => {
+    const pivot = new THREE.Group(); pivot.position.set(sd * 0.78, 0, 0.215); press.add(pivot);
+    const cx = -sd * 0.38;
+    mesh(new THREE.PlaneGeometry(0.76, 1.08), glass, cx, 0.6, 0, pivot);
+    [[0.78, 0.022, 0, 0.545], [0.78, 0.022, 0, -0.545], [0.022, 1.1, 0.38, 0], [0.022, 1.1, -0.38, 0], [0.76, 0.014, 0, 0]].forEach(([w, h, dx, dy]) => box(w, h, 0.012, brass, cx + dx, 0.6 + dy, 0.007, pivot));
+    mesh(new THREE.SphereGeometry(0.012, 12, 8), brass, -sd * 0.74, 0.62, 0.02, pivot);   // a small brass knob
+    return { pivot, sign: sd };   // the left door turns one way, the right the other, both out into the room
   });
   const plate = lettered(512, 64, (g, w, h) => {
     g.fillStyle = "#C9A96E"; g.fillRect(0, 0, w, h); g.strokeStyle = "#8C6E3E"; g.lineWidth = 3; g.strokeRect(5, 5, w - 10, h - 10);
     g.fillStyle = "#4A3A22"; g.textAlign = "center"; g.font = '600 26px "Instrument Sans", system-ui, sans-serif'; spaced(g, 9);
     g.fillText("ALL EDITIONS", w / 2, 42);
   });
-  mesh(new THREE.PlaneGeometry(0.56, 0.07), std(0xFFFFFF, { map: plate, metalness: 0.6, roughness: 0.35 }), 0, 1.13, 0.236, press);
+  mesh(new THREE.PlaneGeometry(0.56, 0.07), std(0xFFFFFF, { map: plate, metalness: 0.6, roughness: 0.35 }), 0, 1.19, 0.236, press);
   hitBox("archive", 1.7, 1.3, 0.6, 0, 0.62, 0.05, press);
+  const door = { angle: 0, to: 0 };
+  let chosen = false;
+  const shelfApi = {
+    vols, press,
+    hover(k) {   // pointing at the press sets its doors ajar; pointing at a volume draws it out a little
+      if (chosen) return;
+      door.to = k === "archive" || String(k).startsWith("vol:") ? 0.22 : 0;
+      vols.forEach((v, i) => { v.outTo = k === `vol:${i}` ? 0.045 : 0; });
+    },
+    choose(k) {
+      chosen = true; door.to = 1.75;
+      const now = performance.now();
+      vols.forEach((v, i) => {
+        const mine = k === `vol:${i}`;
+        v.at = now + (k === "archive" ? 260 + i * 55 : mine ? 320 : 0);   // after the doors have opened enough
+        v.next = k === "archive" ? { out: 0.07, show: 0 } : { out: 0, show: mine ? 1 : 0 };
+      });
+    },
+    reset() { chosen = false; door.to = 0; vols.forEach(v => { v.at = 0; v.outTo = v.showTo = 0; }); },
+    where(i) {   // where a volume will be held up to the reader, in the hall
+      const v = vols[i];
+      return press.localToWorld(new THREE.Vector3(v.bx, v.by + 0.16, v.bz + 0.3));
+    },
+    update(dt, calm) {
+      const now = performance.now();
+      let moving = false;
+      door.angle = calm ? door.to : damp(door.angle, door.to, 3.5, dt);
+      doors.forEach(d => { d.pivot.rotation.y = d.sign * door.angle; });   // each swings out into the room on its outer hinge
+      if (Math.abs(door.angle - door.to) > 0.001) moving = true;
+      vols.forEach(v => {
+        if (v.at && now >= v.at) { v.outTo = v.next.out; v.showTo = v.next.show; v.at = 0; }
+        if (v.at) moving = true;
+        v.out = calm ? v.outTo : damp(v.out, v.outTo, 6, dt);
+        v.show = calm ? v.showTo : damp(v.show, v.showTo, 3.2, dt);
+        v.g.position.set(v.bx, v.by + v.show * 0.16, v.bz + v.out + v.show * 0.3);
+        v.g.rotation.set(-0.2 * v.show, -Math.PI / 2 * v.show, 0);   // turned to show its cover, leaning back a little
+        if (Math.abs(v.out - v.outTo) > 0.0005 || Math.abs(v.show - v.showTo) > 0.0005) moving = true;
+      });
+      return moving;
+    },
+  };
 
   /* Newsroom: a longcase clock showing the hour in the newsroom (Pacific time), its pendulum swinging behind glass */
   const clock = new THREE.Group();
@@ -1037,7 +1206,7 @@ function stations(scene, shadows, view, fonts) {
   mesh(new THREE.ShapeGeometry(vane, 12), new THREE.MeshStandardMaterial({ color: 0xF4EFE6, roughness: 0.8, side: THREE.DoubleSide }), 0, 0, 0, quill);
   hitBox("register", 0.8, 1.4, 0.7, 0, 0.7, 0, stand);
 
-  return { hits, tick: time => { pendulum.rotation.z = Math.sin(time * Math.PI) * 0.07; if (Math.floor(time) !== Math.floor(time - 0.05)) setHands(); }, setHands };
+  return { hits, shelf: shelfApi, tick: time => { pendulum.rotation.z = Math.sin(time * Math.PI) * 0.07; if (Math.floor(time) !== Math.floor(time - 0.05)) setHands(); }, setHands };
 }
 
 function plaque(scene) {
@@ -1201,31 +1370,6 @@ async function build() {
       g.fillStyle = "rgba(181,167,149,.5)"; g.beginPath(); g.arc(w / 2, h / 2, 9, 0, 6.29); g.fill();
     }, [11, 17]),
   };
-  const pageTex = left => canvasTexture(256, 360, (g, w, h) => {
-    g.fillStyle = "#FFFDF8"; g.fillRect(0, 0, w, h);
-    const edge = g.createLinearGradient(left ? w : 0, 0, left ? w - 40 : 40, 0);
-    edge.addColorStop(0, "rgba(120,104,86,.22)"); edge.addColorStop(1, "rgba(120,104,86,0)");
-    g.fillStyle = edge; g.fillRect(0, 0, w, h);
-    g.textAlign = "center"; g.fillStyle = "#5C5246";
-    if (left) {
-      g.font = '500 17px "Instrument Sans", system-ui, sans-serif';
-      if ("letterSpacing" in g) g.letterSpacing = "5px";
-      g.fillText("THE EDITION", w / 2, 72);
-      if ("letterSpacing" in g) g.letterSpacing = "0px";
-      g.font = '400 64px "EB Garamond", Georgia, serif';
-      g.fillText(view.current ? "This week" : `No. ${view.issue}`, w / 2, 170);
-      g.font = '500 15px "Instrument Sans", system-ui, sans-serif';
-      g.fillText(`${view.items.length} finds`, w / 2, 214);
-      g.strokeStyle = "rgba(92,82,70,.5)"; g.beginPath(); g.moveTo(70, 240); g.lineTo(w - 70, 240); g.stroke();
-    } else {
-      g.strokeStyle = "rgba(138,124,107,.55)"; g.lineWidth = 2;
-      for (let y = 60; y < h - 90; y += 16) { g.beginPath(); g.moveTo(30, y); g.lineTo(w - (y % 48 ? 30 : 70), y); g.stroke(); }
-      g.font = '500 16px "Instrument Sans", system-ui, sans-serif';
-      if ("letterSpacing" in g) g.letterSpacing = "4px";
-      g.fillText("READ IT \u2192", w / 2, h - 44);
-    }
-  });
-  T.pageL = pageTex(true); T.pageR = pageTex(false);
   T.cloth = canvasTexture(4096, 320, () => {});
   T.portal = canvasTexture(512, 768, () => {});
   const paintCloth = () => {
@@ -1317,6 +1461,7 @@ async function build() {
   const behind = backdrop(scene, T, shadows);
   const dustMat = dust(scene, beams(scene, T), T);
   const flames = [...corona(scene, T), ...center(scene, T), ...furnished.flames, ...behind.flames];
+  center.book = scroll(scene, T, view, fonts);   // the edition, rolled up in the middle of the table
   table(scene, T, shadows);
   const screen = portal(scene, T, view);
 
@@ -1607,7 +1752,7 @@ async function build() {
   // exploring: each thing has its own view; the panel sits on the right (below, on a phone)
   const poseFor = b => {
     if (A[b]) return POSE.agent(A[b].x);
-    if (b === "edition") return narrow() ? { x: 0, y: 0.6, z: 0.2, r: 2.4 } : { x: 0.7, y: 1.2, z: 0.2, r: 2.7 };
+    if (b === "edition") return narrow() ? { x: 0, y: 0.79, z: 0.45, r: 1.45 } : { x: 0.55, y: 0.79, z: 0.04, r: 1.75 };   // looking down on the sheet, left of her card (above it, on a phone)
     if (b === "door") return POSE.door();
     if (b === "how") return narrow() ? { x: PLAQUE.x + 0.4, y: 1.0, z: PLAQUE.z, r: 3.2 } : { x: PLAQUE.x + 1.2, y: 1.5, z: PLAQUE.z - 0.3, r: 3.4 };
     return POSE.arrive();
@@ -1621,7 +1766,8 @@ async function build() {
       at(A[b], 420, () => { A[b].sayTo = 1; });   // she starts to speak once she has turned
     } else {
       relax();
-      B.liftTo = b === "edition" ? 1 : 0; B.openTo = b === "edition" ? 0.6 : 0;
+      B.liftTo = b === "edition" ? 1 : 0; B.openTo = b === "edition" ? 1 : 0;   // the edition rolls out; anything else rolls it back up
+      if (b === "edition" && FREE()) drag.pitch = (narrow() ? 0.9 : 0.85) - BASE.pitch;
       if (b === "edition") ORDER.forEach((o, i) => at(A[o], Math.abs(i - 2.5) * 40, () => { setFace(A[o], "listen"); A[o].yawTo = (A[o].x < 0 ? 1 : -1) * 0.14; }));
       if (b === "door") {   // everyone turns toward the doorway, and every find in it lights up
         ORDER.forEach((o, i) => at(A[o], i * 40, () => { setFace(A[o], "listen"); A[o].yawTo = -0.1 * side(o); }));
@@ -1634,12 +1780,12 @@ async function build() {
   // the edition: lift, open the pages wide, walk the camera down to the book, then turn to the issue's page
   const B = center.book;
   function openEdition() {
-    B.liftTo = 1; B.openTo = 1;
+    B.liftTo = 1; B.openTo = 1;   // it rolls out toward the reader, then the issue opens
     S.pinned = true; focus("table");
-    Object.assign(to, { x: 0, y: 0.95, z: 0.2, r: 1.6 });
+    Object.assign(to, { x: 0, y: 0.8, z: 0.1, r: 1.7 }); drag.pitch = 0.7 - BASE.pitch;
     S.opening = performance.now();
     wake();
-    setTimeout(() => { location.href = (H.view().href) || "/femswarm/editions"; }, still() ? 0 : 900);
+    setTimeout(() => { location.href = (H.view().href) || "/femswarm/editions"; }, still() ? 0 : 1500);
   }
   const intend = (k, ms) => { clearTimeout(S.timer); S.timer = setTimeout(() => (k ? focus(k) : relax()), ms); };
 
@@ -1661,12 +1807,15 @@ async function build() {
   /* pointer: hover with a little patience, drag to look around, tap or click to choose */
   const ray = new THREE.Raycaster();
   // an agent is picked by her figure, her chair, or the object on her desk, so from the side the one in front is the one named
-  const pickables = [...hits, ...ORDER.flatMap(k => [A[k].fig, A[k].chair, A[k].panel, A[k].obj])];
+  const pickables = [...hits, ...ORDER.flatMap(k => [A[k].fig, A[k].chair, A[k].panel, A[k].obj]), ...menu.shelf.vols.map(v => v.mesh)];
   const keyOf = o => { while (o && !o.userData.k) o = o.parent; return o ? o.userData.k : null; };
   const pick = () => {
     ray.setFromCamera(ptr.ndc, camera);
     const hit = ray.intersectObjects(pickables, true).find(h => !h.object.isSprite);
-    return hit ? keyOf(hit.object) : null;
+    const k = hit ? keyOf(hit.object) : null;
+    if (k !== "archive") return k;
+    const vol = ray.intersectObjects(menu.shelf.vols.map(v => v.mesh), false)[0];   // a volume behind the press's glass
+    return vol ? vol.object.userData.k : k;
   };
   const setPtr = e => {
     ptr.cx = e.clientX; ptr.cy = e.clientY;
@@ -1734,12 +1883,14 @@ async function build() {
           lastTap = { t: now, x: e.clientX, y: e.clientY };
         }
         if (STATION[k]) visit(k);
+        else if (String(k).startsWith("vol:")) unshelve(k);
         else if (k) H.select({ table: "edition", plaque: "how" }[k] || k);
         else if (S.beat && S.beat !== "arrive") { enterFree(); S.keep = true; H.select(null); }   // close her card; stay where you are
         return;
       }
       if (k === "edition") { openEdition(); return; }
       if (STATION[k]) { visit(k); return; }
+      if (String(k).startsWith("vol:")) { unshelve(k); return; }
       const beat = WALK && k && document.getElementById(`walk-${k === "table" ? "wells" : k}`);
       if (beat) beat.scrollIntoView({ behavior: still() ? "auto" : "smooth" });
       else if (PLACE && k) {   // walk to her: in place when the page can swap, else a normal page load
@@ -1783,19 +1934,41 @@ async function build() {
       Object.assign(to, { x: s.at[0], y: s.at[1], z: s.at[2], r: s.r });
     }
     drag.yaw = yaw; drag.pitch = s.pitch - BASE.pitch;
+    if (k === "archive") menu.shelf.choose("archive");   // the doors swing open and the volumes come forward in a wave
     wake();
     if (s.away) return;
     setTimeout(() => {
       if (k === "archive" && PLACE && H.navigate) H.navigate(s.url); else location.href = s.url;
-    }, still() ? 0 : 950);
+    }, still() ? 0 : k === "archive" ? 1150 : 950);
+  }
+  // one volume: off the shelf, lifted and turned to show its cover, then its issue opens
+  const volTip = k => { const v = String(k).startsWith("vol:") && menu.shelf.vols[+k.slice(4)]; return v ? `Issue ${v.n}${v.dates ? `: ${v.dates}` : ""}` : ""; };
+  function unshelve(k) {
+    const i = +k.slice(4), v = menu.shelf.vols[i];
+    if (!v) return;
+    menu.shelf.choose(k);
+    const p = menu.shelf.where(i), yaw = -Math.PI / 2 + Math.PI * 2 * Math.round((C.yaw + Math.PI / 2) / (Math.PI * 2));
+    if (FREE()) {
+      if (S.beat && S.beat !== "arrive") { S.keep = true; H.select(null); }
+      enterFree(); Object.assign(F, { x: p.x, y: p.y, z: p.z, r: 0.95 });
+    } else { S.opening = performance.now(); Object.assign(to, { x: p.x, y: p.y, z: p.z, r: 0.95 }); }
+    drag.yaw = yaw; drag.pitch = 0.1 - BASE.pitch;
+    wake();
+    setTimeout(() => { if (PLACE && H.navigate) H.navigate(v.href); else location.href = v.href; }, still() ? 0 : 1600);
   }
   H.visit = visit;
+  H.unshelve = i => unshelve(`vol:${i}`);   // for links to one issue's volume, and for testing
   // a view by numbers (the point looked at, the distance, the turn and the tilt), for links to a view and for testing
   H.look = v => { if (!FREE()) return; enterFree(); Object.assign(F, { x: v.x, y: v.y, z: v.z, r: v.r }); keepIn(); drag.yaw = v.yaw || 0; drag.pitch = (v.pitch || 0) - BASE.pitch; wake(); };
   // coming back with the browser's back button restores this page as it was: let the camera go again
-  addEventListener("pageshow", e => { if (e.persisted) { S.opening = 0; wake(); } });
+  addEventListener("pageshow", e => {
+    if (!e.persisted) return;
+    S.opening = 0; menu.shelf.reset();
+    if (S.beat !== "edition") { B.openTo = 0; B.liftTo = 0; }   // the scroll rolls back up
+    wake();
+  });
   canvas.addEventListener("pointerleave", e => {
-    ptr.inside = false; ptr.x = ptr.y = 0; if (S.beat !== "edition") B.liftTo = 0; if (H.tip) H.tip("");
+    ptr.inside = false; ptr.x = ptr.y = 0; if (S.beat !== "edition") B.liftTo = 0; if (H.tip) H.tip(""); menu.shelf.hover(null);
     if (e.pointerType !== "touch" && !S.pinned) intend(null, 280);
     canvas.classList.remove("pointing");
   });
@@ -1827,10 +2000,11 @@ async function build() {
     // hover, checked once a frame
     if (ptr.dirty && ptr.inside && !drag.on) {
       const h = pick();
+      menu.shelf.hover(h);   // the press's doors set ajar, a volume drawn out a little
       if (!(WALK && EXPLORE() && S.beat === "edition")) B.liftTo = h === "edition" ? 1 : 0;
       if (h === "edition") wake();
       if (WALK && EXPLORE() && H.tip) {
-        let name = h ? (A[h] ? `${H.agents[h].name}, ${H.agents[h].role}` : { edition: "The edition: open the issue", table: "The edition", door: "The doorway: the Evidence Map", plaque: "How it's made" }[h] || (STATION[h] && STATION[h].tip)) : "";
+        let name = h ? (A[h] ? `${H.agents[h].name}, ${H.agents[h].role}` : { edition: "The edition: open the issue", table: "The edition", door: "The doorway: the Evidence Map", plaque: "How it's made" }[h] || (STATION[h] && STATION[h].tip) || volTip(h)) : "";
         // pointing at the object on her desk names it, in her persona's words
         const o = h && ray.intersectObjects(ORDER.map(k => A[k].obj), true)[0];
         let own = o && o.object;
@@ -1840,7 +2014,7 @@ async function build() {
         H.tip(name, ptr.cx, ptr.cy);
       }
     }
-    if (ptr.dirty && ptr.inside && !drag.on && (WALK || PLACE)) { ptr.dirty = false; canvas.classList.toggle("pointing", !!pick()); }
+    if (ptr.dirty && ptr.inside && !drag.on && (WALK || PLACE)) { ptr.dirty = false; const h = pick(); menu.shelf.hover(h); canvas.classList.toggle("pointing", !!h); }
     else if (ptr.dirty && ptr.inside && !drag.on) {
       ptr.dirty = false;
       const k = pick();
@@ -1912,12 +2086,15 @@ async function build() {
     });
     screen.stars.uniforms.time.value = calm ? 0 : time;
     dustMat.uniforms.time.value = calm ? 0 : time;
-    B.lift = damp(B.lift, B.liftTo, calm ? 40 : 7, dt); B.open = damp(B.open, B.openTo, calm ? 40 : 5, dt);
-    B.group.position.y = TABLE_Y + B.lift * 0.035;
-    B.halo.material.opacity = B.lift * 0.55;
-    B.leaves.forEach(h => { h.rotation.z = h.userData.s * (0.09 - B.lift * 0.05 - B.open * 0.12); });   // pages fall open flatter
-    if (Math.abs(B.lift - B.liftTo) > 0.002 || Math.abs(B.open - B.openTo) > 0.002) moving = true;
+    B.lift = damp(B.lift, B.liftTo, calm ? 40 : 7, dt);
+    // the scroll rolls at an even pace (about 1.2 s end to end), eased at both ends by its own curve
+    B.open = calm ? B.openTo : B.open + Math.sign(B.openTo - B.open) * Math.min(Math.abs(B.openTo - B.open), dt * 0.85);
+    if (B.open !== B.shown) { B.set(B.open); B.shown = B.open; }
+    B.group.position.y = B.lift * 0.02 * (1 - B.open);   // under the pointer the rolled scroll lifts a little
+    B.halo.material.opacity = B.lift * 0.5 * (1 - B.open);   // the glow says "choose me"; once open, the print must read
+    if (Math.abs(B.lift - B.liftTo) > 0.002 || B.open !== B.openTo) moving = true;
     if (!calm) { furnished.tick(time); menu.tick(time); }
+    if (menu.shelf.update(dt, calm)) moving = true;
     hangings.forEach(m => { m.rotation.z = calm ? 0 : Math.sin(time * 0.4 + m.userData.seed) * 0.008; });
     if (composer) {
       const d = doorAt(), fade = WALK && d >= 0 ? THREE.MathUtils.clamp((S.p - d - 0.3) / 0.6, 0, 1) : 0;
@@ -1941,7 +2118,7 @@ async function build() {
   }
   // a new place without a page load: the camera walks from where it is, and the next agent turns to the visitor
   H.goPlace = p => {
-    PLACE = p; S.opening = 0; drag.yaw = 0; drag.pitch = 0;
+    PLACE = p; S.opening = 0; drag.yaw = 0; drag.pitch = 0; menu.shelf.reset(); B.openTo = 0; B.liftTo = 0;
     C.yaw = Math.atan2(Math.sin(C.yaw), Math.cos(C.yaw));   // after a visit to the menu's things, turn back the short way
     const k = p.startsWith("agent:") ? p.slice(6) : p === "wells" ? "wells" : null;
     if (k && A[k]) { S.pinned = true; focus(k); at(A[k], 700, () => { A[k].sayTo = 1; }); }
