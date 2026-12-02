@@ -54,6 +54,22 @@ const CASE_X = NAVE - 0.37;      // the middle of each low bookcase, across the 
 const CASE_Z = [1.25, -3.62, -6.75, -10.75, -14.75];   // along the nave: under the windows and banners
 const ARC_X = 4.5;               // the arcade's outermost columns, either side of the nave
 const vaultY = x => 4 + Math.sqrt(Math.max(0, NAVE * NAVE - x * x));   // the height of the vault over a point across the nave
+/* Each agent has a study behind a door in the right-hand wall, beside her banner (toward the doorway end, clear of the
+   pilaster), and her page is that room: the camera walks from the hall through her door. The right-hand wall has no
+   low bookcases, so the doors are clear; the editions' glazed press stands on the left-hand wall. */
+const DOOR = { half: 0.45, spring: 2.1, frame: 0.1 };   // her door: 0.9 wide, its arch springing at 2.1, so 2.55 high
+const DOOR_Z = Object.fromEntries(ORDER.map((k, i) => [k, 5.25 - 4 * i - 1.11]));   // along the nave; her banner is at 5.25 - 4i
+const ROOM = { x0: NAVE + 0.3, x1: NAVE + 6.3, half: 2.6, wall: 3.4 };   // the study beyond the wall: 6 deep, 5.2 wide, a barrel vault over it
+const SEATED = { x: NAVE + 4.4, z: -0.9 };   // where she sits in her study, facing the door (z from her door)
+// an arched opening along the foot of a wall outline: up one side, over the arch, down the other
+const notch = (sh, u, v0 = 0, half = DOOR.half, spring = DOOR.spring) => { sh.lineTo(u - half, v0); sh.lineTo(u - half, v0 + spring); sh.absarc(u, v0 + spring, half, Math.PI, 0, true); sh.lineTo(u + half, v0); };
+// a shape's uvs spread across its box, as a plane's are, so a tiled texture lies on it the same way
+function boxUV(geo, u0, v0, w, h) {
+  const p = geo.attributes.position, uv = geo.attributes.uv;
+  for (let i = 0; i < p.count; i++) uv.setXY(i, (p.getX(i) - u0) / w, (p.getY(i) - v0) / h);
+  uv.needsUpdate = true;
+  return geo;
+}
 const FACE = {                   // the three faces each agent can show, as styles for her head drawing
   rest: ".pf-open,.pf-smile,.pf-blush{opacity:0}",
   listen: ".pf-shut,.pf-smile,.pf-blush{opacity:0}",
@@ -66,6 +82,7 @@ const FACE = {                   // the three faces each agent can show, as styl
 FACE.happyBlink = ".pf-open,.pf-look,.pf-rest{opacity:0}.pf-blush{opacity:.62}.pf-brow{transform:translateY(-2.6px)}"
   + ".pf-smile{transform-box:fill-box;transform-origin:center;transform:scale(1.5,1.7)}";
 const rad = d => d * Math.PI / 180;
+const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));   // an angle brought into -PI..PI
 const damp = (v, to, rate, dt) => to + (v - to) * Math.exp(-rate * dt);   // ease toward a target; interruptible at any point
 const side = k => (SEAT[k] < 0 ? -1 : 1);
 
@@ -144,9 +161,24 @@ function room(scene, T, shadows) {
   };
   const floor = add(new THREE.PlaneGeometry(NAVE * 2, L), new THREE.MeshStandardMaterial({ color: 0xEDE6DC, map: T.floor, roughness: 0.38, metalness: 0, envMapIntensity: 0.5 }), 0, 0, zc);
   floor.rotation.x = -Math.PI / 2;
+  const plinthMat = new THREE.MeshLambertMaterial({ color: 0xE2D9CC });
   [-1, 1].forEach(s => {
-    const wall = add(new THREE.PlaneGeometry(L, 4), ashlar(s < 0 ? 0xF6F2EC : 0xF0EBE4, L, 4), s * NAVE, 2, zc);
-    add(new THREE.BoxGeometry(0.16, 0.28, L), new THREE.MeshLambertMaterial({ color: 0xE2D9CC }), s * (NAVE - 0.08), 0.14, zc);   // a stone plinth along the foot of the wall
+    let geo = new THREE.PlaneGeometry(L, 4);
+    if (s > 0) {   // the right-hand wall has the agents' doors in it
+      const sh = new THREE.Shape(); sh.moveTo(-L / 2, -2);
+      ORDER.map(k => DOOR_Z[k] - zc).sort((a, b) => a - b).forEach(u => notch(sh, u, -2));
+      sh.lineTo(L / 2, -2); sh.lineTo(L / 2, 2); sh.lineTo(-L / 2, 2); sh.closePath();
+      geo = boxUV(new THREE.ShapeGeometry(sh, 24), -L / 2, -2, L, 4);
+    }
+    const wall = add(geo, ashlar(s < 0 ? 0xF6F2EC : 0xF0EBE4, L, 4), s * NAVE, 2, zc);
+    // a stone plinth along the foot of the wall, stopping at each door's frame
+    const gaps = s > 0 ? ORDER.map(k => DOOR_Z[k]).sort((a, b) => a - b) : [];
+    let from = Z1;
+    [...gaps, Z0 + DOOR.half + DOOR.frame].forEach(dz => {
+      const to = dz - DOOR.half - DOOR.frame;
+      if (to > from) add(new THREE.BoxGeometry(0.16, 0.28, to - from), plinthMat, s * (NAVE - 0.08), 0.14, (from + to) / 2);
+      from = dz + DOOR.half + DOOR.frame;
+    });
     wall.rotation.y = -s * Math.PI / 2;
     add(new THREE.BoxGeometry(0.22, 0.14, L), new THREE.MeshLambertMaterial({ color: 0xF7F4EF }), s * (NAVE - 0.1), 4.02, zc);   // the impost moulding at the springing
   });
@@ -909,9 +941,9 @@ function furnish(scene, T, shadows) {
   const rug = new THREE.Mesh(new THREE.PlaneGeometry(10.4, 4.3), std(0xFFFFFF, { map: rugTex, roughness: 0.95, envMapIntensity: 0.2 }));
   rug.rotation.x = -Math.PI / 2; rug.position.set(0, 0.006, -0.2); rug.receiveShadow = shadows; scene.add(rug);
 
-  // low bookcases under the windows and the banners, full of books
+  // low bookcases under the windows, full of books (the wall opposite has the agents' doors)
   const cases = [];
-  CASE_Z.forEach(z => [-1, 1].forEach(sd => cases.push([sd * CASE_X, z, sd])));
+  CASE_Z.forEach(z => cases.push([-CASE_X, z, -1]));
   const bookGeo = new THREE.BoxGeometry(1, 1, 1), bookMat = std(0xFFFFFF, { roughness: 0.7 });
   const covers = [0x7A3B2E, 0x5C4A3A, 0x3F4B3A, 0x2F3B52, 0x8A6A3F, 0xE8DFCF, 0x6B2F3A, 0x4E5A4B, 0xA0855C, 0x34302C];
   const perShelf = 30, books = new THREE.InstancedMesh(bookGeo, bookMat, cases.length * 3 * perShelf);
@@ -924,7 +956,7 @@ function furnish(scene, T, shadows) {
     [0.06, 0.42, 0.78].forEach(py => box(1.56, 0.03, 0.38, 0, py, 0));
     g.updateMatrixWorld();
     [0.075, 0.435, 0.795].forEach(py => {
-      if (sd === 1 && z === 1.25 && py === 0.795) return;   // this top shelf holds the bound editions (stations)
+      if (z === 1.25 && py === 0.795) return;   // this top shelf holds the bound editions (stations)
       // books stand side by side between the case's sides (inner faces at +-0.78). Now and then one leans: it stands on
       // its lower corner with its top resting on the book before it (on that book's side, or on its top corner if that
       // book is shorter), so it never passes into its neighbour or the shelf.
@@ -975,7 +1007,7 @@ function furnish(scene, T, shadows) {
     for (let x = 0; x < w; x += w / 12) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); }
     for (let y = h / 6; y < h; y += h / 6) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
   });
-  const globe = put(new THREE.Group(), 3.6, 0, 4.6, -0.6);
+  const globe = put(new THREE.Group(), 3.5, 0, 5.0, -0.6);   // clear of the way to Trota's door
   globe.add(lathe([[0, 0], [0.22, 0], [0.22, 0.03], [0.06, 0.06], [0.04, 0.75], [0, 0.75]], wood, 32));
   const sphere = new THREE.Mesh(new THREE.SphereGeometry(0.24, 48, 32), std(0xFFFFFF, { map: globeTex, roughness: 0.45, envMapIntensity: 0.6 }));
   sphere.position.y = 1.0; sphere.rotation.z = 0.41; globe.add(sphere);
@@ -1066,7 +1098,7 @@ const SUBSCRIBE = "https://womenshealthcomputed.substack.com";
    at the wall (from z -1.07) and the sideboard (to z -1.61), and clear of the end chair. */
 const CLOCK_AT = { x: -4.22, z: -1.36, turn: 0.12 }, STAND_AT = { x: 4.2, z: -1.36, turn: -0.12 };
 const STATION = {
-  archive: { url: "/femswarm/editions", at: [CASE_X - 0.27, 0.7, 1.25], yaw: -Math.PI / 2, r: 2.0, pitch: 0.16, tip: "All editions: open the case, or point at a volume" },
+  archive: { url: "/femswarm/editions", at: [-(CASE_X - 0.27), 0.7, 1.25], yaw: Math.PI / 2, r: 2.0, pitch: 0.16, tip: "All editions: open the case, or point at a volume" },
   clock: { url: "/femswarm/newsroom", at: [CLOCK_AT.x, 1.45, CLOCK_AT.z], yaw: CLOCK_AT.turn + 0.2, r: 2.4, pitch: 0.04, tip: "The newsroom: the week, told by the clock" },
   register: { url: SUBSCRIBE, at: [STAND_AT.x, 1.05, STAND_AT.z], yaw: STAND_AT.turn - 0.18, r: 1.35, pitch: 0.55, away: true, tip: "Subscribe: sign the register for Women's Health, Computed" },
 };
@@ -1086,11 +1118,11 @@ function stations(scene, shadows, view, fonts) {
   const lettered = (w, h, draw) => { const t = canvasTexture(w, h, draw); fonts.then(() => { const g = t.image.getContext("2d"); g.clearRect(0, 0, w, h); draw(g, w, h); t.needsUpdate = true; }); return t; };
   const spaced = (g, px) => { if ("letterSpacing" in g) g.letterSpacing = `${px}px`; };
 
-  /* All editions: the bookcase under Gilbreth's banner becomes a glazed press; its top shelf holds one bound volume per
+  /* All editions: the bookcase under the window across from Gilbreth's banner becomes a glazed press; its top shelf holds one bound volume per
      issue. Chosen, its doors swing open and the volumes come forward in a wave; a volume chosen on its own is taken off
      the shelf, lifted, and turned to show its cover, and then its issue opens. */
   const press = new THREE.Group();
-  press.position.set(CASE_X, 0, 1.25); press.rotation.y = -Math.PI / 2;   // its front faces into the nave
+  press.position.set(-CASE_X, 0, 1.25); press.rotation.y = Math.PI / 2;   // on the left-hand wall, its front facing into the nave
   scene.add(press);
   const known = (view.editions || []).slice(-16);
   const shelf = known.length ? known : Array.from({ length: Math.max(1, Math.min(16, view.issue || 1)) }, (_, i) => ({ n: Math.max(1, (view.issue || 1) - 15) + i, href: "/femswarm/editions", dates: "" }));
@@ -1272,6 +1304,237 @@ function stations(scene, shadows, view, fonts) {
 
   const live = [...doors.map(d => d.pivot), ...vols.map(v => v.g), hourHand, minuteHand, pendulum];   // never baked: they move
   return { hits, live, shelf: shelfApi, tick: time => { pendulum.rotation.z = Math.sin(time * Math.PI) * 0.07; if (Math.floor(time) !== Math.floor(time - 0.05)) setHands(); }, setHands };
+}
+
+/* ---------- the agents' doors: a stone frame round each opening in the right-hand wall, and an oak door hung on the room
+   side, which swings into her study when the reader walks in. Closed, the hall shows nothing beyond. ---------- */
+function doorways(scene, shadows) {
+  const frameShape = new THREE.Shape(), o = DOOR.half + DOOR.frame, i = DOOR.half, sp = DOOR.spring;
+  frameShape.moveTo(-o, 0); frameShape.lineTo(-o, sp); frameShape.absarc(0, sp, o, Math.PI, 0, true); frameShape.lineTo(o, 0); frameShape.lineTo(i, 0);
+  frameShape.lineTo(i, sp); frameShape.absarc(0, sp, i, 0, Math.PI, false); frameShape.lineTo(-i, 0); frameShape.closePath();
+  const frameGeo = new THREE.ExtrudeGeometry(frameShape, { depth: 0.34, bevelEnabled: false, curveSegments: 32 });
+  const stone = new THREE.MeshLambertMaterial({ color: 0xFAF8F4 });
+  // the leaf: a little larger than the opening, so it closes against the room side of the wall; hung on its hinge edge
+  const L = DOOR.half + 0.04, leafShape = new THREE.Shape();
+  leafShape.moveTo(0, 0); leafShape.lineTo(0, sp); leafShape.absarc(L, sp, L, Math.PI, 0, true); leafShape.lineTo(2 * L, 0); leafShape.closePath();
+  const leafGeo = new THREE.ExtrudeGeometry(leafShape, { depth: 0.05, bevelEnabled: false, curveSegments: 32 });
+  boxUV(leafGeo, 0, 0, 2 * L, sp + L); leafGeo.translate(0, 0, -0.05); leafGeo.rotateY(-Math.PI / 2);   // thickness along +x (into the room), width toward +z from the hinge
+  const boards = canvasTexture(256, 512, (g, w, h) => {
+    g.fillStyle = "#86664B"; g.fillRect(0, 0, w, h);
+    for (let b = 0; b < 4; b++) {
+      g.fillStyle = `rgba(${b % 2 ? "60,40,25" : "255,235,210"},.06)`; g.fillRect(b * w / 4, 0, w / 4, h);
+      g.strokeStyle = "rgba(55,36,22,.2)"; g.lineWidth = 1;
+      for (let n = 0; n < 7; n++) { const x = b * w / 4 + 8 + n * 9; g.beginPath(); for (let y = 0; y <= h; y += 16) g.lineTo(x + Math.sin(y / (30 + n * 9) + b) * 2, y); g.stroke(); }
+      g.fillStyle = "rgba(40,26,15,.7)"; g.fillRect(b * w / 4, 0, 2, h);
+    }
+  });
+  const oak = new THREE.MeshStandardMaterial({ color: 0xFFFFFF, map: boards, roughness: 0.62, envMapIntensity: 0.35 });
+  const iron = new THREE.MeshStandardMaterial({ color: 0x3A3530, roughness: 0.5, metalness: 0.6, envMapIntensity: 0.6 });
+  const strapGeo = new THREE.BoxGeometry(0.012, 0.06, 2 * L - 0.08), ringGeo = new THREE.TorusGeometry(0.05, 0.008, 8, 24), plateGeo = new THREE.CylinderGeometry(0.035, 0.035, 0.01, 16);
+  const doors = {};
+  ORDER.forEach(k => {
+    const dz = DOOR_Z[k];
+    const frame = new THREE.Mesh(frameGeo, stone); frame.rotation.y = Math.PI / 2; frame.position.set(NAVE - 0.04, 0, dz);
+    frame.castShadow = false; frame.receiveShadow = shadows; scene.add(frame);
+    const pivot = new THREE.Group(); pivot.position.set(ROOM.x0, 0, dz - L); scene.add(pivot);   // the hinge, on the room side of the wall, toward the doorway end
+    const leaf = new THREE.Mesh(leafGeo, oak); leaf.receiveShadow = shadows; pivot.add(leaf);
+    [0.45, 1.75].forEach(y => { const st = new THREE.Mesh(strapGeo, iron); st.position.set(-0.006, y, L); pivot.add(st); });   // straps, on the face toward the hall
+    const plate = new THREE.Mesh(plateGeo, iron); plate.rotation.z = Math.PI / 2; plate.position.set(-0.005, 1.1, 2 * L - 0.14); pivot.add(plate);
+    const ring = new THREE.Mesh(ringGeo, iron); ring.rotation.y = Math.PI / 2; ring.position.set(-0.016, 1.04, 2 * L - 0.14); pivot.add(ring);
+    doors[k] = { pivot, angle: 0, to: 0 };
+  });
+  return {
+    live: ORDER.map(k => doors[k].pivot),
+    set(k, open) { if (doors[k]) doors[k].to = open ? 1.62 : 0; },   // open: swung into the room, square to its wall
+    shut() { ORDER.forEach(k => { doors[k].to = 0; }); },
+    update(dt, calm) {
+      let moving = false;
+      ORDER.forEach(k => {
+        const d = doors[k];
+        d.angle = calm ? d.to : damp(d.angle, d.to, 3.2, dt);
+        d.pivot.rotation.y = d.angle;
+        if (Math.abs(d.angle - d.to) > 0.001) moving = true;
+      });
+      return moving;
+    },
+  };
+}
+
+/* ---------- her study: one vaulted stone room, made hers when the reader comes to her door. Her library stands on the far
+   wall, one shelf for each source she reads (for Wells, each desk), a volume for every find it has given her and a brass
+   plate naming it; her desk faces the door, with her notebook open on it at her newest note; her banner hangs on the wall;
+   and she sits at the desk on a chair upholstered in her colour. It is built once and dressed for each agent (`dress`),
+   then stands behind her door. ---------- */
+function study(scene, T, shadows, fonts, flames, banner) {
+  const g = new THREE.Group(); scene.add(g);
+  const shell = new THREE.Group(); g.add(shell);   // what never changes, merged once
+  const W = ROOM.x1 - ROOM.x0, D = ROOM.half * 2, mid = (ROOM.x0 + ROOM.x1) / 2, WH = ROOM.wall;
+  const tile = (t, u, v) => { const c = t.clone(); c.repeat.set(u, v); c.needsUpdate = true; return c; };
+  const put = (parent, m, x, y, z) => { m.position.set(x, y, z); m.castShadow = m.receiveShadow = shadows; parent.add(m); return m; };
+  const std = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.6, ...o });
+  const wood = std(0x6E5240, { roughness: 0.5, envMapIntensity: 0.5 }), dark = std(0x5A3F2C, { roughness: 0.45, envMapIntensity: 0.55 });
+  const brass = std(0xC1A06A, { metalness: 0.85, roughness: 0.3 }), iron = std(0x3B3631, { metalness: 0.7, roughness: 0.45 });
+  const ashlar = (w, h) => new THREE.MeshLambertMaterial({ color: 0xF2EDE6, map: tile(T.ashlar, w / 4, h / 4) });
+  // the floor, the same limestone flags as the hall
+  const floor = put(shell, new THREE.Mesh(new THREE.PlaneGeometry(W, D), new THREE.MeshStandardMaterial({ color: 0xEDE6DC, map: tile(T.floor, W / 4, D / 4), roughness: 0.4, envMapIntensity: 0.5 })), mid, 0, 0);
+  floor.rotation.x = -Math.PI / 2; floor.castShadow = false;
+  // the end walls: a lunette under the vault; the door wall has her door in it
+  const end = door => {
+    const sh = new THREE.Shape(); sh.moveTo(-ROOM.half, 0);
+    if (door) notch(sh, 0);
+    sh.lineTo(ROOM.half, 0); sh.lineTo(ROOM.half, WH); sh.absarc(0, WH, ROOM.half, 0, Math.PI, false); sh.closePath();
+    return boxUV(new THREE.ShapeGeometry(sh, 32), -ROOM.half, 0, D, WH + ROOM.half);
+  };
+  const near = put(shell, new THREE.Mesh(end(true), ashlar(D, WH + ROOM.half)), ROOM.x0, 0, 0); near.rotation.y = Math.PI / 2; near.castShadow = false;
+  const far = put(shell, new THREE.Mesh(end(false), ashlar(D, WH + ROOM.half)), ROOM.x1, 0, 0); far.rotation.y = -Math.PI / 2; far.castShadow = false;
+  [-1, 1].forEach(s => {   // the side walls, an impost moulding where the vault springs, and a plinth along the foot
+    const wall = put(shell, new THREE.Mesh(new THREE.PlaneGeometry(W, WH), ashlar(W, WH)), mid, WH / 2, s * ROOM.half); wall.rotation.y = s > 0 ? Math.PI : 0; wall.castShadow = false;
+    put(shell, new THREE.Mesh(new THREE.BoxGeometry(W, 0.14, 0.2), new THREE.MeshLambertMaterial({ color: 0xF7F4EF })), mid, WH + 0.02, s * (ROOM.half - 0.1));
+    put(shell, new THREE.Mesh(new THREE.BoxGeometry(W, 0.24, 0.12), new THREE.MeshLambertMaterial({ color: 0xE2D9CC })), mid, 0.12, s * (ROOM.half - 0.06));
+  });
+  const vaultGeo = new THREE.CylinderGeometry(ROOM.half, ROOM.half, W, 48, 1, true, 0, Math.PI); vaultGeo.rotateZ(Math.PI / 2);
+  put(shell, new THREE.Mesh(vaultGeo, new THREE.MeshLambertMaterial({ color: 0xF6F3EE, map: tile(T.coffers, 6, 3), side: THREE.BackSide })), mid, WH, 0).castShadow = false;
+  // a round-headed window high in the far wall, over the library, with daylight through it
+  const win = new THREE.Shape(); win.moveTo(-0.55, 0); win.lineTo(-0.55, 0.9); win.absarc(0, 0.9, 0.55, Math.PI, 0, true); win.lineTo(0.55, 0); win.closePath();
+  const glass = put(shell, new THREE.Mesh(new THREE.ShapeGeometry(win, 24), new THREE.MeshBasicMaterial({ color: 0xFFFBF3, fog: false })), ROOM.x1 - 0.01, 3.55, 0);
+  glass.rotation.y = -Math.PI / 2; glass.castShadow = false;
+  const sill = put(shell, new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.06, 1.3), new THREE.MeshLambertMaterial({ color: 0xF7F4EF })), ROOM.x1 - 0.08, 3.52, 0);
+  // her library: a tall case against the far wall, five shelves
+  const LIB = { x: ROOM.x1 - 0.22, half: 1.95, h: 2.6, shelves: [0.06, 0.56, 1.06, 1.56, 2.06] };
+  const lib = new THREE.Group(); lib.position.set(LIB.x, 0, 0); shell.add(lib);
+  put(lib, new THREE.Mesh(new THREE.BoxGeometry(0.03, LIB.h, LIB.half * 2), wood), 0.19, LIB.h / 2, 0);                  // back
+  [-1, 1].forEach(s => put(lib, new THREE.Mesh(new THREE.BoxGeometry(0.42, LIB.h, 0.05), wood), 0, LIB.h / 2, s * (LIB.half + 0.025)));   // sides
+  put(lib, new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.06, LIB.half * 2 + 0.14), wood), -0.01, LIB.h + 0.03, 0);         // top
+  LIB.shelves.forEach(y => put(lib, new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.03, LIB.half * 2), wood), 0, y, 0));
+  put(lib, new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.06, LIB.half * 2), wood), 0, 0.03, 0);   // the plinth under the lowest shelf
+  // her desk, facing the door: its far edge 0.3 in front of her, at the long table's height, so she sits to it as she does there
+  const DESK = { x: SEATED.x - 0.3 - 0.35, z: SEATED.z, w: 1.5, d: 0.7 };
+  put(shell, new THREE.Mesh(new THREE.BoxGeometry(DESK.d, 0.06, DESK.w), dark), DESK.x, TABLE_Y - 0.03, DESK.z);
+  put(shell, new THREE.Mesh(new THREE.BoxGeometry(DESK.d - 0.08, 0.12, 0.03), dark), DESK.x, TABLE_Y - 0.12, DESK.z - DESK.w / 2 + 0.06);   // an apron at each end
+  put(shell, new THREE.Mesh(new THREE.BoxGeometry(DESK.d - 0.08, 0.12, 0.03), dark), DESK.x, TABLE_Y - 0.12, DESK.z + DESK.w / 2 - 0.06);
+  put(shell, new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.12, DESK.w - 0.08), dark), DESK.x - DESK.d / 2 + 0.06, TABLE_Y - 0.12, DESK.z);   // and along the front
+  [-1, 1].forEach(sx => [-1, 1].forEach(sz => put(shell, lathe([[0, 0], [0.032, 0], [0.036, 0.03], [0.024, 0.08], [0.028, 0.3], [0.022, 0.48], [0.032, 0.56], [0.032, TABLE_Y - 0.06], [0, TABLE_Y - 0.06]], dark, 16),
+    DESK.x + sx * (DESK.d / 2 - 0.05), 0, DESK.z + sz * (DESK.w / 2 - 0.05))));
+  // an oil lamp at the desk's far corner, and its light
+  const lamp = put(shell, lathe([[0, 0], [0.06, 0], [0.065, 0.01], [0.03, 0.03], [0.02, 0.12], [0.05, 0.14], [0.055, 0.17], [0, 0.17]], brass, 24), DESK.x - 0.12, TABLE_Y, DESK.z - DESK.w / 2 + 0.16);
+  flames.push(flame(lamp, new THREE.Vector3(0, 0.215, 0), T, 0.5));
+  const light = new THREE.PointLight(0xFFE0B4, 3.2, 7, 1.6); light.position.set(DESK.x - 0.12, TABLE_Y + 0.5, DESK.z - DESK.w / 2 + 0.16); g.add(light);
+  // an inkwell and pen by the notebook
+  put(shell, new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.035, 0.045, 18), new THREE.MeshStandardMaterial({ color: 0x2C3E4A, roughness: 0.1 })), DESK.x + 0.18, TABLE_Y + 0.0225, DESK.z + 0.22);
+  // her chair, as at the long table: a seat on four legs and a tall arched back, upholstered in her colour (dressed)
+  const chair = new THREE.Group(); chair.position.set(SEATED.x, 0, SEATED.z); chair.rotation.y = -Math.PI / 2; g.add(chair);
+  const chairShape = new THREE.Shape();
+  chairShape.moveTo(-0.46, 0); chairShape.lineTo(-0.46, 1.0); chairShape.absarc(0, 1.0, 0.46, Math.PI, 0, true); chairShape.lineTo(0.46, 0); chairShape.closePath();
+  const carved = std(0x7A5C44, { roughness: 0.45, envMapIntensity: 0.6 });
+  put(chair, new THREE.Mesh(new THREE.ExtrudeGeometry(chairShape, { depth: 0.08, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.02, bevelSegments: 3, curveSegments: 32 }), carved), 0, 0.485, -0.48);
+  [[0.86, 0.06, 0.74, 0, 0.435, -0.13], ...[-0.38, 0.38].flatMap(lx => [[0.05, 0.405, 0.05, lx, 0.2025, 0.2], [0.05, 0.405, 0.05, lx, 0.2025, -0.44]])]
+    .forEach(([w, h, d, lx, ly, lz]) => put(chair, new THREE.Mesh(new THREE.BoxGeometry(w, h, d), carved), lx, ly, lz));
+  const upholstery = new THREE.MeshPhysicalMaterial({ color: 0xBBBBBB, roughness: 0.9, sheen: 1, sheenRoughness: 0.5, envMapIntensity: 0.3 });
+  const panel = put(chair, new THREE.Mesh(new THREE.ExtrudeGeometry(chairShape, { depth: 0.02, bevelEnabled: true, bevelThickness: 0.025, bevelSize: 0.03, bevelSegments: 4, curveSegments: 32 }), upholstery), 0, 0.565, -0.4);
+  panel.scale.set(0.84, 0.88, 1);
+  // a rug under the desk and chair, its border in her colour (dressed)
+  const rugTex = canvasTexture(512, 384, () => {});
+  const rug = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 3.0), new THREE.MeshStandardMaterial({ map: rugTex, roughness: 0.95, envMapIntensity: 0.2 }));
+  rug.rotation.x = -Math.PI / 2; rug.position.set(SEATED.x - 0.35, 0.006, SEATED.z + 0.1); rug.receiveShadow = shadows; g.add(rug);
+  // her notebook, open on the desk in front of her at her newest note (dressed)
+  const nbTex = canvasTexture(1024, 640, () => {});
+  const nb = new THREE.Group(); nb.position.set(DESK.x - 0.06, TABLE_Y, DESK.z); nb.rotation.y = -Math.PI / 2 + 0.08; g.add(nb);
+  const coverMat = std(0x777777, { roughness: 0.7 });
+  put(nb, new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.012, 0.33), coverMat), 0, 0.006, 0);
+  put(nb, new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.014, 0.31), std(0xF4EFE5, { roughness: 0.9 })), 0, 0.019, 0);   // the leaves
+  const spread = put(nb, new THREE.Mesh(new THREE.PlaneGeometry(0.48, 0.3), new THREE.MeshStandardMaterial({ map: nbTex, roughness: 0.85 })), 0, 0.0265, 0);
+  spread.rotation.x = -Math.PI / 2; spread.castShadow = false;
+  // her banner on the side wall to the right of the door, on its rod
+  const hang = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 2.0), new THREE.MeshLambertMaterial({ transparent: true, alphaTest: 0.5, side: THREE.DoubleSide }));
+  const BX = ROOM.x0 + 2.2;   // on the wall to the left of the door, beside her desk
+  hang.geometry.translate(0, -1.0, 0); hang.position.set(BX, 3.15, -ROOM.half + 0.06); g.add(hang);
+  const rod = put(shell, new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.94, 10), iron), BX, 3.15, -ROOM.half + 0.06); rod.rotation.z = Math.PI / 2;
+  [-1, 1].forEach(s => { put(shell, new THREE.Mesh(new THREE.SphereGeometry(0.018, 10, 8), iron), BX + s * 0.47, 3.15, -ROOM.half + 0.06);
+    put(shell, new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.014, 0.06), iron), BX + s * 0.36, 3.15, -ROOM.half + 0.03); });
+  // the library's books, one instanced mesh (dressed), and a brass plate under each of her shelves
+  const MAXV = 120, vols = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), std(0xFFFFFF, { roughness: 0.7 }), MAXV * 5 + 200);
+  vols.castShadow = vols.receiveShadow = shadows; lib.add(vols);
+  const plates = LIB.shelves.map(() => { const m = new THREE.Mesh(new THREE.PlaneGeometry(0.48, 0.06), std(0xFFFFFF, { metalness: 0.55, roughness: 0.35 })); m.rotation.y = -Math.PI / 2; m.visible = false; lib.add(m); return m; });
+  const ends = LIB.shelves.map(() => { const m = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.18, 0.012), brass); m.castShadow = shadows; m.visible = false; lib.add(m); return m; });
+  const hex = c => "#" + new THREE.Color(c).getHexString();
+  let seed = 3; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const api = {
+    group: g, k: null,
+    seat: () => ({ x: SEATED.x, z: g.position.z + SEATED.z }),
+    deskSpot: () => ({ x: DESK.x + 0.02, z: g.position.z + DESK.z + 0.5 }),   // her desk object, at her left hand
+    dress(k, room) {
+      if (api.k === k) return;
+      api.k = k; g.position.z = DOOR_Z[k];
+      const a = H.agents[k], t = a.layers.tones, ink = a.color || hex(t.t5);
+      panel.material.color.set(t.t3); panel.material.sheenColor = new THREE.Color(t.t1);
+      coverMat.color.set(t.t5);
+      hang.material.map = banner(k); hang.material.needsUpdate = true;
+      // the rug: warm stone, her colour in the border
+      const rc = rugTex.image.getContext("2d"), rw = rugTex.image.width, rh = rugTex.image.height;
+      rc.fillStyle = "#C9B8A0"; rc.fillRect(0, 0, rw, rh); rc.fillStyle = hex(t.t4); rc.fillRect(14, 14, rw - 28, rh - 28);
+      rc.fillStyle = "#D8C9B2"; rc.fillRect(34, 34, rw - 68, rh - 68); rc.strokeStyle = hex(t.t5); rc.lineWidth = 5; rc.strokeRect(50, 50, rw - 100, rh - 100);
+      for (let n = 0; n < 4000; n++) { rc.fillStyle = `rgba(60,40,30,${Math.random() * 0.06})`; rc.fillRect(Math.random() * rw, Math.random() * rh, 2, 1); }
+      rugTex.needsUpdate = true;
+      // the notebook: her newest note, in her hand, on the right-hand page; the left-hand page ruled
+      const note = room && room.note, write = () => {
+        const c = nbTex.image.getContext("2d"), w = nbTex.image.width, h = nbTex.image.height;
+        c.fillStyle = "#FBF8F2"; c.fillRect(0, 0, w, h);
+        const sh = c.createLinearGradient(w / 2 - 40, 0, w / 2 + 40, 0); sh.addColorStop(0, "rgba(90,70,50,0)"); sh.addColorStop(0.5, "rgba(90,70,50,.22)"); sh.addColorStop(1, "rgba(90,70,50,0)");
+        c.fillStyle = sh; c.fillRect(w / 2 - 40, 0, 80, h);
+        c.strokeStyle = "rgba(120,108,96,.22)"; c.lineWidth = 2;
+        for (let y = 120; y < h - 30; y += 44) { c.beginPath(); c.moveTo(40, y); c.lineTo(w / 2 - 34, y); c.moveTo(w / 2 + 34, y); c.lineTo(w - 40, y); c.stroke(); }
+        c.fillStyle = ink; c.textBaseline = "alphabetic";
+        if (note) {
+          c.font = '600 34px "Caveat", "Segoe Print", cursive'; c.globalAlpha = 0.8; c.fillText(`${note.date}, Issue ${note.issue}`, w / 2 + 50, 84); c.globalAlpha = 1;
+          c.font = '400 38px "Caveat", "Segoe Print", cursive';
+          setLines(c, note.text, w / 2 - 100, 9).forEach((l, n) => c.fillText(l, w / 2 + 50, 160 + n * 44));
+        }
+        c.font = '600 44px "Caveat", "Segoe Print", cursive'; c.textAlign = "right"; c.fillText(a.name, w - 50, h - 40); c.textAlign = "left";
+        nbTex.needsUpdate = true;
+      };
+      write(); fonts.then(write);
+      // her library: a shelf for each book of hers, eye level first; a volume for each find (to the shelf's length);
+      // the shelves she has no source for hold older books in plain leather
+      const books = (room && room.books) || [], order = [3, 2, 4, 1, 0], m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), col = new THREE.Color();
+      let n = 0; seed = 3 + ORDER.indexOf(k) * 7;
+      plates.forEach(p => { p.visible = false; }); ends.forEach(e => { e.visible = false; });
+      order.forEach((si, row) => {
+        const y = LIB.shelves[si] + 0.015, b = books[row], tones = b && b.c ? H.agents[b.c].layers.tones : t;
+        const shades = b ? [tones.t3, tones.t4, tones.t5, tones.t4, tones.t6 || tones.t5] : [];
+        const plain = [0x5C4A3A, 0x3F4B3A, 0x2F3B52, 0x8A6A3F, 0x6B2F3A, 0x34302C, 0x7A3B2E];
+        const run = (from, count, mine) => {   // a run of volumes from `from` along the shelf; hers in her shades, the rest in old leather
+          let z = from;
+          for (let v = 0; v < count && z < LIB.half - 0.05 && n < vols.instanceMatrix.count; v++) {
+            const w = 0.022 + rnd() * 0.012, h2 = (mine ? 0.26 : 0.22) + rnd() * 0.1, d = 0.22 + rnd() * 0.08, sh = mine ? shades : plain;
+            m4.compose(new THREE.Vector3(-0.02, y + h2 / 2, z + w / 2), q.identity(), new THREE.Vector3(d, h2, w));
+            vols.setMatrixAt(n, m4); vols.setColorAt(n, col.set(sh[Math.floor(rnd() * sh.length)]).multiplyScalar(0.8 + rnd() * 0.32)); n++;
+            z += w + 0.0015;
+          }
+          return z;
+        };
+        if (!b) { run(-LIB.half + 0.03, 999, false); return; }
+        const z = run(-LIB.half + 0.03, Math.min(b.n, MAXV), true);
+        const end = ends[si]; end.position.set(-0.02, y + 0.09, Math.min(z + 0.008, LIB.half - 0.01)); end.visible = true;   // a brass bookend after the last volume
+        run(z + 0.024, 999, false);   // the rest of the shelf: older books
+        // the plate on the shelf's front edge: the source, and what it has given her
+        const p = plates[si], pt = canvasTexture(512, 64, () => {}), draw = () => {
+          const c = pt.image.getContext("2d");
+          c.fillStyle = "#C9A96E"; c.fillRect(0, 0, 512, 64); c.strokeStyle = "#8C6E3E"; c.lineWidth = 3; c.strokeRect(4, 4, 504, 56);
+          c.fillStyle = "#3E3020"; c.textAlign = "center"; c.font = '600 22px "Instrument Sans", system-ui, sans-serif';
+          if ("letterSpacing" in c) c.letterSpacing = "4px";
+          let label = `${b.t.toUpperCase()}  ·  ${b.n} KEPT`;
+          while (c.measureText(label).width > 480 && label.length > 8) label = label.slice(0, -1);
+          c.fillText(label, 256 + 2, 41); pt.needsUpdate = true;
+        };
+        draw(); fonts.then(draw);
+        if (p.material.map) p.material.map.dispose();
+        p.material.map = pt; p.material.needsUpdate = true;
+        p.position.set(-0.203, LIB.shelves[si] - 0.015, 0); p.visible = true;   // fixed to the shelf's front edge, hanging a little below it
+      });
+      vols.count = n; vols.instanceMatrix.needsUpdate = true; if (vols.instanceColor) vols.instanceColor.needsUpdate = true;
+    },
+  };
+  return api;
 }
 
 function plaque(scene) {
@@ -1730,7 +1993,8 @@ async function build() {
     obj.userData.k = k;
     A[k] = { k, x, fig, chair, panel, neck, turn, headMat, obj, body: bodyMesh, seed: ORDER.indexOf(k) * 1.3, blink: 0, nextBlink: 2 + ORDER.indexOf(k),
       tex: { rest, listen, awake, blink }, face: "rest", tilt: 0, tiltTo: 0, yaw: 0, yawTo: 0, nod: 0, nodTo: 0,
-      fade: 1, wine, lift: 0, liftTo: 0, bubble, say: 0, sayTo: 0, thread, motes, curve, glow: 0, due: [] };
+      fade: 1, wine, lift: 0, liftTo: 0, bubble, say: 0, sayTo: 0, thread, motes, curve, glow: 0, due: [],
+      pos: { x, z: FIG_Z }, base: 0, away: false, objHome: { x: obj.position.x, z: obj.position.z, ry: obj.rotation.y } };   // where she sits, and which way she faces
   }));
   const tableHit = new THREE.Mesh(new THREE.BoxGeometry(0.86, 1.5, 1.6), new THREE.MeshBasicMaterial({ visible: false }));
   tableHit.position.set(0, 1.0, 0); tableHit.userData.k = "edition";   // the middle of the table is the edition
@@ -1745,6 +2009,27 @@ async function build() {
   /* the camera: it orbits a point over the table, follows the pointer a little, and leans in on whoever is chosen */
   const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 80);
   const hangings = banners(scene, fonts);
+  const doors = doorways(scene, shadows);
+  // her study, on the pages inside the hall (each agent's page is her room)
+  const STUDY = PLACE && H.rooms ? study(scene, T, shadows, fonts, flames, k => hangings[ORDER.indexOf(k)].material.map) : null;
+  // she goes to her study, or back to her place at the long table, with the object from her desk
+  function placeHer(k, inRoom) {
+    const a = A[k];
+    if (!a || a.away === inRoom) return;
+    a.away = inRoom;
+    if (inRoom) {
+      const p = STUDY.seat(), d = STUDY.deskSpot();
+      a.pos = { x: p.x, z: p.z }; a.base = -Math.PI / 2;
+      a.fig.position.set(p.x, 0, p.z);
+      a.obj.position.set(d.x, TABLE_Y, d.z); a.obj.rotation.y = -Math.PI / 2 + 0.35;
+      a.sayTo = 0; a.say = 0; a.liftTo = 0; a.lift = 0;   // her glass stays down on the long table
+    } else {
+      a.pos = { x: a.x, z: FIG_Z }; a.base = 0;
+      a.fig.position.set(a.x, 0, FIG_Z);
+      a.obj.position.set(a.objHome.x, TABLE_Y, a.objHome.z); a.obj.rotation.y = a.objHome.ry;
+    }
+    a.fig.rotation.y = a.base;
+  }
   // the finish: candles, windows, and the doorway glow; a soft vignette and grain; a fade into the page past the door
   let composer = null, bloom = null, grade = null;
   if (POST) {
@@ -1870,9 +2155,9 @@ async function build() {
       a.due = [];
       const delay = k === "table" ? Math.abs(i - 2.5) * 40 : Math.abs(i - ki) * 55;   // the turn ripples out from her
       at(a, delay, () => {
-        if (k === "table") { const dir = a.x < 0 ? 1 : -1; setFace(a, "listen"); a.tiltTo = -rad(4) * dir; a.yawTo = 0.13 * dir; a.liftTo = 1; }
+        if (k === "table") { const dir = a.x < 0 ? 1 : -1; setFace(a, "listen"); a.tiltTo = -rad(4) * dir; a.yawTo = 0.13 * dir; a.liftTo = a.away ? 0 : 1; }
         else if (o === k) {   // she looks up at the reader, then, as her card is read, her face eases into a smile
-          setFace(a, "listen"); a.tiltTo = -rad(TILT[o]); a.yawTo = 0; a.liftTo = 1;
+          setFace(a, "listen"); a.tiltTo = -rad(TILT[o]); a.yawTo = 0; a.liftTo = a.away ? 0 : 1;   // in her study her glass stays on the long table
           at(a, still() ? 0 : 700, () => { if (S.active === o) setFace(a, "awake"); });
         }
         else { const dir = Math.sign(A[k].x - a.x); setFace(a, "listen"); a.tiltTo = -rad(5) * dir; a.yawTo = 0.15 * dir; a.liftTo = 0; }
@@ -1911,8 +2196,15 @@ async function build() {
   };
   POSE.over = () => ({ x: 1.2, y: 3.1, z: -1.2, r: 7.5 });          // up and back from the table before heading for the door
   POSE.through = () => ({ x: 0, y: 3.05, z: Z1 - 1, r: 3.2 });     // close to the doorway, as the light takes over
+  // in her study: she sits left of centre with the library behind her and her card to the right (on a phone, high in the
+  // frame, the card below); the camera stands just inside her door, looking into the room
+  POSE.room = k => {
+    const z = DOOR_Z[k] + SEATED.z;
+    return narrow() ? { x: SEATED.x, y: 0.55, z: z + 0.1, r: 3.45, yaw: -Math.PI / 2 + 0.08 } : { x: SEATED.x, y: 1.45, z: z + 1.05, r: 3.55, yaw: -Math.PI / 2 + 0.14 };
+  };
   POSE.place = () => {
     const [kind, k] = PLACE.split(":");
+    if (kind === "agent" && A[k] && STUDY) return POSE.room(k);
     if (kind === "agent" && A[k]) return POSE.agent(A[k].x);
     if (kind === "wells") return POSE.agent(A.wells.x);
     if (kind === "door") return POSE.door();
@@ -1921,8 +2213,60 @@ async function build() {
   // as the reader scrolls down a page, the camera eases back from the place, so the room recedes behind the paper
   const placePose = () => {
     const b = POSE.place(), f = Math.min(1, scrollY / Math.max(1, innerHeight));
+    if (b.yaw !== undefined) return { x: b.x, y: b.y + 0.5 * f, z: b.z, r: b.r + 0.2 * f, yaw: b.yaw };   // in a study there is no room to step back: rise a little instead
     return { x: b.x, y: b.y + 0.35 * f, z: b.z, r: b.r + 1.6 * f };
   };
+  /* walking between places through the agents' doors. The camera follows a few waypoints, each a place to stand and a
+     way to look: out of a study through its door, through the arcade's arch at x 2.81 (above the chairs and the
+     sideboard) when it must pass the arcade, and into a study through its door. Each waypoint can do something as the
+     camera sets off for it: open a door, dress the study, seat her in it. */
+  const AZ = -2.45;   // the arcade, across the nave behind the table
+  const camAt = () => { const cp = Math.cos(C.pitch); return { x: C.x + C.r * Math.sin(C.yaw) * cp, y: C.y + C.r * Math.sin(C.pitch), z: C.z + C.r * Math.cos(C.yaw) * cp }; };
+  const via = (x, y, z, yaw, r = 0.9, act = null) => ({ x: x - r * Math.sin(yaw), y, z: z - r * Math.cos(yaw), r, yaw, act });   // standing at (x, y, z), looking along yaw
+  const zoneOf = p => (p.x > NAVE + 0.02 ? "room" : p.z < AZ ? "back" : "front");
+  const nearYaw = y => y + Math.PI * 2 * Math.round((C.yaw - y) / (Math.PI * 2));
+  const R = { steps: null, i: 0 };
+  function gate(from, to) {
+    if (from === to) return [];
+    // over the end of the table (above the heads and under the lantern), then through the arch at x 2.81
+    return from === "front" ? [via(2.81, 2.2, 1.6, 0), via(2.81, 2.2, -1.75, 0), via(2.81, 2.2, -3.3, 0)]
+      : [via(2.81, 2.2, -3.3, Math.PI), via(2.81, 2.2, -1.75, Math.PI), via(2.81, 2.2, 1.6, Math.PI)];
+  }
+  function routeTo(place) {
+    const steps = [], k = place.startsWith("agent:") && STUDY ? place.slice(6) : null;
+    let zone = zoneOf(camAt()), stand = null;   // where the camera stands at the end of the walk so far
+    if (zone === "room" && STUDY && STUDY.k && STUDY.k !== k) {   // out through the door of the study she is in
+      const j = STUDY.k, dz = DOOR_Z[j];
+      steps.push(via(NAVE + 1.4, 1.45, dz, Math.PI / 2, 0.9, () => { doors.set(j, true); S.active = null; }),
+        via(NAVE - 1.6, 1.45, dz, Math.PI / 2, 0.9, () => {}),
+        { ...via(NAVE - 2.2, 1.45, dz, Math.PI / 2, 0.9), act: () => { doors.set(j, false); placeHer(j, false); } });
+      zone = dz < AZ ? "back" : "front"; stand = { x: NAVE - 2.2, y: 1.45, z: dz };
+    }
+    if (k) {
+      if (zone === "room") { R.steps = null; return; }   // already in her study: the place's pose takes over
+      const dz = DOOR_Z[k];
+      steps.push(...gate(zone, dz < AZ ? "back" : "front"),
+        via(NAVE - 2.0, 1.45, dz, -Math.PI / 2, 1.2, () => { STUDY.dress(k, H.rooms[k]); placeHer(k, true); doors.set(k, true); }),
+        via(NAVE + 1.25, 1.45, dz, -Math.PI / 2, 0.9, () => {}),
+        { ...placePose(), act: () => { doors.set(k, false); focus(k); } });
+    } else {
+      const b = placePose(), cam = { x: b.x, z: b.z + b.r }, zt = zoneOf(cam), g = gate(zone, zt);
+      steps.push(...g);
+      if (g.length) stand = { x: 2.81, y: 2.2, z: zt === "front" ? 1.6 : -3.3 };
+      if (stand) steps.push(via(stand.x, stand.y, stand.z, 0));   // turn where it stands to face down the hall, then on to the place
+    }
+    R.steps = steps.length ? steps : null; R.i = 0;
+    if (R.steps && R.steps[0].act) R.steps[0].act();
+  }
+  // the camera has reached the waypoint it was making for: on to the next, doing what that one asks
+  function stepOn() {
+    const s = R.steps[R.i], cp = Math.cos(C.pitch);
+    const want = { x: s.x + s.r * Math.sin(s.yaw) * cp, y: s.y + s.r * Math.sin(C.pitch), z: s.z + s.r * Math.cos(s.yaw) * cp }, here = camAt();
+    if (Math.hypot(want.x - here.x, want.y - here.y, want.z - here.z) > 0.3 || Math.abs(wrap(C.yaw - s.yaw)) > 0.3) return;
+    R.i++;
+    if (R.i >= R.steps.length) { R.steps = null; const b = placePose(); drag.yaw = nearYaw(b.yaw !== undefined ? b.yaw : 0); return; }   // face the place's own way
+    if (R.steps[R.i].act) R.steps[R.i].act();
+  }
   const keyframes = () => {
     const names = H.beats || ["arrive", ...ORDER, "door"], out = [];
     names.forEach((b, i) => {
@@ -1950,7 +2294,7 @@ async function build() {
     if (b === "door") return POSE.door();
     if (b === "how") return narrow() ? { x: PLAQUE.x + 0.4, y: 1.0, z: PLAQUE.z, r: 3.2 } : { x: PLAQUE.x + 1.2, y: 1.5, z: PLAQUE.z - 0.3, r: 3.4 };
     // the case of editions, face on and close: its top shelf left of the card (above it, on a phone)
-    if (b === "archive") return narrow() ? { x: CASE_X + 0.11, y: 0.62, z: 0.96, r: 1.35 } : { x: CASE_X + 0.11, y: 0.9, z: 1.62, r: 1.7 };
+    if (b === "archive") return narrow() ? { x: -(CASE_X + 0.11), y: 0.62, z: 1.54, r: 1.35 } : { x: -(CASE_X + 0.11), y: 0.9, z: 0.88, r: 1.7 };
     return POSE.arrive();
   };
   function walkTo(b) {
@@ -1959,7 +2303,7 @@ async function build() {
     clearTimeout(S.timer);
     if (b === "archive") {   // the case opens and stays open, its volumes forward, until she chooses one or leaves
       menu.shelf.choose("archive", true);
-      if (FREE()) { drag.yaw = -Math.PI / 2 + Math.PI * 2 * Math.round((C.yaw + Math.PI / 2) / (Math.PI * 2)); drag.pitch = (narrow() ? 0.02 : 0.1) - BASE.pitch; }
+      if (FREE()) { drag.yaw = Math.PI / 2 + Math.PI * 2 * Math.round((C.yaw - Math.PI / 2) / (Math.PI * 2)); drag.pitch = (narrow() ? 0.02 : 0.1) - BASE.pitch; }
     } else if (!S.shelving) menu.shelf.reset();
     if (A[b]) {
       S.pinned = true; focus(b);
@@ -1995,6 +2339,7 @@ async function build() {
     const i = Math.floor(Math.random() * ORDER.length);
     const j = i === 0 ? 1 : i === ORDER.length - 1 ? i - 1 : i + (Math.random() < 0.5 ? -1 : 1);
     const sp = A[ORDER[i]], li = A[ORDER[j]], dir = Math.sign(li.x - sp.x);
+    if (sp.away || li.away) return;   // one of them is in her study
     setFace(sp, "awake"); sp.tiltTo = -rad(4) * dir; sp.yawTo = 0.12 * dir; sp.sayTo = 1;
     at(li, 260, () => { setFace(li, "listen"); li.tiltTo = rad(4) * dir; li.yawTo = -0.14 * dir; });
     setTimeout(() => {
@@ -2266,8 +2611,10 @@ async function build() {
     if (S.opening) { /* walking up to the edition */ }
     else if (FREE()) Object.assign(to, F.on ? { x: F.x, y: F.y, z: F.z, r: F.r } : poseFor(S.beat));
     else if (WALK) Object.assign(to, poseAt(S.p));
-    else if (PLACE) Object.assign(to, placePose());
-    ["r", "x", "y", "z"].forEach(p => { C[p] = damp(C[p], to[p], calm ? 30 : WALK ? 5.5 : PLACE ? 1.9 : 2.4, dt); });
+    else if (R.steps) { const s = R.steps[R.i]; Object.assign(to, { x: s.x, y: s.y, z: s.z, r: s.r }); drag.yaw = nearYaw(s.yaw); }   // walking through the doors
+    else if (PLACE) { const b = placePose(); Object.assign(to, b); if (b.yaw !== undefined) drag.yaw = nearYaw(b.yaw); }
+    ["r", "x", "y", "z"].forEach(p => { C[p] = damp(C[p], to[p], calm ? 30 : WALK ? 5.5 : R.steps ? 2.6 : PLACE ? 1.9 : 2.4, dt); });
+    if (R.steps) stepOn();
     {
       const cp = Math.cos(C.pitch), dx = Math.sin(C.yaw) * cp, dy = Math.sin(C.pitch), dz = Math.cos(C.yaw) * cp;
       const r = FREE() ? fit(C.x, C.y, C.z, dx, dy, dz, C.r) : C.r;   // exploring, the walls stop the camera
@@ -2277,7 +2624,7 @@ async function build() {
     camera.lookAt(C.x, C.y, C.z);
     // agents
     let moving = ["r", "x", "y", "z"].some(p => Math.abs(C[p] - to[p]) > 0.001) || Math.abs(C.yaw - drag.yaw - lookX * lean - driftT) > 0.0005
-      || Math.abs(C.pitch - BASE.pitch - drag.pitch + lookY * 0.025) > 0.0005;
+      || Math.abs(C.pitch - BASE.pitch - drag.pitch + lookY * 0.025) > 0.0005 || !!R.steps;
     ORDER.forEach(k => {
       const a = A[k];
       if (a.due.length) {   // what is due runs now; anything it schedules joins the list for later frames
@@ -2289,8 +2636,8 @@ async function build() {
       a.fade = Math.min(1, a.fade + dt * fr);
       a.headMat.uniforms.t.value = a.fade < 1 ? a.fade * a.fade * (3 - 2 * a.fade) : 1;
       if (S.active === k && a.face !== "rest") {   // her card is up: she turns her head to look the reader in the eye
-        const dx = camera.position.x - a.x, dz = camera.position.z - FIG_Z, dy = camera.position.y - Y(94);
-        a.yawTo = THREE.MathUtils.clamp(Math.atan2(dx, dz) - a.fig.rotation.y, -0.75, 0.75);
+        const dx = camera.position.x - a.pos.x, dz = camera.position.z - a.pos.z, dy = camera.position.y - Y(94);
+        a.yawTo = THREE.MathUtils.clamp(wrap(Math.atan2(dx, dz) - a.fig.rotation.y), -0.75, 0.75);
         a.nodTo = THREE.MathUtils.clamp(-Math.atan2(dy, Math.hypot(dx, dz)), -0.32, 0.28);
       } else a.nodTo = 0;
       a.tilt = damp(a.tilt, a.tiltTo, tr, dt); a.yaw = damp(a.yaw, a.yawTo, tr * 0.9, dt); a.nod = damp(a.nod, a.nodTo, tr * 0.8, dt);
@@ -2304,10 +2651,10 @@ async function build() {
       }
       a.turn.rotation.y = a.yaw; a.turn.rotation.x = a.nod;
       // the paper figure leans a little toward the camera, like a cut-out turned to the audience
-      a.fig.rotation.y = THREE.MathUtils.clamp(Math.atan2(camera.position.x - a.x, camera.position.z - FIG_Z) * 0.3, -0.2, 0.2);   // never so far that her shoulders reach the table   // a sculpture turned a little toward the visitor
+      a.fig.rotation.y = a.base + THREE.MathUtils.clamp(wrap(Math.atan2(camera.position.x - a.pos.x, camera.position.z - a.pos.z) - a.base) * 0.3, -0.2, 0.2);   // never so far that her shoulders reach the table   // a sculpture turned a little toward the visitor
       a.wine.pivot.position.y = a.lift * 0.09;
       a.wine.pivot.rotation.z = -side(k) * a.lift * 0.18;
-      a.bubble.material.opacity = a.say;
+      a.bubble.material.opacity = a.away ? 0 : a.say;
       if (a.due.length || a.fade < 1 || Math.abs(a.tilt - a.tiltTo) > 0.001 || Math.abs(a.yaw - a.yawTo) > 0.001 || Math.abs(a.nod - a.nodTo) > 0.001 || Math.abs(a.lift - a.liftTo) > 0.002) moving = true;
       if (!calm && a.obj.userData.tick) a.obj.userData.tick(time);
       a.motes.forEach(s => {
@@ -2333,6 +2680,7 @@ async function build() {
     if (Math.abs(B.lift - B.liftTo) > 0.002 || B.open !== B.openTo) moving = true;
     if (!calm) { furnished.tick(time); menu.tick(time); }
     if (menu.shelf.update(dt, calm)) moving = true;
+    if (doors.update(dt, calm)) moving = true;
     hangings.forEach(m => { m.rotation.z = calm ? 0 : Math.sin(time * 0.4 + m.userData.seed) * 0.008; });
     if (composer) {
       const d = doorAt(), fade = WALK && d >= 0 ? THREE.MathUtils.clamp((S.p - d - 0.3) / 0.6, 0, 1) : 0;
@@ -2356,32 +2704,51 @@ async function build() {
     H.onProgress = p => { S.p = p; wake(); };
   }
   // a new place without a page load: the camera walks from where it is, and the next agent turns to the visitor
+  // an agent's page is her study (where the hall has studies): the camera walks there through her door
+  const roomOf = p => (STUDY && p.startsWith("agent:") && A[p.slice(6)] ? p.slice(6) : null);
   H.goPlace = p => {
     PLACE = p; S.opening = 0; drag.yaw = 0; drag.pitch = 0; menu.shelf.reset(); B.openTo = 0; B.liftTo = 0;
-    C.yaw = Math.atan2(Math.sin(C.yaw), Math.cos(C.yaw));   // after a visit to the menu's things, turn back the short way
+    C.yaw = wrap(C.yaw);   // after a visit to the menu's things, turn back the short way
     const k = p.startsWith("agent:") ? p.slice(6) : p === "wells" ? "wells" : null;
-    if (k && A[k]) { S.pinned = true; focus(k); at(A[k], 700, () => { A[k].sayTo = 1; }); }
+    if (roomOf(p)) relax();   // she looks up as the reader comes in (the walk's last step)
+    else if (k && A[k]) { S.pinned = true; focus(k); at(A[k], 700, () => { A[k].sayTo = 1; }); }
     else relax();
+    routeTo(p);
     wake();
   };
   if (PLACE) {
-    Object.assign(C, placePose()); Object.assign(to, placePose());
+    const room = roomOf(PLACE);
+    if (room) { STUDY.dress(room, H.rooms[room]); placeHer(room, true); }
+    const b = placePose();
+    Object.assign(C, b); Object.assign(to, b);
+    if (b.yaw !== undefined) { C.yaw = b.yaw; drag.yaw = b.yaw; }
     const k = PLACE.startsWith("agent:") ? PLACE.slice(6) : PLACE === "wells" ? "wells" : null;
-    if (k && A[k]) { S.pinned = true; focus(k); at(A[k], 900, () => { A[k].sayTo = 1; }); }
+    if (room) { S.pinned = true; focus(room); }
+    else if (k && A[k]) { S.pinned = true; focus(k); at(A[k], 900, () => { A[k].sayTo = 1; }); }
     else if (PLACE === "door") ORDER.forEach((o, i) => at(A[o], i * 40, () => { setFace(A[o], "listen"); A[o].yawTo = -0.1 * side(o); }));
     addEventListener("scroll", wake, { passive: true });
   }
-  // one world across pages: the camera starts where the last page left it, and travels to this page's place
+  // one world across pages: the camera starts where the last page left it, and travels to this page's place, through
+  // the doors when it must. From a study (a page loaded afresh), it starts outside the nearest door.
   try {
     const last = JSON.parse(sessionStorage.getItem("femswarm-cam") || "null");
-    if (last && Date.now() - last.t < 120000 && !still()) Object.assign(C, { x: last.x, y: last.y, z: last.z, r: last.r });
+    if (last && Date.now() - last.t < 120000 && !still()) {
+      const yaw = last.yaw || 0, cam = { x: last.x + last.r * Math.sin(yaw), z: last.z + last.r * Math.cos(yaw) };
+      if (zoneOf(cam) !== "room") Object.assign(C, { x: last.x, y: last.y, z: last.z, r: last.r }, PLACE ? { yaw } : {});
+      else if (!roomOf(PLACE)) {
+        const dz = ORDER.map(k => DOOR_Z[k]).sort((a, b) => Math.abs(a - cam.z) - Math.abs(b - cam.z))[0];
+        Object.assign(C, via(NAVE - 1.6, 1.45, dz, Math.PI / 2)); C.yaw = Math.PI / 2;
+      }
+      if (PLACE && !(zoneOf(cam) === "room" && roomOf(PLACE))) routeTo(PLACE);
+    }
   } catch (e) { /* private browsing: start in place */ }
-  addEventListener("pagehide", () => { try { sessionStorage.setItem("femswarm-cam", JSON.stringify({ x: C.x, y: C.y, z: C.z, r: C.r, t: Date.now() })); } catch (e) { /* nothing to keep */ } });
+  addEventListener("pagehide", () => { try { sessionStorage.setItem("femswarm-cam", JSON.stringify({ x: C.x, y: C.y, z: C.z, r: C.r, yaw: C.yaw, t: Date.now() })); } catch (e) { /* nothing to keep */ } });
   canvas.addEventListener("webglcontextlost", e => { e.preventDefault(); clearInterval(S.chat); canvas.remove(); keys.remove(); document.documentElement.classList.remove("gl"); H.handBack(); });
   // before the first frame: merge the still things, and compile the shaders without freezing the page
   try {
     ORDER.forEach(k => bakeLocal(A[k].fig, new Set([A[k].body])));
-    bake(scene, [...pickables, ...ORDER.flatMap(k => [A[k].wine.g, A[k].bubble, ...A[k].motes]), B.group, B.halo, ...hangings, ...menu.live, ...furnished.live]);
+    bake(scene, [...pickables, ...ORDER.flatMap(k => [A[k].wine.g, A[k].bubble, ...A[k].motes]), B.group, B.halo, ...hangings, ...menu.live, ...furnished.live, ...doors.live, ...(STUDY ? [STUDY.group] : [])]);
+    if (STUDY) bakeLocal(STUDY.group.children[0], new Set());   // the study's own still parts, merged among themselves
   } catch (e) { console.warn("femswarm hall: not baked", e); }
   try {   // for the target the scene is really drawn into (the composer's, linear and not yet tone mapped), or the shaders would be compiled twice
     if (renderer.compileAsync) { renderer.setRenderTarget(composer ? composer.readBuffer : null); await renderer.compileAsync(scene, camera); }
