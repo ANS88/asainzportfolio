@@ -53,14 +53,18 @@
     color-scheme: dark;
     --ground: #1B1A18; --surface: rgba(37, 35, 32, .82); --sunk: #2D2A27; --ink: #ECE7E1;
     --muted: #A59D94; --line: #3A3631; --ok: #9DB596; --warn: #D9A06A; --accent: #D9A06A; --on-accent: #1B1A18; --tint: 55%; --glow: rgba(255, 228, 196, .07);
-    --paper-top: #332D25; --paper-mid: #2D2820; --paper-low: #28231C; --fox: 214, 170, 110; --stain: 1;
   }
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
   --ground: #1B1A18; --surface: rgba(37, 35, 32, .82); --sunk: #2D2A27; --ink: #ECE7E1;
   --muted: #A59D94; --line: #3A3631; --ok: #9DB596; --warn: #D9A06A; --accent: #D9A06A; --on-accent: #1B1A18; --tint: 55%; --glow: rgba(255, 228, 196, .07);
-  --paper-top: #332D25; --paper-mid: #2D2820; --paper-low: #28231C; --fox: 214, 170, 110; --stain: 1;
+}
+/* the hall is lit by day, so the home hall and the pages over it keep the light palette whatever the reader's scheme */
+html.explore:root, :root:has(body.in-world) {
+  color-scheme: light;
+  --ground: #EFEBE6; --surface: rgba(248, 245, 241, .82); --sunk: #E5E0D9; --ink: #2A2724; --muted: #6B645D; --line: #D9D2C9;
+  --ok: #4F6B4B; --warn: #8E5426; --accent: #8E5426; --on-accent: #FFFFFF; --tint: 100%; --glow: rgba(255, 246, 232, .85);
 }
 /* one token per agent, her portrait's accent (site_html.agent_tokens); [data-agent] reads it as --c */
 :root { --agent-trota: #733931; --agent-gilbreth: #4F6340; --agent-elion: #3C685F; --agent-lamarr: #4C3C68; --agent-walker: #77592C; --agent-wells: #374E6C; }
@@ -914,6 +918,8 @@ html.explore .hall-art > canvas { touch-action: none; }   /* every gesture belon
    darkened by handling, a rough deckled outline, a slight tilt), its agent's colour printed as a rule. A card flips over
    into view; changing cards turns the old piece away and flips the next one in; closing turns it away. ---------- */
 .beat-card, html.explore main > section:not(.walk), .alcove-card, .hud-tip, .site.bare .back {
+  --ink: #2A2724; --muted: #6B645D; --line: #D9D2C9; --sunk: #E5E0D9; --surface: rgba(248, 245, 241, .82); --ok: #4F6B4B; --warn: #8E5426;
+  --accent: #8E5426; --on-accent: #FFFFFF; --paper-ink: #2A2724; color-scheme: light;   /* white paper in dark mode too */
   --rule: linear-gradient(var(--ac, var(--ink)), var(--ac, var(--ink))) 26px 14px / calc(100% - 52px) 3px no-repeat;
   --paper-bg:
     radial-gradient(circle at 14% 22%, rgba(var(--fox), calc(.11 * var(--stain))) 0 3px, rgba(var(--fox), calc(.05 * var(--stain))) 8px, transparent 17px),
