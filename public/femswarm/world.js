@@ -38,7 +38,7 @@ const SEAT = { trota: -3.05, gilbreth: -2.0, elion: -0.95, lamarr: 0.95, walker:
 const HALF = 4.1;                // half the table's length
 const TILT = { trota: 2, gilbreth: -4, elion: 3, lamarr: 5, walker: -2, wells: -3 };   // degrees, as in the page CSS
 const U = 0.006;                 // metres per unit of the 200-unit portrait canvas
-const TABLE_Y = 0.78, FIG_Z = -0.62, Z0 = 12, Z1 = -19, NAVE = 5;
+const TABLE_Y = 0.78, FIG_Z = -0.92, Z0 = 12, Z1 = -19, NAVE = 5;
 const TOP = TABLE_Y + 185 * U;   // world height of the portrait's top edge: the table cuts the bust at y = 185
 const FACE = {                   // the three faces each agent can show, as styles for her head drawing
   rest: ".pf-open,.pf-smile,.pf-blush{opacity:0}",
@@ -650,7 +650,7 @@ function bust(k, c, faceTex) {
   const skin = clay(c.skin), hair = glaze(c.hair), cloth = fabric(c.cloth), trim = fabric(c.trim), accent = glaze(c.accent);
   // the torso: the portrait's shoulder line, smoothed and turned on a lathe, then shaped: square shoulders, a chest,
   // and a flatter back, in one surface
-  const prof = [[0.47, Y(200) - 0.05], [0.465, Y(186)], [0.44, Y(176)], [0.39, Y(166)], [0.32, Y(158)], [0.24, Y(152)], [0.15, Y(148.5)], [0.075, Y(146.8)], [0.001, Y(146)]];
+  const prof = [[0.001, 0.47], [0.34, 0.47], [0.4, 0.5], [0.37, 0.57], [0.4, 0.63], [0.47, Y(200) - 0.05], [0.465, Y(186)], [0.44, Y(176)], [0.39, Y(166)], [0.32, Y(158)], [0.24, Y(152)], [0.15, Y(148.5)], [0.075, Y(146.8)], [0.001, Y(146)]];
   const curve = new THREE.SplineCurve(prof.map(([r, y]) => new THREE.Vector2(r, y)));
   const torso = new THREE.LatheGeometry(curve.getPoints(40), 72), tp = torso.attributes.position;
   for (let i = 0; i < tp.count; i++) {
@@ -721,7 +721,7 @@ function bust(k, c, faceTex) {
   if (k === "walker") { cap(1.5, 0.3, 1.1); [-1, 1].forEach(s => puff(0.07, 0.11, 0.12, s * 0.17, 0.08, -0.03)); const up = ellipsoid(36 * U, 16 * U * 1.2, 0.15, hair); up.position.set(0, (94 - 46) * U, -0.02); head.add(up); ball(100, 30, 12, -0.03); }
   if (k === "wells") {
     cap(1.45, 0.32, 1.1); [-1, 1].forEach(s => puff(0.065, 0.1, 0.11, s * 0.17, 0.07, -0.03));
-    const bun = ellipsoid(18 * U, 12 * U * 1.1, 0.09, hair); bun.position.set(0, (94 - 38) * U, -0.04); head.add(bun);
+    const bun = ellipsoid(18 * U, 12 * U * 1.1, 0.09, hair); bun.position.set(0, 0.28, -0.05); head.add(bun);   // set down into the hair, not above it
     [[82, 74, 5], [90, 70, 5.5], [99, 69, 5.5], [108, 70, 5.5], [117, 74, 5]].forEach(([px, py, r]) => ball(px, py, r, surfaceZ(px, py, 0.9)));
   }
   if (k === "trota") {   // a white wimple round the face, the dark veil over it, both open in front
@@ -732,6 +732,13 @@ function bust(k, c, faceTex) {
     shell(HEAD.rx * 1.14, HEAD.ry * 1.22, HEAD.rz * 1.14, 1.75, Math.PI * 0.86, new THREE.MeshStandardMaterial({ color: c.trim, roughness: 0.85, side: THREE.DoubleSide }), -0.02);
     shell(HEAD.rx * 1.3, HEAD.ry * 1.3, HEAD.rz * 1.28, 2.3, Math.PI * 0.62, new THREE.MeshStandardMaterial({ color: c.hair, roughness: 0.9, side: THREE.DoubleSide }), 0.01);
   }
+  // seated: her lap under the table, her legs down to the floor, her shoes (seen when the reader walks round the table)
+  const shoe = glaze(0x3A2E26);
+  [-1, 1].forEach(s => {
+    const thigh = put(new THREE.Mesh(new THREE.CapsuleGeometry(0.085, 0.3, 6, 16), cloth), s * 0.11, 0.53, 0.17); thigh.rotation.x = Math.PI / 2;
+    put(new THREE.Mesh(new THREE.CapsuleGeometry(0.055, 0.36, 6, 14), clay(c.deep)), s * 0.11, 0.28, 0.4);
+    put(ellipsoid(0.05, 0.035, 0.1, shoe), s * 0.11, 0.035, 0.46);
+  });
   neckMesh.userData.part = "neck";
   return { bodyMesh, neck, turn, headMat, extra };
 }
@@ -776,6 +783,7 @@ function furnish(scene, T, shadows) {
     [0.06, 0.42, 0.78].forEach(py => box(1.56, 0.03, 0.38, 0, py, 0));
     g.updateMatrixWorld();
     [0.075, 0.435, 0.795].forEach(py => {
+      if (sd === 1 && z === 1.25 && py === 0.795) return;   // this top shelf holds the bound editions (stations)
       let bx = -0.76;
       for (let n = 0; n < perShelf && bx < 0.74; n++) {
         const w = 0.025 + rnd() * 0.03, h = 0.2 + rnd() * 0.11, d = 0.22 + rnd() * 0.08, lean = rnd() < 0.08 ? 0.18 : 0;
@@ -887,6 +895,151 @@ function backdrop(scene, T, shadows) {
 
 /* ---------- the plaque by the entrance: how the hall is made ---------- */
 const PLAQUE = { x: -3.9, z: 3.2 };
+/* ---------- the menu, kept in the hall: the bound editions in a glazed press (All editions), the newsroom's longcase
+   clock (Newsroom), and the register on its writing stand (Subscribe). The book on the table is This issue and the
+   doorway is the Evidence Map. Each has a hit box; choosing one walks the camera up to it, then goes there. ---------- */
+const SUBSCRIBE = "https://womenshealthcomputed.substack.com";
+const STATION = {
+  archive: { url: "/femswarm/editions", at: [NAVE - 0.55, 0.7, 1.25], yaw: -Math.PI / 2, r: 2.0, pitch: 0.16, tip: "All editions: every issue, bound" },
+  clock: { url: "/femswarm/newsroom", at: [-4.3, 1.45, -0.85], yaw: 0.65, r: 2.4, pitch: 0.04, tip: "The newsroom: the week, told by the clock" },
+  register: { url: SUBSCRIBE, at: [4.2, 1.05, -0.9], yaw: -0.6, r: 1.35, pitch: 0.55, away: true, tip: "Subscribe: sign the register for Women's Health, Computed" },
+};
+function stations(scene, shadows, view, fonts) {
+  const std = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.55, ...o });
+  const walnut = std(0x5A3F2C, { roughness: 0.45, envMapIntensity: 0.55 }), oak = std(0x7A5A40, { roughness: 0.5, envMapIntensity: 0.5 });
+  const brass = std(0xC5A46C, { metalness: 0.85, roughness: 0.28 });
+  const mesh = (geo, mat, x = 0, y = 0, z = 0, parent) => {
+    const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z);
+    m.receiveShadow = shadows; m.castShadow = shadows && !(mat.transparent);   // glass casts no shadow
+    parent.add(m); return m;
+  };
+  const box = (w, h, d, mat, x, y, z, parent) => mesh(new THREE.BoxGeometry(w, h, d), mat, x, y, z, parent);
+  const hits = [];
+  const hitBox = (k, w, h, d, x, y, z, parent) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshBasicMaterial({ visible: false })); b.position.set(x, y, z); b.userData.k = k; parent.add(b); hits.push(b); };
+  // canvas textures with lettering are drawn again once the page's fonts arrive
+  const lettered = (w, h, draw) => { const t = canvasTexture(w, h, draw); fonts.then(() => { const g = t.image.getContext("2d"); g.clearRect(0, 0, w, h); draw(g, w, h); t.needsUpdate = true; }); return t; };
+  const spaced = (g, px) => { if ("letterSpacing" in g) g.letterSpacing = `${px}px`; };
+
+  /* All editions: the bookcase under Gilbreth's banner becomes a glazed press; its top shelf holds one bound volume per issue */
+  const press = new THREE.Group();
+  press.position.set(NAVE - 0.28, 0, 1.25); press.rotation.y = -Math.PI / 2;   // its front faces into the nave
+  scene.add(press);
+  const issues = Math.max(1, Math.min(16, view.issue || 1)), first = Math.max(1, (view.issue || 1) - issues + 1);
+  const cloth = ["#6E2C2A", "#5F2724"], boards = std(0x652927, { roughness: 0.6 }), leaves = std(0xE9DFCB, { roughness: 0.9 });
+  for (let i = 0; i < issues; i++) {
+    const n = first + i;
+    const spine = lettered(64, 256, (g, w, h) => {
+      g.fillStyle = cloth[i % 2]; g.fillRect(0, 0, w, h);
+      g.fillStyle = "rgba(255,255,255,.06)"; g.fillRect(0, 0, w * 0.35, h);   // the round of the spine catching the light
+      g.fillStyle = "#C9A764";
+      [18, 26, h - 30, h - 22].forEach(y => g.fillRect(6, y, w - 12, 3));   // gilt bands
+      g.textAlign = "center"; g.font = '600 13px "Instrument Sans", system-ui, sans-serif'; spaced(g, 2);
+      g.fillText("NO.", w / 2, 92);
+      g.font = '500 34px "EB Garamond", Georgia, serif'; spaced(g, 0);
+      g.fillText(String(n), w / 2, 130);
+    });
+    // boards on the sides, page edges top, bottom, and back, and the lettered spine facing out
+    mesh(new THREE.BoxGeometry(0.072, 0.27, 0.22), [boards, boards, leaves, leaves, std(0xFFFFFF, { map: spine, roughness: 0.6 }), leaves], -0.72 + i * 0.078 + 0.036, 0.795 + 0.135, -0.02, press);
+  }
+  // a bookend after the last issue: the rest of the shelf waits for the issues to come
+  box(0.012, 0.16, 0.16, brass, -0.72 + issues * 0.078 + 0.02, 0.795 + 0.08, -0.02, press);
+  // glazed doors in brass frames, and a lettered plate on the top rail
+  const glass = new THREE.MeshStandardMaterial({ color: 0xFFFFFF, transparent: true, opacity: 0.1, roughness: 0.05, metalness: 0, envMapIntensity: 1.2, depthWrite: false });
+  [-0.4, 0.4].forEach(x => {
+    mesh(new THREE.PlaneGeometry(0.76, 1.08), glass, x, 0.6, 0.215, press);
+    [[0.78, 0.022, 0, 0.545], [0.78, 0.022, 0, -0.545], [0.022, 1.1, 0.38, 0], [0.022, 1.1, -0.38, 0], [0.76, 0.014, 0, 0]].forEach(([w, h, dx, dy]) => box(w, h, 0.012, brass, x + dx, 0.6 + dy, 0.222, press));
+  });
+  const plate = lettered(512, 64, (g, w, h) => {
+    g.fillStyle = "#C9A96E"; g.fillRect(0, 0, w, h); g.strokeStyle = "#8C6E3E"; g.lineWidth = 3; g.strokeRect(5, 5, w - 10, h - 10);
+    g.fillStyle = "#4A3A22"; g.textAlign = "center"; g.font = '600 26px "Instrument Sans", system-ui, sans-serif'; spaced(g, 9);
+    g.fillText("ALL EDITIONS", w / 2, 42);
+  });
+  mesh(new THREE.PlaneGeometry(0.56, 0.07), std(0xFFFFFF, { map: plate, metalness: 0.6, roughness: 0.35 }), 0, 1.13, 0.236, press);
+  hitBox("archive", 1.7, 1.3, 0.6, 0, 0.62, 0.05, press);
+
+  /* Newsroom: a longcase clock showing the hour in the newsroom (Pacific time), its pendulum swinging behind glass */
+  const clock = new THREE.Group();
+  clock.position.set(-4.3, 0, -0.85); clock.rotation.y = 0.65;
+  scene.add(clock);
+  box(0.58, 0.32, 0.36, walnut, 0, 0.16, 0, clock);                  // plinth
+  box(0.62, 0.04, 0.4, walnut, 0, 0.34, 0, clock);
+  box(0.44, 1.12, 0.28, walnut, 0, 0.9, 0, clock);                   // trunk
+  box(0.27, 0.74, 0.01, std(0x2A211A, { roughness: 0.8 }), 0, 0.92, 0.141, clock);   // the dark window in the trunk door
+  box(0.6, 0.05, 0.38, walnut, 0, 1.48, 0, clock);
+  box(0.54, 0.56, 0.34, walnut, 0, 1.78, 0, clock);                  // hood
+  const archTop = new THREE.Shape(); archTop.moveTo(-0.27, 0); archTop.absarc(0, 0, 0.27, Math.PI, 0, true); archTop.closePath();
+  mesh(new THREE.ExtrudeGeometry(archTop, { depth: 0.34, bevelEnabled: false, curveSegments: 32 }), walnut, 0, 2.06, -0.17, clock);
+  [-0.22, 0, 0.22].forEach((x, i) => mesh(new THREE.SphereGeometry(i === 1 ? 0.04 : 0.03, 16, 12), brass, x, i === 1 ? 2.37 : 2.1, 0, clock));   // finials
+  [-0.24, 0.24].forEach(x => mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.54, 14), brass, x, 1.78, 0.17, clock));   // hood pillars
+  const dial = lettered(512, 512, (g, w, h) => {
+    const c = w / 2;
+    g.fillStyle = "#F4EDDF"; g.beginPath(); g.arc(c, c, c - 4, 0, 6.29); g.fill();
+    g.strokeStyle = "#6B5A44"; g.lineWidth = 3; g.beginPath(); g.arc(c, c, c - 40, 0, 6.29); g.stroke(); g.beginPath(); g.arc(c, c, c - 120, 0, 6.29); g.stroke();
+    g.fillStyle = "#3E3326"; g.textAlign = "center"; g.textBaseline = "middle"; g.font = '500 54px "EB Garamond", Georgia, serif';
+    ["XII", "I", "II", "III", "IIII", "V", "VI", "VII", "VIII", "IX", "X", "XI"].forEach((s, i) => {
+      const a = i * Math.PI / 6; g.save(); g.translate(c + Math.sin(a) * (c - 80), c - Math.cos(a) * (c - 80)); g.rotate(a); g.fillText(s, 0, 0); g.restore();
+    });
+    for (let i = 0; i < 60; i++) { const a = i * Math.PI / 30, r0 = c - 40, r1 = i % 5 ? c - 50 : c - 58; g.lineWidth = i % 5 ? 2 : 4; g.beginPath(); g.moveTo(c + Math.sin(a) * r0, c - Math.cos(a) * r0); g.lineTo(c + Math.sin(a) * r1, c - Math.cos(a) * r1); g.stroke(); }
+    g.font = '600 22px "Instrument Sans", system-ui, sans-serif'; spaced(g, 6); g.fillText("THE NEWSROOM", c, c + 78); spaced(g, 0);
+  });
+  mesh(new THREE.CircleGeometry(0.2, 64), std(0xFFFFFF, { map: dial, roughness: 0.5 }), 0, 1.78, 0.172, clock);
+  mesh(new THREE.TorusGeometry(0.2, 0.012, 10, 64), brass, 0, 1.78, 0.174, clock);
+  const hand = (len, wid) => { const p = new THREE.Group(); p.position.set(0, 1.78, 0.182); mesh(new THREE.BoxGeometry(wid, len, 0.004), std(0x2A2420, { metalness: 0.4, roughness: 0.4 }), 0, len * 0.38, 0, p); clock.add(p); return p; };
+  const hourHand = hand(0.12, 0.014), minuteHand = hand(0.17, 0.009);
+  mesh(new THREE.SphereGeometry(0.012, 12, 8), brass, 0, 1.78, 0.186, clock);
+  const pendulum = new THREE.Group(); pendulum.position.set(0, 1.25, 0.152); clock.add(pendulum);
+  mesh(new THREE.BoxGeometry(0.01, 0.52, 0.006), brass, 0, -0.26, 0, pendulum);
+  mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.012, 32), brass, 0, -0.54, 0, pendulum).rotation.x = Math.PI / 2;
+  mesh(new THREE.PlaneGeometry(0.27, 0.74), glass, 0, 0.92, 0.158, clock);
+  const pacific = new Intl.DateTimeFormat("en-US", { timeZone: "America/Los_Angeles", hour: "numeric", minute: "numeric", second: "numeric", hourCycle: "h23" });
+  const setHands = () => {
+    const p = Object.fromEntries(pacific.formatToParts(new Date()).map(x => [x.type, +x.value || 0]));
+    const m = p.minute + p.second / 60;
+    minuteHand.rotation.z = -m / 60 * Math.PI * 2;
+    hourHand.rotation.z = -((p.hour % 12) + m / 60) / 12 * Math.PI * 2;
+  };
+  setHands();
+  hitBox("clock", 0.75, 2.5, 0.6, 0, 1.2, 0, clock);
+
+  /* Subscribe: a writing stand with the register open on it, and a quill in its inkwell */
+  const stand = new THREE.Group();
+  stand.position.set(4.2, 0, -0.9); stand.rotation.y = -0.6;
+  scene.add(stand);
+  const foot = new THREE.LatheGeometry([[0, 0], [0.26, 0], [0.26, 0.03], [0.08, 0.07], [0.05, 0.12], [0.045, 0.95], [0.08, 0.98], [0, 0.98]].map(([x, y]) => new THREE.Vector2(x, y)), 32);
+  mesh(foot, oak, 0, 0, 0, stand);
+  const top = new THREE.Group(); top.position.set(0, 1.02, 0); top.rotation.x = 0.32; stand.add(top);   // sloped toward the writer
+  box(0.84, 0.035, 0.46, oak, 0, 0, 0, top);
+  box(0.84, 0.03, 0.03, oak, 0, 0.03, 0.23, top);                    // the ledge the book rests on
+  box(0.6, 0.025, 0.4, std(0x5B2420, { roughness: 0.6 }), 0, 0.03, -0.005, top);   // the register's red boards
+  const page = side => lettered(256, 340, (g, w, h) => {
+    g.fillStyle = "#F6F0E3"; g.fillRect(0, 0, w, h);
+    const shade = g.createLinearGradient(side ? 0 : w, 0, side ? 40 : w - 40, 0); shade.addColorStop(0, "rgba(120,100,70,.25)"); shade.addColorStop(1, "rgba(120,100,70,0)");
+    g.fillStyle = shade; g.fillRect(0, 0, w, h);
+    g.fillStyle = "#3E3326"; g.textAlign = "center";
+    if (!side) {
+      g.font = '600 13px "Instrument Sans", system-ui, sans-serif'; spaced(g, 4); g.fillText("THE REGISTER", w / 2, 70); spaced(g, 0);
+      g.font = 'italic 500 26px "EB Garamond", Georgia, serif'; g.fillText("Women's Health,", w / 2, 128); g.fillText("Computed", w / 2, 158);
+      g.font = 'italic 400 18px "EB Garamond", Georgia, serif'; g.fillText("Sign here for the edition,", w / 2, 220); g.fillText("every Friday.", w / 2, 244);
+      g.fillStyle = "#8E5426"; g.font = '600 14px "Instrument Sans", system-ui, sans-serif'; spaced(g, 4); g.fillText("SUBSCRIBE", w / 2, 300);
+    } else {   // ruled lines, a few signed in an unreadable hand
+      g.strokeStyle = "rgba(110,90,60,.35)"; g.lineWidth = 1;
+      for (let y = 50; y < h - 20; y += 26) { g.beginPath(); g.moveTo(22, y); g.lineTo(w - 22, y); g.stroke(); }
+      g.strokeStyle = "rgba(40,32,26,.7)"; g.lineWidth = 1.6;
+      let s = 3; const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+      for (let r = 0; r < 6; r++) { const y = 46 + r * 26; g.beginPath(); g.moveTo(30, y); for (let x = 30; x < 90 + rnd() * 110; x += 5) g.lineTo(x, y - 4 - Math.sin(x * 0.4 + r) * 5 * rnd()); g.stroke(); }
+    }
+  });
+  [0, 1].forEach(sd => { const p = mesh(new THREE.PlaneGeometry(0.275, 0.37), std(0xFFFFFF, { map: page(sd), roughness: 0.85 }), (sd ? 1 : -1) * 0.142, 0.045, 0, top); p.rotation.x = -Math.PI / 2; p.rotation.y = (sd ? -1 : 1) * 0.05; });
+  mesh(new THREE.CylinderGeometry(0.035, 0.04, 0.05, 20), new THREE.MeshStandardMaterial({ color: 0x2C3E4A, roughness: 0.1, transparent: true, opacity: 0.8 }), 0.37, 0.05, -0.12, top);   // the inkwell, beside the book
+  const quill = new THREE.Group(); quill.position.set(0.37, 0.07, -0.12); quill.rotation.set(-0.5, 0, -0.35); top.add(quill);
+  mesh(new THREE.CylinderGeometry(0.003, 0.002, 0.3, 6), std(0xEDE6D8), 0, 0.15, 0, quill);
+  const vane = new THREE.Shape(); vane.moveTo(0, 0.08); vane.quadraticCurveTo(0.035, 0.2, 0.006, 0.31); vane.quadraticCurveTo(-0.025, 0.2, 0, 0.08);
+  mesh(new THREE.ShapeGeometry(vane, 12), new THREE.MeshStandardMaterial({ color: 0xF4EFE6, roughness: 0.8, side: THREE.DoubleSide }), 0, 0, 0, quill);
+  hitBox("register", 0.8, 1.4, 0.7, 0, 0.7, 0, stand);
+
+  return { hits, tick: time => { pendulum.rotation.z = Math.sin(time * Math.PI) * 0.07; if (Math.floor(time) !== Math.floor(time - 0.05)) setHands(); }, setHands };
+}
+
 function plaque(scene) {
   const g = new THREE.Group();
   g.position.set(PLAQUE.x, 0, PLAQUE.z);
@@ -1184,12 +1337,20 @@ async function build() {
     chair.position.set(x, 0.52, FIG_Z - 0.48);
     chair.castShadow = chair.receiveShadow = shadows;
     scene.add(chair);
+    // and its seat on four legs, for the reader who walks round the table
+    [[0.86, 0.06, 0.56, 0, 0.43, -0.04], ...[-0.38, 0.38].flatMap(lx => [[0.05, 0.4, 0.05, lx, 0.2, 0.2], [0.05, 0.4, 0.05, lx, 0.2, -0.28]])].forEach(([w, h, dd, lx, ly, lz]) => {
+      const part = new THREE.Mesh(new THREE.BoxGeometry(w, h, dd), chair.material);
+      part.position.set(x + lx, ly, FIG_Z + lz); part.castShadow = part.receiveShadow = shadows; part.userData.k = k; scene.add(part);
+    });
+    chair.userData.k = k;
     const panel = new THREE.Mesh(new THREE.ExtrudeGeometry(chairShape, { depth: 0.02, bevelEnabled: true, bevelThickness: 0.025, bevelSize: 0.03, bevelSegments: 6, curveSegments: 48 }),
       new THREE.MeshPhysicalMaterial({ color: t.t3, roughness: 0.9, sheen: 1, sheenRoughness: 0.5, sheenColor: new THREE.Color(t.t1), envMapIntensity: 0.3 }));   // upholstered in her colour
     panel.scale.set(0.84, 0.88, 1); panel.position.set(x, 0.6, FIG_Z - 0.4);
+    panel.userData.k = k;
     scene.add(panel);
     // the figure: a sculpted bust, matte like painted plaster. The head turns on the neck; the face is her drawing.
     const fig = new THREE.Group();
+    fig.userData.k = k;   // pointing at any part of her names her
     fig.position.set(x, 0, FIG_Z);
     const { bodyMesh, neck, turn, headMat, extra } = bust(k, a.layers.sculpt, rest);
     fig.add(bodyMesh, neck, ...extra);
@@ -1230,11 +1391,8 @@ async function build() {
       scene.add(s);
       return s;
     }) : [];
-    const hit = new THREE.Mesh(new THREE.BoxGeometry(1.0, 1.7, 1.6), new THREE.MeshBasicMaterial({ visible: false }));
-    hit.position.set(x, 1.15, -0.3); hit.userData.k = k;
-    scene.add(hit);
-    hits.push(hit);
-    A[k] = { k, x, fig, neck, turn, headMat, obj, body: bodyMesh, seed: ORDER.indexOf(k) * 1.3, blink: 0, nextBlink: 2 + ORDER.indexOf(k),
+    obj.userData.k = k;
+    A[k] = { k, x, fig, chair, panel, neck, turn, headMat, obj, body: bodyMesh, seed: ORDER.indexOf(k) * 1.3, blink: 0, nextBlink: 2 + ORDER.indexOf(k),
       tex: { rest, listen, awake }, face: "rest", tilt: 0, tiltTo: 0, yaw: 0, yawTo: 0,
       fade: 1, wine, lift: 0, liftTo: 0, bubble, say: 0, sayTo: 0, thread, motes, curve, glow: 0, due: [] };
   }));
@@ -1245,6 +1403,8 @@ async function build() {
   scene.add(tableHit, doorHit);
   hits.push(tableHit, doorHit);
   if (WALK) hits.push(plaque(scene));   // only the home page has the entrance to explore
+  const menu = stations(scene, shadows, view, fonts);   // the site's menu, as things in the hall
+  hits.push(...menu.hits);
 
   /* the camera: it orbits a point over the table, follows the pointer a little, and leans in on whoever is chosen */
   const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 80);
@@ -1386,7 +1546,7 @@ async function build() {
     // hovering leans in a little; a click or tap walks up to her (or to the middle of the table)
     const near = S.pinned, x = k === "table" ? 0 : A[k].x;
     if (WALK && k !== "table") Object.assign(to, POSE.agent(x));
-    else Object.assign(to, near ? { x: x * 0.9, y: 1.5, z: -0.6, r: k === "table" ? 4.4 : 3.5 } : { x: x * 0.25, y: 1.75, z: -1.9, r: 8.2 });
+    else Object.assign(to, near ? { x: x * 0.9, y: 1.5, z: FIG_Z + 0.02, r: k === "table" ? 4.4 : 3.5 } : { x: x * 0.25, y: 1.75, z: -1.9, r: 8.2 });
     H.caption(k);
     wake();
   }
@@ -1407,7 +1567,7 @@ async function build() {
   // centre; on a phone the card is below, so she stands high in the frame.
   const POSE = {
     arrive: () => (narrow() ? { x: 0, y: 0.7, z: -0.9, r: 8.5 } : { x: 0, y: 2.1, z: -2.6, r: 11.5 }),
-    agent: x => (narrow() ? { x, y: 0.75, z: -0.6, r: 2.8 } : { x: x + 1.3, y: 1.5, z: -0.6, r: 3.6 }),
+    agent: x => (narrow() ? { x, y: 0.75, z: FIG_Z + 0.02, r: 2.8 } : { x: x + 1.3, y: 1.5, z: FIG_Z + 0.02, r: 3.6 }),
     door: () => ({ x: 0, y: 3.2, z: Z1 + 0.5, r: 10 }),
   };
   POSE.over = () => ({ x: 1.2, y: 3.1, z: -1.2, r: 7.5 });          // up and back from the table before heading for the door
@@ -1500,10 +1660,13 @@ async function build() {
 
   /* pointer: hover with a little patience, drag to look around, tap or click to choose */
   const ray = new THREE.Raycaster();
+  // an agent is picked by her figure, her chair, or the object on her desk, so from the side the one in front is the one named
+  const pickables = [...hits, ...ORDER.flatMap(k => [A[k].fig, A[k].chair, A[k].panel, A[k].obj])];
+  const keyOf = o => { while (o && !o.userData.k) o = o.parent; return o ? o.userData.k : null; };
   const pick = () => {
     ray.setFromCamera(ptr.ndc, camera);
-    const hit = ray.intersectObjects(hits, false)[0];
-    return hit ? hit.object.userData.k : null;
+    const hit = ray.intersectObjects(pickables, true).find(h => !h.object.isSprite);
+    return hit ? keyOf(hit.object) : null;
   };
   const setPtr = e => {
     ptr.cx = e.clientX; ptr.cy = e.clientY;
@@ -1570,11 +1733,13 @@ async function build() {
           if (now - lastTap.t < 330 && near) { lastTap.t = 0; goTo(e.clientX, e.clientY); return; }
           lastTap = { t: now, x: e.clientX, y: e.clientY };
         }
-        if (k) H.select({ table: "edition", plaque: "how" }[k] || k);
+        if (STATION[k]) visit(k);
+        else if (k) H.select({ table: "edition", plaque: "how" }[k] || k);
         else if (S.beat && S.beat !== "arrive") { enterFree(); S.keep = true; H.select(null); }   // close her card; stay where you are
         return;
       }
       if (k === "edition") { openEdition(); return; }
+      if (STATION[k]) { visit(k); return; }
       const beat = WALK && k && document.getElementById(`walk-${k === "table" ? "wells" : k}`);
       if (beat) beat.scrollIntoView({ behavior: still() ? "auto" : "smooth" });
       else if (PLACE && k) {   // walk to her: in place when the page can swap, else a normal page load
@@ -1602,6 +1767,33 @@ async function build() {
     e.preventDefault();
   });
   H.keepView = () => { enterFree(); S.keep = true; };   // closing a card leaves the reader where she is
+  // the menu in the hall: walk up to the thing, then go where it leads (the register opens the newsletter in a new tab,
+  // and the reader stays in the hall). `opened` says a link has already opened it.
+  function visit(k, opened) {
+    const s = STATION[k];
+    if (!s) return;
+    if (s.away && !opened) window.open(s.url, "_blank", "noopener");
+    const yaw = s.yaw + Math.PI * 2 * Math.round((C.yaw - s.yaw) / (Math.PI * 2));   // turn the short way
+    if (FREE()) {
+      if (S.beat && S.beat !== "arrive") { S.keep = true; H.select(null); }   // put away any open card first
+      enterFree();
+      Object.assign(F, { x: s.at[0], y: s.at[1], z: s.at[2], r: s.r });
+    } else {
+      S.opening = performance.now();
+      Object.assign(to, { x: s.at[0], y: s.at[1], z: s.at[2], r: s.r });
+    }
+    drag.yaw = yaw; drag.pitch = s.pitch - BASE.pitch;
+    wake();
+    if (s.away) return;
+    setTimeout(() => {
+      if (k === "archive" && PLACE && H.navigate) H.navigate(s.url); else location.href = s.url;
+    }, still() ? 0 : 950);
+  }
+  H.visit = visit;
+  // a view by numbers (the point looked at, the distance, the turn and the tilt), for links to a view and for testing
+  H.look = v => { if (!FREE()) return; enterFree(); Object.assign(F, { x: v.x, y: v.y, z: v.z, r: v.r }); keepIn(); drag.yaw = v.yaw || 0; drag.pitch = (v.pitch || 0) - BASE.pitch; wake(); };
+  // coming back with the browser's back button restores this page as it was: let the camera go again
+  addEventListener("pageshow", e => { if (e.persisted) { S.opening = 0; wake(); } });
   canvas.addEventListener("pointerleave", e => {
     ptr.inside = false; ptr.x = ptr.y = 0; if (S.beat !== "edition") B.liftTo = 0; if (H.tip) H.tip("");
     if (e.pointerType !== "touch" && !S.pinned) intend(null, 280);
@@ -1638,7 +1830,7 @@ async function build() {
       if (!(WALK && EXPLORE() && S.beat === "edition")) B.liftTo = h === "edition" ? 1 : 0;
       if (h === "edition") wake();
       if (WALK && EXPLORE() && H.tip) {
-        let name = h ? (A[h] ? `${H.agents[h].name}, ${H.agents[h].role}` : { edition: "The edition: open the issue", table: "The edition", door: "The doorway: the Evidence Map", plaque: "How it's made" }[h]) : "";
+        let name = h ? (A[h] ? `${H.agents[h].name}, ${H.agents[h].role}` : { edition: "The edition: open the issue", table: "The edition", door: "The doorway: the Evidence Map", plaque: "How it's made" }[h] || (STATION[h] && STATION[h].tip)) : "";
         // pointing at the object on her desk names it, in her persona's words
         const o = h && ray.intersectObjects(ORDER.map(k => A[k].obj), true)[0];
         let own = o && o.object;
@@ -1655,7 +1847,8 @@ async function build() {
       canvas.classList.toggle("pointing", !!k);
       if (k !== S.hover) {
         S.hover = k;
-        if (k && k !== S.active) { S.pinned = false; intend(k, S.active ? 70 : 120); }
+        if (STATION[k]) clearTimeout(S.timer);   // the menu's things are chosen, not leaned toward
+        else if (k && k !== S.active) { S.pinned = false; intend(k, S.active ? 70 : 120); }
         else if (!k && !S.pinned) intend(null, 280);
         else clearTimeout(S.timer);
       }
@@ -1699,7 +1892,7 @@ async function build() {
       }
       a.turn.rotation.y = a.yaw;
       // the paper figure leans a little toward the camera, like a cut-out turned to the audience
-      a.fig.rotation.y = Math.atan2(camera.position.x - a.x, camera.position.z - FIG_Z) * 0.3;   // a sculpture turned a little toward the visitor
+      a.fig.rotation.y = THREE.MathUtils.clamp(Math.atan2(camera.position.x - a.x, camera.position.z - FIG_Z) * 0.3, -0.2, 0.2);   // never so far that her shoulders reach the table   // a sculpture turned a little toward the visitor
       a.wine.pivot.position.y = a.lift * 0.09;
       a.wine.pivot.rotation.z = -side(k) * a.lift * 0.18;
       a.bubble.material.opacity = a.say;
@@ -1724,7 +1917,7 @@ async function build() {
     B.halo.material.opacity = B.lift * 0.55;
     B.leaves.forEach(h => { h.rotation.z = h.userData.s * (0.09 - B.lift * 0.05 - B.open * 0.12); });   // pages fall open flatter
     if (Math.abs(B.lift - B.liftTo) > 0.002 || Math.abs(B.open - B.openTo) > 0.002) moving = true;
-    if (!calm) furnished.tick(time);
+    if (!calm) { furnished.tick(time); menu.tick(time); }
     hangings.forEach(m => { m.rotation.z = calm ? 0 : Math.sin(time * 0.4 + m.userData.seed) * 0.008; });
     if (composer) {
       const d = doorAt(), fade = WALK && d >= 0 ? THREE.MathUtils.clamp((S.p - d - 0.3) / 0.6, 0, 1) : 0;
@@ -1748,7 +1941,8 @@ async function build() {
   }
   // a new place without a page load: the camera walks from where it is, and the next agent turns to the visitor
   H.goPlace = p => {
-    PLACE = p; S.opening = 0;
+    PLACE = p; S.opening = 0; drag.yaw = 0; drag.pitch = 0;
+    C.yaw = Math.atan2(Math.sin(C.yaw), Math.cos(C.yaw));   // after a visit to the menu's things, turn back the short way
     const k = p.startsWith("agent:") ? p.slice(6) : p === "wells" ? "wells" : null;
     if (k && A[k]) { S.pinned = true; focus(k); at(A[k], 700, () => { A[k].sayTo = 1; }); }
     else relax();

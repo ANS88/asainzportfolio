@@ -878,10 +878,6 @@ html.explore .beat-card { position: relative; }
 .hud-top { position: absolute; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 18px 28px;
   background: linear-gradient(to bottom, color-mix(in oklab, var(--ground) 70%, transparent), transparent); }
 .hud-brand { font: 500 26px/1 var(--display); color: var(--ink); text-decoration: none; }
-.hud-menu { display: flex; align-items: center; gap: 6px 20px; flex-wrap: wrap; justify-content: flex-end; }
-.hud-menu a:not(.cta) { font-weight: 500; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--ink); text-decoration: none; }
-.hud-menu a:not(.cta):hover { text-decoration: underline; text-underline-offset: 4px; }
-.hud-menu .cta { padding: 10px 16px; }
 .hud-bottom { position: absolute; left: 0; right: 0; bottom: 0; display: grid; justify-items: center; gap: 10px; padding: 16px 20px 22px;
   background: linear-gradient(to top, color-mix(in oklab, var(--ground) 75%, transparent), transparent); }
 .hud-row { display: flex; align-items: center; justify-content: center; gap: 8px 16px; flex-wrap: wrap; }
@@ -897,11 +893,15 @@ html.explore.free .beat.arrive { opacity: 0; visibility: hidden; transition: opa
 .hud-things button { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border: 1px solid var(--line); background: color-mix(in oklab, var(--surface) 88%, transparent);
   font: 500 12.5px/1 var(--body); color: var(--ac, var(--ink)); cursor: pointer; }
 .hud-things button .mark { width: 18px; height: 18px; }
+.hud-things .hud-link { display: inline-flex; align-items: center; padding: 7px 12px; border: 1px solid var(--line); background: color-mix(in oklab, var(--surface) 88%, transparent);
+  font: 500 12.5px/1 var(--body); color: var(--ink); text-decoration: none; }
+.hud-things .hud-link:hover, .hud-things button:hover { background: var(--surface); }
+.hud-things .hud-link.sub { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.hud-sep { flex: none; width: 1px; align-self: stretch; margin: 3px 4px; background: var(--line); }
 .hud-things button[aria-pressed="true"] { border-color: var(--ac, var(--ink)); background: var(--surface); box-shadow: inset 0 -2px 0 var(--ac, var(--ink)); }
 .hud-tip { position: fixed; transform: translate(14px, 14px); padding: 6px 10px; background: var(--ink); color: var(--ground); font: 500 12px/1.35 var(--body); pointer-events: none; max-width: 300px; }
 @media (max-width: 760px) {
   .hud-top { padding: 12px 14px; }
-  .hud-menu a:not(.cta) { display: none; }
   .hud-hint { font-size: 14px; text-align: center; }
   .hud.free .hud-hint { display: none; }
   .hud-things { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; width: 100%; padding-bottom: 2px; }
