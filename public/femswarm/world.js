@@ -574,11 +574,11 @@ function scroll(scene, T, view, fonts) {
   const P = view.paper || { issue: view.issue, dates: "", headline: "", top: [] };
   const ROMAN = ["I", "II", "III", "IV", "V"];
   const print = lettered(768, 1359, (g, w, h) => {
-    g.fillStyle = "#F7F1E4"; g.fillRect(0, 0, w, h);
+    g.fillStyle = "#FFFFFF"; g.fillRect(0, 0, w, h);
     let s = 5; const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
     for (let i = 0; i < 5000; i++) { g.fillStyle = `rgba(110,90,60,${rnd() * 0.05})`; g.fillRect(rnd() * w, rnd() * h, 2, 2); }   // the paper's tooth
     const edge = g.createRadialGradient(w / 2, h / 2, h * 0.3, w / 2, h / 2, h * 0.75);
-    edge.addColorStop(0, "rgba(140,110,70,0)"); edge.addColorStop(1, "rgba(140,110,70,.16)");
+    edge.addColorStop(0, "rgba(120,108,96,0)"); edge.addColorStop(1, "rgba(120,108,96,.12)");
     g.fillStyle = edge; g.fillRect(0, 0, w, h);
     const m = 58, ink = "#1D1915", soft = "#5E5244";
     g.fillStyle = ink; g.fillRect(m, 64, w - 2 * m, 3);
@@ -623,8 +623,8 @@ function scroll(scene, T, view, fonts) {
   geo.setAttribute("position", new THREE.BufferAttribute(pos, 3)); geo.setAttribute("uv", new THREE.BufferAttribute(uv, 2)); geo.setIndex(idx);
   const group = new THREE.Group();
   scene.add(group);
-  const front = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: print, color: 0xE2DBCD, roughness: 0.95, envMapIntensity: 0.12 }));   // toned down: the table candle burns right above it
-  const back = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 0xEFE6D3, roughness: 0.9, side: THREE.BackSide, envMapIntensity: 0.3 }));
+  const front = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: print, color: 0xE9E7E3, roughness: 0.95, envMapIntensity: 0.12 }));   // toned down: the table candle burns right above it
+  const back = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 0xF2F0EC, roughness: 0.9, side: THREE.BackSide, envMapIntensity: 0.3 }));
   front.castShadow = back.castShadow = true; front.receiveShadow = true;
   group.add(front, back);
   // the rod it is wound on, with turned knobs; a red ribbon and a paper tag while it is still rolled
@@ -1551,7 +1551,7 @@ async function build() {
     }) : [];
     obj.userData.k = k;
     A[k] = { k, x, fig, chair, panel, neck, turn, headMat, obj, body: bodyMesh, seed: ORDER.indexOf(k) * 1.3, blink: 0, nextBlink: 2 + ORDER.indexOf(k),
-      tex: { rest, listen, awake, blink }, face: "rest", tilt: 0, tiltTo: 0, yaw: 0, yawTo: 0,
+      tex: { rest, listen, awake, blink }, face: "rest", tilt: 0, tiltTo: 0, yaw: 0, yawTo: 0, nod: 0, nodTo: 0,
       fade: 1, wine, lift: 0, liftTo: 0, bubble, say: 0, sayTo: 0, thread, motes, curve, glow: 0, due: [] };
   }));
   const tableHit = new THREE.Mesh(new THREE.BoxGeometry(0.86, 1.5, 1.6), new THREE.MeshBasicMaterial({ visible: false }));
@@ -1768,7 +1768,7 @@ async function build() {
   // exploring: each thing has its own view; the panel sits on the right (below, on a phone)
   const poseFor = b => {
     if (A[b]) return POSE.agent(A[b].x);
-    if (b === "edition") return narrow() ? { x: 0, y: 0.79, z: 0.45, r: 1.45 } : { x: 0.55, y: 0.79, z: 0.04, r: 1.75 };   // looking down on the sheet, left of her card (above it, on a phone)
+    if (b === "edition") return narrow() ? { x: 0, y: 0.78, z: 0.04, r: 1.75 } : { x: 0, y: 0.78, z: 0.04, r: 1.45 };   // straight down on the sheet, which then lifts toward the reader as the broadsheet
     if (b === "door") return POSE.door();
     if (b === "how") return narrow() ? { x: PLAQUE.x + 0.4, y: 1.0, z: PLAQUE.z, r: 3.2 } : { x: PLAQUE.x + 1.2, y: 1.5, z: PLAQUE.z - 0.3, r: 3.4 };
     // the case of editions, face on and close: its top shelf left of the card (above it, on a phone)
@@ -1789,7 +1789,7 @@ async function build() {
     } else {
       relax();
       B.liftTo = b === "edition" ? 1 : 0; B.openTo = b === "edition" ? 1 : 0;   // the edition rolls out; anything else rolls it back up
-      if (b === "edition" && FREE()) drag.pitch = (narrow() ? 0.9 : 0.85) - BASE.pitch;
+      if (b === "edition" && FREE()) { drag.pitch = 1.32 - BASE.pitch; drag.yaw = Math.PI * 2 * Math.round(C.yaw / (Math.PI * 2)); }   // from above, square to the sheet
       if (b === "edition") ORDER.forEach((o, i) => at(A[o], Math.abs(i - 2.5) * 40, () => { setFace(A[o], "listen"); A[o].yawTo = (A[o].x < 0 ? 1 : -1) * 0.14; }));
       if (b === "door") {   // everyone turns toward the doorway, and every find in it lights up
         ORDER.forEach((o, i) => at(A[o], i * 40, () => { setFace(A[o], "listen"); A[o].yawTo = -0.1 * side(o); }));
@@ -2086,7 +2086,12 @@ async function build() {
       const fr = calm ? 40 : a.face === "awake" ? 2.6 : 7, tr = calm ? 40 : 5;   // the smile grows slowly; other changes are quick
       a.fade = Math.min(1, a.fade + dt * fr);
       a.headMat.uniforms.t.value = a.fade < 1 ? a.fade * a.fade * (3 - 2 * a.fade) : 1;
-      a.tilt = damp(a.tilt, a.tiltTo, tr, dt); a.yaw = damp(a.yaw, a.yawTo, tr * 0.9, dt);
+      if (S.active === k && a.face !== "rest") {   // her card is up: she turns her head to look the reader in the eye
+        const dx = camera.position.x - a.x, dz = camera.position.z - FIG_Z, dy = camera.position.y - Y(94);
+        a.yawTo = THREE.MathUtils.clamp(Math.atan2(dx, dz) - a.fig.rotation.y, -0.75, 0.75);
+        a.nodTo = THREE.MathUtils.clamp(-Math.atan2(dy, Math.hypot(dx, dz)), -0.32, 0.28);
+      } else a.nodTo = 0;
+      a.tilt = damp(a.tilt, a.tiltTo, tr, dt); a.yaw = damp(a.yaw, a.yawTo, tr * 0.9, dt); a.nod = damp(a.nod, a.nodTo, tr * 0.8, dt);
       a.lift = damp(a.lift, a.liftTo, calm ? 40 : 4, dt); a.say = damp(a.say, a.sayTo, calm ? 40 : 6, dt);
       a.neck.rotation.z = a.tilt + (calm ? 0 : Math.sin(time * 0.55 + a.seed) * 0.012);   // she is never quite still
       a.body.scale.y = calm ? 1 : 1 + Math.sin(time * 1.15 + a.seed) * 0.006;             // breathing
@@ -2095,13 +2100,13 @@ async function build() {
         if (a.blink > 0) { a.blink -= dt; if (a.blink <= 0) { u.a.value = a.tex[a.face]; u.b.value = a.tex[a.face]; } }
         else if (time > a.nextBlink) { a.blink = 0.13; a.nextBlink = time + 2.5 + H.hash01(`${k}${Math.floor(time)}`) * 4; u.a.value = u.b.value = a.face === "awake" ? a.tex.blink : a.tex.rest; u.t.value = 1; }
       }
-      a.turn.rotation.y = a.yaw;
+      a.turn.rotation.y = a.yaw; a.turn.rotation.x = a.nod;
       // the paper figure leans a little toward the camera, like a cut-out turned to the audience
       a.fig.rotation.y = THREE.MathUtils.clamp(Math.atan2(camera.position.x - a.x, camera.position.z - FIG_Z) * 0.3, -0.2, 0.2);   // never so far that her shoulders reach the table   // a sculpture turned a little toward the visitor
       a.wine.pivot.position.y = a.lift * 0.09;
       a.wine.pivot.rotation.z = -side(k) * a.lift * 0.18;
       a.bubble.material.opacity = a.say;
-      if (a.due.length || a.fade < 1 || Math.abs(a.tilt - a.tiltTo) > 0.001 || Math.abs(a.yaw - a.yawTo) > 0.001 || Math.abs(a.lift - a.liftTo) > 0.002) moving = true;
+      if (a.due.length || a.fade < 1 || Math.abs(a.tilt - a.tiltTo) > 0.001 || Math.abs(a.yaw - a.yawTo) > 0.001 || Math.abs(a.nod - a.nodTo) > 0.001 || Math.abs(a.lift - a.liftTo) > 0.002) moving = true;
       if (!calm && a.obj.userData.tick) a.obj.userData.tick(time);
       a.motes.forEach(s => {
         if (calm) { s.material.opacity = 0; return; }
