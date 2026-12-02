@@ -150,6 +150,20 @@ h2.sec { font: 400 32px/1.12 var(--display); margin: 0 0 14px; text-wrap: balanc
 .hall-art.dragging > canvas { cursor: grabbing; }
 .hall-svg { transition: visibility 0s linear 1.3s; }
 .hall.world .hall-svg { visibility: hidden; }
+/* while the 3D hall is on its way (html.gl), the hall is plain lit stone with a quiet word, never the flat drawing, which
+   shows only if the 3D hall cannot start (world.js then takes gl away) */
+html.gl .hall-svg { visibility: hidden; }
+html.gl .hall-art, html.gl .world-stage { background: radial-gradient(ellipse 80% 70% at 50% 42%, #F4EFE8, #E3DACE); }
+html.gl .hall-art::before { content: "Lighting the hall"; position: absolute; left: 0; right: 0; top: 50%; text-align: center; pointer-events: none;
+  font: 500 11px/1 var(--body); letter-spacing: .32em; text-indent: .32em; text-transform: uppercase; color: rgba(42, 39, 36, .5);
+  animation: hall-wait 2.4s ease-in-out infinite; transition: opacity .6s ease; }
+html.gl .hall-art:has(> canvas.ready)::before { opacity: 0; animation: none; }
+@keyframes hall-wait { 50% { opacity: .4; } }
+html.explore .hall-art::before { left: 44%; }   /* in the open, right of the title card */
+@media (max-width: 760px) { html.explore .hall-art::before { left: 0; top: 30%; } }   /* above the title card, which sits low on a phone */
+.world-stage .hall-art::before { right: 45%; top: 23vh; top: 23svh; }   /* in the window onto the place, left of an agent's card */
+@media (max-width: 760px) { .world-stage .hall-art::before { right: 0; top: 17svh; } }
+@media (prefers-reduced-motion: reduce) { html.gl .hall-art::before { animation: none; } }
 .hall:not(.world) .only-3d { display: none; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .hall-svg { display: block; width: 100%; height: auto; }
@@ -1086,6 +1100,7 @@ html.explore.free .beat.arrive .beat-card::before, html.explore.free .beat.arriv
   .beat.arrive .beat-card { --rule: linear-gradient(transparent, transparent); }
 }
 </style>
+<script>(() => { try { if (document.createElement("canvas").getContext("webgl2")) document.documentElement.classList.add("gl"); } catch (e) {} })();</script>
 <script type="importmap">{"imports": {"three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
 <body class="in-world">
