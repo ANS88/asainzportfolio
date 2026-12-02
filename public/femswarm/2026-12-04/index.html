@@ -869,7 +869,7 @@ html.explore .walk-beats { position: absolute; inset: 0; margin: 0; pointer-even
 html.explore .walk-beats::after { display: none; }
 html.explore .beat { display: none; position: absolute; min-height: 0; padding: 0; }
 html.explore .beat.on { display: flex; }
-html.explore .beat:not(.arrive) { top: 28px; right: 24px; bottom: 132px; align-items: flex-start; }
+html.explore .beat:not(.arrive) { top: 28px; right: 24px; bottom: 132px; align-items: center; }   /* her card at the middle of the right side */
 html.explore .beat .beat-card, html.explore main > section.panelled { opacity: 1; transform: none; max-height: 100%; overflow: auto; }
 html.explore .beat.arrive { left: 32px; top: 28px; align-items: flex-start; }
 html.explore main > section:not(.walk) { display: none; position: fixed; z-index: 4; top: 28px; right: 24px; bottom: 132px; width: min(680px, calc(100vw - 48px));
@@ -954,21 +954,59 @@ body.in-world header.site.bare { background: none; backdrop-filter: none; -webki
 .shelf-all { font-weight: 500; font-size: 11.5px; letter-spacing: .14em; text-transform: uppercase; color: inherit; text-underline-offset: 3px; }
 /* a soft shadow under each piece, cast by the card's own outline onto the hall */
 .beat.on, .alcove { filter: drop-shadow(0 16px 18px rgba(70, 48, 24, .2)); }
+/* a piece of paper slides in from the right at the middle of the screen, turning a little on its left edge as it comes and
+   settling with a small overshoot; as it lands, two blank leaves lying on it turn over to the left, one after the
+   other, like flipping through to the page that is open. Leaving, it slides back out to the right. The title card on
+   the left does the same from the left. */
 @keyframes paper-in {
-  0% { transform: perspective(1500px) rotateY(-96deg) rotate(var(--tilt, 0deg)); filter: brightness(.68); }
-  68% { transform: perspective(1500px) rotateY(7deg) rotate(var(--tilt, 0deg)); filter: brightness(1.03); }
-  100% { transform: perspective(1500px) rotateY(0deg) rotate(var(--tilt, 0deg)); filter: none; }
+  0% { transform: perspective(1600px) translateX(min(118%, 72vw)) rotateY(-34deg) rotate(calc(var(--tilt, 0deg) + 4deg)); opacity: 0; }
+  14% { opacity: 1; }
+  64% { transform: perspective(1600px) translateX(-1.6%) rotateY(4deg) rotate(calc(var(--tilt, 0deg) - .7deg)); }
+  84% { transform: perspective(1600px) translateX(.4%) rotateY(-1.2deg) rotate(var(--tilt, 0deg)); }
+  100% { transform: perspective(1600px) translateX(0) rotateY(0deg) rotate(var(--tilt, 0deg)); opacity: 1; }
 }
 @keyframes paper-out {
-  from { transform: perspective(1500px) rotateY(0deg) rotate(var(--tilt, 0deg)); filter: none; }
-  to { transform: perspective(1500px) rotateY(96deg) rotate(var(--tilt, 0deg)); filter: brightness(.68); }
+  from { transform: perspective(1600px) translateX(0) rotateY(0deg) rotate(var(--tilt, 0deg)); opacity: 1; }
+  to { transform: perspective(1600px) translateX(min(118%, 72vw)) rotateY(-26deg) rotate(calc(var(--tilt, 0deg) + 3deg)); opacity: 0; }
 }
-html.explore .beat.flip-in .beat-card, html.explore main > section.flip-in, .alcove-card { animation: paper-in .52s cubic-bezier(.2, .75, .25, 1) both; }
-html.explore .beat.flip-in.after .beat-card, html.explore main > section.flip-in.after { animation-delay: .17s; }   /* the next piece turns over as the last one goes */
-html.explore .beat.flip-out .beat-card, html.explore main > section.flip-out { animation: paper-out .24s cubic-bezier(.5, 0, .75, .4) both; pointer-events: none; }
-html.explore.free .beat.arrive .beat-card { animation: paper-out .26s cubic-bezier(.5, 0, .75, .4) both; pointer-events: none; }   /* the title turns away while she explores */
+@keyframes paper-in-left {
+  0% { transform: perspective(1600px) translateX(max(-118%, -72vw)) rotateY(34deg) rotate(calc(var(--tilt, 0deg) - 4deg)); opacity: 0; }
+  14% { opacity: 1; }
+  64% { transform: perspective(1600px) translateX(1.6%) rotateY(-4deg) rotate(calc(var(--tilt, 0deg) + .7deg)); }
+  84% { transform: perspective(1600px) translateX(-.4%) rotateY(1.2deg) rotate(var(--tilt, 0deg)); }
+  100% { transform: perspective(1600px) translateX(0) rotateY(0deg) rotate(var(--tilt, 0deg)); opacity: 1; }
+}
+@keyframes paper-out-left {
+  from { transform: perspective(1600px) translateX(0) rotateY(0deg) rotate(var(--tilt, 0deg)); opacity: 1; }
+  to { transform: perspective(1600px) translateX(max(-118%, -72vw)) rotateY(26deg) rotate(calc(var(--tilt, 0deg) - 3deg)); opacity: 0; }
+}
+@keyframes leaf {   /* a blank leaf turns over to the left, showing the page beneath */
+  0% { transform: perspective(1100px) rotateY(0deg); filter: brightness(1); }
+  100% { transform: perspective(1100px) rotateY(-178deg); filter: brightness(.8); }
+}
+html.explore .beat.flip-in .beat-card, html.explore main > section.flip-in, .alcove-card {
+  transform-origin: left center; animation: paper-in .62s cubic-bezier(.16, .84, .3, 1) var(--d, 0s) both;
+}
+html.explore .beat.flip-in.after, html.explore main > section.flip-in.after { --d: .14s; }   /* the next piece comes in as the last one goes */
+html.explore .beat.flip-out .beat-card, html.explore main > section.flip-out {
+  transform-origin: left center; animation: paper-out .3s cubic-bezier(.5, 0, .75, .4) both; pointer-events: none;
+}
+html.explore .beat.arrive.flip-in .beat-card { animation-name: paper-in-left; }
+html.explore.free .beat.arrive .beat-card { animation: paper-out-left .3s cubic-bezier(.5, 0, .75, .4) both; pointer-events: none; }   /* the title slides away while she explores */
+.alcove-card { position: relative; }
+html.explore .beat.flip-in .beat-card::before, html.explore .beat.flip-in .beat-card::after,
+html.explore main > section.flip-in::before, html.explore main > section.flip-in::after, .alcove-card::before, .alcove-card::after {
+  content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none;
+  background: linear-gradient(90deg, rgba(var(--fox), .07), transparent 18%), var(--paper-bg);
+  box-shadow: inset 0 0 30px rgba(var(--fox), .12);
+  transform-origin: left center; backface-visibility: hidden;
+  animation: leaf .34s cubic-bezier(.45, .05, .3, 1) calc(var(--d, 0s) + .34s) both;
+}
+html.explore .beat.flip-in .beat-card::before, html.explore main > section.flip-in::before, .alcove-card::before { animation-delay: calc(var(--d, 0s) + .45s); }   /* the leaf beneath turns just after */
+html.explore.free .beat.arrive .beat-card::before, html.explore.free .beat.arrive .beat-card::after { content: none; }
 @media (prefers-reduced-motion: reduce) {
   .beat-card, html.explore main > section, .alcove-card { animation: none !important; }
+  .beat-card::before, .beat-card::after, html.explore main > section::before, html.explore main > section::after, .alcove-card::before, .alcove-card::after { content: none !important; }
 }
 @media (max-width: 760px) {   /* on a phone the printed rule sits closer to the edge, and the card's first line clears it */
   .beat-card { padding-top: 24px; --rule: linear-gradient(var(--ac, var(--ink)), var(--ac, var(--ink))) 16px 10px / calc(100% - 32px) 3px no-repeat; }

@@ -43,8 +43,14 @@ const TOP = TABLE_Y + 185 * U;   // world height of the portrait's top edge: the
 const FACE = {                   // the three faces each agent can show, as styles for her head drawing
   rest: ".pf-open,.pf-smile,.pf-blush{opacity:0}",
   listen: ".pf-shut,.pf-smile,.pf-blush{opacity:0}",
-  awake: ".pf-shut,.pf-rest{opacity:0}.pf-blush{opacity:.28}.pf-brow{transform:translateY(-1.4px)}",
+  // happy, while the reader reads her card: a wider smile, warm cheeks, lifted brows, and eyes narrowed by the smile
+  awake: ".pf-shut,.pf-rest{opacity:0}.pf-blush{opacity:.62}.pf-brow{transform:translateY(-2.6px)}"
+    + ".pf-smile{transform-box:fill-box;transform-origin:center;transform:scale(1.5,1.7)}"
+    + ".pf-open,.pf-look{transform-box:fill-box;transform-origin:center;transform:scaleY(.8)}",
 };
+// a blink while she smiles: eyes closed, the smile and the warm cheeks kept, so happiness does not flicker to neutral
+FACE.happyBlink = ".pf-open,.pf-look,.pf-rest{opacity:0}.pf-blush{opacity:.62}.pf-brow{transform:translateY(-2.6px)}"
+  + ".pf-smile{transform-box:fill-box;transform-origin:center;transform:scale(1.5,1.7)}";
 const rad = d => d * Math.PI / 180;
 const damp = (v, to, rate, dt) => to + (v - to) * Math.exp(-rate * dt);   // ease toward a target; interruptible at any point
 const side = k => (SEAT[k] < 0 ? -1 : 1);
@@ -1480,7 +1486,7 @@ async function build() {
   await Promise.all(ORDER.map(async k => {
     const a = H.agents[k], t = a.layers.tones, x = SEAT[k], d = side(k);
     // her face: the drawn features (eyes, brows, mouth, spectacles), in each of her three expressions, painted on a sculpted head
-    const [rest, listen, awake] = await Promise.all([FACE.rest, FACE.listen, FACE.awake].map(f => raster(a.layers.features, scale * 2.2, f)));
+    const [rest, listen, awake, blink] = await Promise.all([FACE.rest, FACE.listen, FACE.awake, FACE.happyBlink].map(f => raster(a.layers.features, scale * 2.2, f)));
     // her chair: a tall arched back in her colour
     const chairShape = new THREE.Shape();
     chairShape.moveTo(-0.46, 0); chairShape.lineTo(-0.46, 1.0); chairShape.absarc(0, 1.0, 0.46, Math.PI, 0, true); chairShape.lineTo(0.46, 0); chairShape.closePath();
@@ -1545,7 +1551,7 @@ async function build() {
     }) : [];
     obj.userData.k = k;
     A[k] = { k, x, fig, chair, panel, neck, turn, headMat, obj, body: bodyMesh, seed: ORDER.indexOf(k) * 1.3, blink: 0, nextBlink: 2 + ORDER.indexOf(k),
-      tex: { rest, listen, awake }, face: "rest", tilt: 0, tiltTo: 0, yaw: 0, yawTo: 0,
+      tex: { rest, listen, awake, blink }, face: "rest", tilt: 0, tiltTo: 0, yaw: 0, yawTo: 0,
       fade: 1, wine, lift: 0, liftTo: 0, bubble, say: 0, sayTo: 0, thread, motes, curve, glow: 0, due: [] };
   }));
   const tableHit = new THREE.Mesh(new THREE.BoxGeometry(0.86, 1.5, 1.6), new THREE.MeshBasicMaterial({ visible: false }));
@@ -1687,7 +1693,10 @@ async function build() {
       const delay = k === "table" ? Math.abs(i - 2.5) * 40 : Math.abs(i - ki) * 55;   // the turn ripples out from her
       at(a, delay, () => {
         if (k === "table") { const dir = a.x < 0 ? 1 : -1; setFace(a, "listen"); a.tiltTo = -rad(4) * dir; a.yawTo = 0.13 * dir; a.liftTo = 1; }
-        else if (o === k) { setFace(a, "awake"); a.tiltTo = -rad(TILT[o]); a.yawTo = 0; a.liftTo = 1; }
+        else if (o === k) {   // she looks up at the reader, then, as her card is read, her face eases into a smile
+          setFace(a, "listen"); a.tiltTo = -rad(TILT[o]); a.yawTo = 0; a.liftTo = 1;
+          at(a, still() ? 0 : 700, () => { if (S.active === o) setFace(a, "awake"); });
+        }
         else { const dir = Math.sign(A[k].x - a.x); setFace(a, "listen"); a.tiltTo = -rad(5) * dir; a.yawTo = 0.15 * dir; a.liftTo = 0; }
         a.sayTo = 0;
       });
@@ -1974,6 +1983,7 @@ async function build() {
   }
   H.unshelveIssue = n => { const i = menu.shelf.vols.findIndex(v => v.n === n); if (i < 0) return false; unshelve(`vol:${i}`); return true; };
   H.visit = visit;
+  H.faces = () => Object.fromEntries(ORDER.map(k => [k, A[k].face]));   // which face each shows, for tests
   H.unshelve = i => unshelve(`vol:${i}`);   // for links to one issue's volume, and for testing
   // a view by numbers (the point looked at, the distance, the turn and the tilt), for links to a view and for testing
   H.look = v => { if (!FREE()) return; enterFree(); Object.assign(F, { x: v.x, y: v.y, z: v.z, r: v.r }); keepIn(); drag.yaw = v.yaw || 0; drag.pitch = (v.pitch || 0) - BASE.pitch; wake(); };
@@ -2068,8 +2078,12 @@ async function build() {
       || Math.abs(C.pitch - BASE.pitch - drag.pitch + lookY * 0.025) > 0.0005;
     ORDER.forEach(k => {
       const a = A[k];
-      a.due = a.due.filter(([t, fn]) => (t <= now ? (fn(), false) : true));
-      const fr = calm ? 40 : 7, tr = calm ? 40 : 5;
+      if (a.due.length) {   // what is due runs now; anything it schedules joins the list for later frames
+        const ready = a.due.filter(([t]) => t <= now);
+        a.due = a.due.filter(([t]) => t > now);
+        ready.forEach(([, fn]) => fn());
+      }
+      const fr = calm ? 40 : a.face === "awake" ? 2.6 : 7, tr = calm ? 40 : 5;   // the smile grows slowly; other changes are quick
       a.fade = Math.min(1, a.fade + dt * fr);
       a.headMat.uniforms.t.value = a.fade < 1 ? a.fade * a.fade * (3 - 2 * a.fade) : 1;
       a.tilt = damp(a.tilt, a.tiltTo, tr, dt); a.yaw = damp(a.yaw, a.yawTo, tr * 0.9, dt);
@@ -2079,7 +2093,7 @@ async function build() {
       if (!calm && a.face !== "rest" && a.fade >= 1) {                                    // blinking, now and then
         const u = a.headMat.uniforms;
         if (a.blink > 0) { a.blink -= dt; if (a.blink <= 0) { u.a.value = a.tex[a.face]; u.b.value = a.tex[a.face]; } }
-        else if (time > a.nextBlink) { a.blink = 0.13; a.nextBlink = time + 2.5 + H.hash01(`${k}${Math.floor(time)}`) * 4; u.a.value = u.b.value = a.tex.rest; u.t.value = 1; }
+        else if (time > a.nextBlink) { a.blink = 0.13; a.nextBlink = time + 2.5 + H.hash01(`${k}${Math.floor(time)}`) * 4; u.a.value = u.b.value = a.face === "awake" ? a.tex.blink : a.tex.rest; u.t.value = 1; }
       }
       a.turn.rotation.y = a.yaw;
       // the paper figure leans a little toward the camera, like a cut-out turned to the audience
