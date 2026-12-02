@@ -1010,7 +1010,7 @@ const PLAQUE = { x: -3.9, z: 3.2 };
    doorway is the Evidence Map. Each has a hit box; choosing one walks the camera up to it, then goes there. ---------- */
 const SUBSCRIBE = "https://womenshealthcomputed.substack.com";
 const STATION = {
-  archive: { url: "/femswarm/editions", at: [NAVE - 0.55, 0.7, 1.25], yaw: -Math.PI / 2, r: 2.0, pitch: 0.16, tip: "All editions: every issue, bound" },
+  archive: { url: "/femswarm/editions", at: [NAVE - 0.55, 0.7, 1.25], yaw: -Math.PI / 2, r: 2.0, pitch: 0.16, tip: "All editions: open the case, or point at a volume" },
   clock: { url: "/femswarm/newsroom", at: [-4.3, 1.45, -0.85], yaw: 0.65, r: 2.4, pitch: 0.04, tip: "The newsroom: the week, told by the clock" },
   register: { url: SUBSCRIBE, at: [4.2, 1.05, -0.9], yaw: -0.6, r: 1.35, pitch: 0.55, away: true, tip: "Subscribe: sign the register for Women's Health, Computed" },
 };
@@ -1093,7 +1093,7 @@ function stations(scene, shadows, view, fonts) {
       door.to = k === "archive" || String(k).startsWith("vol:") ? 0.22 : 0;
       vols.forEach((v, i) => { v.outTo = k === `vol:${i}` ? 0.045 : 0; });
     },
-    choose(k) {
+    choose(k, stay) {
       chosen = true; door.to = 1.75;
       const now = performance.now();
       vols.forEach((v, i) => {
@@ -1103,6 +1103,13 @@ function stations(scene, shadows, view, fonts) {
       });
     },
     reset() { chosen = false; door.to = 0; vols.forEach(v => { v.at = 0; v.outTo = v.showTo = 0; }); },
+    nearest(point) {
+      const p = press.worldToLocal(point.clone());
+      if (p.y < 0.78 || p.y > 1.12 || !vols.length) return -1;
+      let best = -1, d = 0.06;   // within 6 cm of a volume's middle
+      vols.forEach((v, i) => { const dx = Math.abs(p.x - v.bx); if (dx < d) { d = dx; best = i; } });
+      return best;
+    },
     where(i) {   // where a volume will be held up to the reader, in the hall
       const v = vols[i];
       return press.localToWorld(new THREE.Vector3(v.bx, v.by + 0.16, v.bz + 0.3));
@@ -1755,12 +1762,18 @@ async function build() {
     if (b === "edition") return narrow() ? { x: 0, y: 0.79, z: 0.45, r: 1.45 } : { x: 0.55, y: 0.79, z: 0.04, r: 1.75 };   // looking down on the sheet, left of her card (above it, on a phone)
     if (b === "door") return POSE.door();
     if (b === "how") return narrow() ? { x: PLAQUE.x + 0.4, y: 1.0, z: PLAQUE.z, r: 3.2 } : { x: PLAQUE.x + 1.2, y: 1.5, z: PLAQUE.z - 0.3, r: 3.4 };
+    // the case of editions, face on and close: its top shelf left of the card (above it, on a phone)
+    if (b === "archive") return narrow() ? { x: NAVE - 0.26, y: 0.62, z: 0.96, r: 1.35 } : { x: NAVE - 0.26, y: 0.9, z: 1.62, r: 1.7 };
     return POSE.arrive();
   };
   function walkTo(b) {
     if (!b || b === S.beat) return;
     S.beat = b;
     clearTimeout(S.timer);
+    if (b === "archive") {   // the case opens and stays open, its volumes forward, until she chooses one or leaves
+      menu.shelf.choose("archive", true);
+      if (FREE()) { drag.yaw = -Math.PI / 2 + Math.PI * 2 * Math.round((C.yaw + Math.PI / 2) / (Math.PI * 2)); drag.pitch = (narrow() ? 0.02 : 0.1) - BASE.pitch; }
+    } else if (!S.shelving) menu.shelf.reset();
     if (A[b]) {
       S.pinned = true; focus(b);
       at(A[b], 420, () => { A[b].sayTo = 1; });   // she starts to speak once she has turned
@@ -1815,7 +1828,9 @@ async function build() {
     const k = hit ? keyOf(hit.object) : null;
     if (k !== "archive") return k;
     const vol = ray.intersectObjects(menu.shelf.vols.map(v => v.mesh), false)[0];   // a volume behind the press's glass
-    return vol ? vol.object.userData.k : k;
+    if (vol) return vol.object.userData.k;
+    const near = menu.shelf.nearest(hit.point);   // anywhere along the top shelf is the volume nearest the pointer
+    return near >= 0 ? `vol:${near}` : k;
   };
   const setPtr = e => {
     ptr.cx = e.clientX; ptr.cy = e.clientY;
@@ -1923,6 +1938,7 @@ async function build() {
   function visit(k, opened) {
     const s = STATION[k];
     if (!s) return;
+    if (k === "archive" && FREE() && H.select) { H.select("archive"); return; }   // exploring: walk up to the open case
     if (s.away && !opened) window.open(s.url, "_blank", "noopener");
     const yaw = s.yaw + Math.PI * 2 * Math.round((C.yaw - s.yaw) / (Math.PI * 2));   // turn the short way
     if (FREE()) {
@@ -1946,16 +1962,17 @@ async function build() {
   function unshelve(k) {
     const i = +k.slice(4), v = menu.shelf.vols[i];
     if (!v) return;
-    menu.shelf.choose(k);
     const p = menu.shelf.where(i), yaw = -Math.PI / 2 + Math.PI * 2 * Math.round((C.yaw + Math.PI / 2) / (Math.PI * 2));
     if (FREE()) {
-      if (S.beat && S.beat !== "arrive") { S.keep = true; H.select(null); }
+      if (S.beat && S.beat !== "arrive") { S.keep = true; S.shelving = true; H.select(null); S.shelving = false; }   // the card turns away; the case stays open
       enterFree(); Object.assign(F, { x: p.x, y: p.y, z: p.z, r: 0.95 });
     } else { S.opening = performance.now(); Object.assign(to, { x: p.x, y: p.y, z: p.z, r: 0.95 }); }
+    menu.shelf.choose(k);
     drag.yaw = yaw; drag.pitch = 0.1 - BASE.pitch;
     wake();
     setTimeout(() => { if (PLACE && H.navigate) H.navigate(v.href); else location.href = v.href; }, still() ? 0 : 1600);
   }
+  H.unshelveIssue = n => { const i = menu.shelf.vols.findIndex(v => v.n === n); if (i < 0) return false; unshelve(`vol:${i}`); return true; };
   H.visit = visit;
   H.unshelve = i => unshelve(`vol:${i}`);   // for links to one issue's volume, and for testing
   // a view by numbers (the point looked at, the distance, the turn and the tilt), for links to a view and for testing
