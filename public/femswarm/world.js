@@ -7,8 +7,10 @@
 let THREE, POST = null;   // three.js and its post-processing passes, from the page's import map (jsDelivr, r160)
 const PASSES = ["EffectComposer", "RenderPass", "UnrealBloomPass", "ShaderPass", "OutputPass"];
 let RoomEnvironment = null;   // a soft studio environment, so the busts have gentle reflections and fill
+let MERGE = null;   // BufferGeometryUtils.mergeGeometries: the hall's still things are drawn as a few meshes (bake)
 async function load() {
   THREE = await import("three");
+  try { MERGE = (await import("three/addons/utils/BufferGeometryUtils.js")).mergeGeometries; } catch (e) { MERGE = null; }
   try {   // the glow and the film grade are a finish; the hall works without them
     const mods = await Promise.all(PASSES.map(n => import(`three/addons/postprocessing/${n}.js`)));
     POST = Object.fromEntries(PASSES.map((n, i) => [n, mods[i][n]]));
@@ -728,7 +730,7 @@ const clay = c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.62, me
 const fabric = c => new THREE.MeshPhysicalMaterial({ color: c, roughness: 0.92, sheen: 0.8, sheenRoughness: 0.6,
   sheenColor: new THREE.Color(c).lerp(new THREE.Color(0xFFFFFF), 0.45), envMapIntensity: 0.35 });
 const glaze = c => new THREE.MeshPhysicalMaterial({ color: c, roughness: 0.42, clearcoat: 0.35, clearcoatRoughness: 0.45, envMapIntensity: 0.7 });
-const ellipsoid = (sx, sy, sz, mat, seg = 56) => { const m = new THREE.Mesh(new THREE.SphereGeometry(1, seg, Math.round(seg * 0.7)), mat); m.scale.set(sx, sy, sz); return m; };
+const ellipsoid = (sx, sy, sz, mat, seg = 40) => { const m = new THREE.Mesh(new THREE.SphereGeometry(1, seg, Math.round(seg * 0.7)), mat); m.scale.set(sx, sy, sz); return m; };
 
 // the head, sculpted from one sphere: a fuller cranium, a jaw that narrows to the chin, a softly flattened face,
 // cheeks, and a nose grown out of it, so the light runs over it in one smooth surface
@@ -816,7 +818,7 @@ function bust(k, c, faceTex) {
   faceMesh.renderOrder = 2;
   head.add(faceMesh);
   const cap = (theta, tilt, s = 1.12, side = 0) => {   // hair over the crown: a cap of the sphere, tipped back so the hairline sits high in front
-    const m = new THREE.Mesh(new THREE.SphereGeometry(1, 72, 40, 0, Math.PI * 2, 0, theta), hair);
+    const m = new THREE.Mesh(new THREE.SphereGeometry(1, 56, 32, 0, Math.PI * 2, 0, theta), hair);
     m.scale.set(HEAD.rx * s, HEAD.ry * s, HEAD.rz * s * 1.02); m.rotation.set(-tilt, 0, side); m.position.y = 0.006; head.add(m); return m;
   };
   const ball = (px, py, r, z, mat = hair) => { const m = ellipsoid(r * U, r * U, r * U, mat, 20); m.position.set((px - 100) * U, (94 - py) * U, z); head.add(m); return m; };
@@ -955,7 +957,7 @@ function furnish(scene, T, shadows) {
   const desk = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.04, 0.46), wood); desk.position.y = 1.12; desk.rotation.x = -0.35; lect.add(desk);
   const leaves = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.035, 0.4), std(0xF3ECDD, { roughness: 0.9 })); leaves.position.set(0, 1.16, 0.006); leaves.rotation.x = -0.35; lect.add(leaves);
 
-  return { flames, tick: time => { sphere.rotation.y = time * 0.05; } };
+  return { flames, live: [sphere], tick: time => { sphere.rotation.y = time * 0.05; } };
 }
 
 /* ---------- behind the agents: a stone arcade framing the far hall, a long sideboard with lamps, books, and
@@ -1219,7 +1221,8 @@ function stations(scene, shadows, view, fonts) {
   mesh(new THREE.ShapeGeometry(vane, 12), new THREE.MeshStandardMaterial({ color: 0xF4EFE6, roughness: 0.8, side: THREE.DoubleSide }), 0, 0, 0, quill);
   hitBox("register", 0.8, 1.4, 0.7, 0, 0.7, 0, stand);
 
-  return { hits, shelf: shelfApi, tick: time => { pendulum.rotation.z = Math.sin(time * Math.PI) * 0.07; if (Math.floor(time) !== Math.floor(time - 0.05)) setHands(); }, setHands };
+  const live = [...doors.map(d => d.pivot), ...vols.map(v => v.g), hourHand, minuteHand, pendulum];   // never baked: they move
+  return { hits, live, shelf: shelfApi, tick: time => { pendulum.rotation.z = Math.sin(time * Math.PI) * 0.07; if (Math.floor(time) !== Math.floor(time - 0.05)) setHands(); }, setHands };
 }
 
 function plaque(scene) {
@@ -1302,13 +1305,109 @@ function banners(scene) {
   return out;
 }
 
+/* ---------- baking: the hall's still things, drawn as a few meshes ----------
+   The room is some 700 meshes, and each costs the browser a draw call every frame. Most never move: the walls,
+   the arcade, the bookcases, the chairs' seats. Those that are opaque and look alike (the same material settings)
+   are merged into one mesh each, in world space, so hundreds of draw calls become about a hundred. Anything that
+   moves, can be pointed at, or is see-through is left as it is: `keep` names those (with everything under them). */
+const LOOK = ["type", "roughness", "metalness", "envMapIntensity", "emissiveIntensity", "side", "flatShading", "vertexColors", "alphaTest", "opacity",
+  "depthWrite", "depthTest", "toneMapped", "fog", "wireframe", "polygonOffset", "polygonOffsetFactor", "polygonOffsetUnits", "blending", "dithering",
+  "clearcoat", "clearcoatRoughness", "sheen", "sheenRoughness", "transmission", "ior", "specularIntensity", "reflectivity", "aoMapIntensity", "lightMapIntensity"];
+const MAPS = ["map", "normalMap", "roughnessMap", "metalnessMap", "emissiveMap", "alphaMap", "aoMap", "bumpMap", "lightMap", "envMap", "specularMap", "displacementMap"];
+const lookOf = m => JSON.stringify([LOOK.map(p => m[p]), MAPS.map(p => m[p] ? m[p].uuid : 0),
+  ["color", "emissive", "sheenColor", "specularColor"].map(p => (m[p] && m[p].isColor ? m[p].getHex() : 0))]);
+function bake(scene, keep) {
+  if (!MERGE) return 0;
+  scene.updateMatrixWorld(true);
+  const held = new Set();
+  keep.forEach(o => o && o.traverse(q => held.add(q)));
+  const groups = new Map();
+  scene.traverse(o => {
+    if (!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || held.has(o) || o.renderOrder) return;
+    let shown = o.visible;
+    for (let q = o.parent; q; q = q.parent) shown = shown && q.visible;
+    const m = o.material, g = o.geometry;
+    if (!shown || Array.isArray(m) || !m || m.isShaderMaterial || m.transparent || m.visible === false) return;
+    if (m.onBeforeCompile !== THREE.Material.prototype.onBeforeCompile || g.morphAttributes.position || !g.attributes.normal) return;
+    if (o.matrixWorld.determinant() <= 0) return;   // a mirrored mesh would turn inside out once baked
+    const uv = MAPS.some(p => m[p] && p !== "envMap");
+    if (uv && !g.attributes.uv) return;
+    const key = `${lookOf(m)}|${o.castShadow}|${o.receiveShadow}|${uv}`;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(o);
+  });
+  let merged = 0;
+  groups.forEach(list => {
+    if (list.length < 2) return;
+    const uv = list[0].geometry.attributes.uv && MAPS.some(p => list[0].material[p] && p !== "envMap");
+    const flat = list.some(o => !o.geometry.index);
+    const geos = list.map(o => {
+      let g = o.geometry.clone();
+      Object.keys(g.attributes).forEach(n => { if (!(n === "position" || n === "normal" || (uv && n === "uv"))) g.deleteAttribute(n); });
+      g.clearGroups();
+      if (flat && g.index) g = g.toNonIndexed();
+      return g.applyMatrix4(o.matrixWorld);
+    });
+    const one = MERGE(geos, false);
+    geos.forEach(g => g.dispose());
+    if (!one) return;
+    const mesh = new THREE.Mesh(one, list[0].material);
+    mesh.castShadow = list[0].castShadow; mesh.receiveShadow = list[0].receiveShadow;
+    mesh.matrixAutoUpdate = false;
+    scene.add(mesh);
+    list.forEach(o => o.removeFromParent());
+    merged += list.length - 1;
+  });
+  return merged;
+}
+
+// the same inside something that moves as a whole (a seated figure): parts that sit still on the same parent and share
+// a material (her pearls, the pieces of her hair) become one mesh on that parent, so she still turns and is still named
+function bakeLocal(root, skip) {
+  if (!MERGE) return;
+  root.updateMatrixWorld(true);
+  const parents = [];
+  root.traverse(o => { if (o.children.length) parents.push(o); });
+  parents.forEach(p => {
+    const byMat = new Map();
+    p.children.forEach(o => {
+      const m = o.material, g = o.geometry;
+      if (!o.isMesh || o.isInstancedMesh || skip.has(o) || o.children.length || o.renderOrder || !o.visible) return;
+      if (!m || Array.isArray(m) || m.isShaderMaterial || m.transparent || !g.attributes.normal || g.morphAttributes.position || o.matrix.determinant() <= 0) return;
+      if (!byMat.has(m)) byMat.set(m, []);
+      byMat.get(m).push(o);
+    });
+    byMat.forEach((list, m) => {
+      if (list.length < 2) return;
+      const uv = !!m.map && list.every(o => o.geometry.attributes.uv), flat = list.some(o => !o.geometry.index);
+      const geos = list.map(o => {
+        let g = o.geometry.clone();
+        Object.keys(g.attributes).forEach(n => { if (!(n === "position" || n === "normal" || (uv && n === "uv"))) g.deleteAttribute(n); });
+        g.clearGroups();
+        if (flat && g.index) g = g.toNonIndexed();
+        return g.applyMatrix4(o.matrix);
+      });
+      const one = MERGE(geos, false);
+      geos.forEach(g => g.dispose());
+      if (!one) return;
+      const mesh = new THREE.Mesh(one, m);
+      mesh.castShadow = list[0].castShadow; mesh.receiveShadow = list[0].receiveShadow;
+      list.forEach(o => o.removeFromParent());
+      p.add(mesh);
+    });
+  });
+}
+
 /* ---------- the build ---------- */
 async function build() {
   const view = H.view();
   const narrow = () => art.clientWidth < 640;
   const shadows = !narrow();
-  const dpr = Math.min(window.devicePixelRatio || 1, narrow() ? 1.5 : 1.75);
-  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: "high-performance" });
+  // resolution: at most 1.5 device pixels per CSS pixel (the film grain and glow hide the difference), lowered further
+  // while the hall runs if this machine cannot keep up (see `quality` below)
+  const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+  // the composer's multisampled target already smooths the edges; antialiasing the canvas as well would only cost
+  const renderer = new THREE.WebGLRenderer({ antialias: !POST, alpha: false, powerPreference: "high-performance" });
   renderer.setPixelRatio(dpr);
   renderer.shadowMap.enabled = shadows;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -1490,7 +1589,7 @@ async function build() {
     // her chair: a tall arched back in her colour
     const chairShape = new THREE.Shape();
     chairShape.moveTo(-0.46, 0); chairShape.lineTo(-0.46, 1.0); chairShape.absarc(0, 1.0, 0.46, Math.PI, 0, true); chairShape.lineTo(0.46, 0); chairShape.closePath();
-    const chair = new THREE.Mesh(new THREE.ExtrudeGeometry(chairShape, { depth: 0.08, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.02, bevelSegments: 4, curveSegments: 48 }),
+    const chair = new THREE.Mesh(new THREE.ExtrudeGeometry(chairShape, { depth: 0.08, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.02, bevelSegments: 3, curveSegments: 32 }),
       new THREE.MeshStandardMaterial({ color: 0x7A5C44, roughness: 0.45, envMapIntensity: 0.6 }));   // dark carved wood
     chair.position.set(x, 0.52, FIG_Z - 0.48);
     chair.castShadow = chair.receiveShadow = shadows;
@@ -1501,7 +1600,7 @@ async function build() {
       part.position.set(x + lx, ly, FIG_Z + lz); part.castShadow = part.receiveShadow = shadows; part.userData.k = k; scene.add(part);
     });
     chair.userData.k = k;
-    const panel = new THREE.Mesh(new THREE.ExtrudeGeometry(chairShape, { depth: 0.02, bevelEnabled: true, bevelThickness: 0.025, bevelSize: 0.03, bevelSegments: 6, curveSegments: 48 }),
+    const panel = new THREE.Mesh(new THREE.ExtrudeGeometry(chairShape, { depth: 0.02, bevelEnabled: true, bevelThickness: 0.025, bevelSize: 0.03, bevelSegments: 4, curveSegments: 32 }),
       new THREE.MeshPhysicalMaterial({ color: t.t3, roughness: 0.9, sheen: 1, sheenRoughness: 0.5, sheenColor: new THREE.Color(t.t1), envMapIntensity: 0.3 }));   // upholstered in her colour
     panel.scale.set(0.84, 0.88, 1); panel.position.set(x, 0.6, FIG_Z - 0.4);
     panel.userData.k = k;
@@ -2012,7 +2111,26 @@ async function build() {
   art.append(keys);
 
   /* the loop: runs only while the hall is on screen; with reduced motion it draws only when something changes */
-  let visible = true, raf = 0, prev = performance.now(), awakeUntil = 0;
+  let visible = true, raf = 0, prev = performance.now(), awakeUntil = 0, drawn = 0, lively = true;
+  // pace: at most 60 frames a second while anything moves (a 120 Hz screen would otherwise draw twice as often for
+  // nothing), 30 while the hall only breathes and flickers, and 15 once the reader has scrolled down into a page
+  const busy = now => lively || drag.on || fingers.size > 0 || now - ptr.last < 800 || now < awakeUntil;
+  const budget = now => busy(now) ? 1000 / 60 : PLACE && scrollY > innerHeight * 0.8 ? 1000 / 15 : 1000 / 30;
+  // quality: while the hall is busy it should keep 60 frames a second; if the last 45 such frames came slower than
+  // about 40 a second, it draws at a lower resolution, one step at a time, and last of all without the glow
+  const quality = { steps: [1.25, 1, "plain", 0.8].filter(v => typeof v !== "number" || v < dpr), gaps: [], since: Infinity };
+  const judge = (now, gap) => {
+    if (gap > 120 || now < quality.since || !quality.steps.length) return;   // a hiccup or a hidden tab says nothing
+    quality.gaps.push(gap);
+    if (quality.gaps.length < 45) return;
+    const slow = quality.gaps.slice().sort((a, b) => a - b)[22] > 24;   // the median frame
+    quality.gaps = [];
+    if (!slow) return;
+    const step = quality.steps.shift();
+    if (step === "plain") { if (bloom) bloom.enabled = false; }
+    else { renderer.setPixelRatio(step); resize(); }
+    quality.since = now + 1500;   // let the new setting settle before judging it
+  };
   const running = () => visible && !document.hidden && !art.closest("[hidden]");
   function wake() { awakeUntil = performance.now() + 2500; if (!raf && running()) raf = requestAnimationFrame(frame); }
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) wake(); }).observe(art);
@@ -2020,20 +2138,25 @@ async function build() {
 
   function frame(now) {
     raf = 0;
+    if (now - drawn < budget(now) - 2) { if (running()) raf = requestAnimationFrame(frame); return; }
+    if (!drawn) quality.since = now + 2500;   // the first seconds upload textures and compile shaders: judge after them
+    else if (!still() && busy(now) && lively) judge(now, now - drawn);
+    drawn = now;
     // a frame's timestamp can be a little earlier than the clock read when the hall was built, so never let time run backwards
     const dt = Math.min(0.05, Math.max(0, now - prev) / 1000);
     prev = Math.max(prev, now);
     const time = Math.max(0, now - S.start) / 1000, calm = still();
     // hover, checked once a frame
+    const hov = ptr.dirty && ptr.inside && !drag.on ? pick() : null;   // one ray a frame, shared by all that follows
     if (ptr.dirty && ptr.inside && !drag.on) {
-      const h = pick();
+      const h = hov;
       menu.shelf.hover(h);   // the press's doors set ajar, a volume drawn out a little
       if (!(WALK && EXPLORE() && S.beat === "edition")) B.liftTo = h === "edition" ? 1 : 0;
       if (h === "edition") wake();
       if (WALK && EXPLORE() && H.tip) {
         let name = h ? (A[h] ? `${H.agents[h].name}, ${H.agents[h].role}` : { edition: "The edition: open the issue", table: "The edition", door: "The doorway: the Evidence Map", plaque: "How it's made" }[h] || (STATION[h] && STATION[h].tip) || volTip(h)) : "";
         // pointing at the object on her desk names it, in her persona's words
-        const o = h && ray.intersectObjects(ORDER.map(k => A[k].obj), true)[0];
+        const o = h && A[h] && ray.intersectObjects(ORDER.map(k => A[k].obj), true)[0];
         let own = o && o.object;
         while (own && !own.userData.owner) own = own.parent;
         const desk = own && H.agents[own.userData.owner].desk;
@@ -2041,10 +2164,10 @@ async function build() {
         H.tip(name, ptr.cx, ptr.cy);
       }
     }
-    if (ptr.dirty && ptr.inside && !drag.on && (WALK || PLACE)) { ptr.dirty = false; const h = pick(); menu.shelf.hover(h); canvas.classList.toggle("pointing", !!h); }
+    if (ptr.dirty && ptr.inside && !drag.on && (WALK || PLACE)) { ptr.dirty = false; const h = hov; menu.shelf.hover(h); canvas.classList.toggle("pointing", !!h); }
     else if (ptr.dirty && ptr.inside && !drag.on) {
       ptr.dirty = false;
-      const k = pick();
+      const k = hov;
       canvas.classList.toggle("pointing", !!k);
       if (k !== S.hover) {
         S.hover = k;
@@ -2141,6 +2264,7 @@ async function build() {
       composer.render(dt);
     } else renderer.render(scene, camera);
     if (!canvas.classList.contains("ready")) { canvas.classList.add("ready"); H.handOff(); }
+    lively = moving || drag.on;
     // keep drawing while anything moves; candles, dust, and pages always move unless motion is reduced
     if (running() && (!calm || moving || drag.on || now < awakeUntil)) raf = requestAnimationFrame(frame);
   }
@@ -2175,6 +2299,15 @@ async function build() {
   } catch (e) { /* private browsing: start in place */ }
   addEventListener("pagehide", () => { try { sessionStorage.setItem("femswarm-cam", JSON.stringify({ x: C.x, y: C.y, z: C.z, r: C.r, t: Date.now() })); } catch (e) { /* nothing to keep */ } });
   canvas.addEventListener("webglcontextlost", e => { e.preventDefault(); clearInterval(S.chat); canvas.remove(); keys.remove(); H.handBack(); });
+  // before the first frame: merge the still things, and compile the shaders without freezing the page
+  try {
+    ORDER.forEach(k => bakeLocal(A[k].fig, new Set([A[k].body])));
+    bake(scene, [...pickables, ...ORDER.flatMap(k => [A[k].wine.g, A[k].bubble, ...A[k].motes]), B.group, B.halo, ...hangings, ...menu.live, ...furnished.live]);
+  } catch (e) { console.warn("femswarm hall: not baked", e); }
+  try {   // for the target the scene is really drawn into (the composer's, linear and not yet tone mapped), or the shaders would be compiled twice
+    if (renderer.compileAsync) { renderer.setRenderTarget(composer ? composer.readBuffer : null); await renderer.compileAsync(scene, camera); }
+  } catch (e) { /* compiled on the first frame instead */ }
+  renderer.setRenderTarget(null);
   resize();
 }
 
