@@ -7236,44 +7236,6 @@
    ]
   },
   {
-   "find": "news:6c79a92841c8b391",
-   "entry": "yes",
-   "name": "Google and Flo Health women's health wearables",
-   "category": "Device (AI not stated)",
-   "condition": "women's health monitoring",
-   "area": "Cross-condition",
-   "tech": "Not stated",
-   "use": "Wearable health monitoring for women",
-   "level": 0,
-   "stage": "Partnership development",
-   "external": "n/a",
-   "population": "Not stated",
-   "peer": "n/a",
-   "ux": "",
-   "result": "Partnership announced",
-   "regulatory": "Not stated",
-   "verification": "Machine-tagged",
-   "tagged_by": "backfill",
-   "note": "",
-   "product": "Flo Health",
-   "url": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxOU0NyNE5QelJEYlltTTBxLW5JNFNYbUt2X0dCSkRlSUtCamVvbU5QeWRBWFgwT0MwbDZrdzZnSmdtcXo2emFrNzkycUJ3TjYxMG5mYW1Dbk1sLXYydFBfQmtpajYtZDdqTUkxV24yUVlRWWdDakp1Q3NEZVNFQ2ZJaFdLWllkVVZXQ2ktZUsteTN5bkxmUEdwdVZ3S3BZb05WYWN0VGZlNXlSak4wVXFSbG52anVqNGloNFow?oc=5",
-   "title": "Google partners with Flo Health to develop women’s health wearables",
-   "scout": "lamarr",
-   "date_found": "2026-10-14",
-   "source": "FemTech World",
-   "flags": "news",
-   "sources": [
-    {
-     "id": "news:6c79a92841c8b391",
-     "url": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxOU0NyNE5QelJEYlltTTBxLW5JNFNYbUt2X0dCSkRlSUtCamVvbU5QeWRBWFgwT0MwbDZrdzZnSmdtcXo2emFrNzkycUJ3TjYxMG5mYW1Dbk1sLXYydFBfQmtpajYtZDdqTUkxV24yUVlRWWdDakp1Q3NEZVNFQ2ZJaFdLWllkVVZXQ2ktZUsteTN5bkxmUEdwdVZ3S3BZb05WYWN0VGZlNXlSak4wVXFSbG52anVqNGloNFow?oc=5",
-     "title": "Google partners with Flo Health to develop women’s health wearables",
-     "scout": "lamarr",
-     "date_found": "2026-10-14",
-     "source": "FemTech World"
-    }
-   ]
-  },
-  {
    "find": "news:4317dc0856e5770d",
    "entry": "yes",
    "name": "CollectiveX women's health data platform",
@@ -8676,60 +8638,6 @@
    ]
   },
   {
-   "find": "news:4429211a9f62d5d3",
-   "entry": "yes",
-   "name": "Counsel Health",
-   "category": "AI product (commercial)",
-   "condition": "AI care",
-   "area": "Cross-condition",
-   "tech": "AI",
-   "use": "Care support",
-   "level": 0,
-   "stage": "Acquisition",
-   "external": "n/a",
-   "population": "Not stated",
-   "peer": "n/a",
-   "ux": "",
-   "result": "",
-   "regulatory": "Not stated",
-   "verification": "Machine-tagged",
-   "tagged_by": "lamarr",
-   "note": "",
-   "product": "Oura Counsel Health",
-   "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxOclhLdnhFeVkxV1k5c3MxYkJDczF6am1lemlMTUpYSWp4dFlVTE1HM0xjZTdhNGFFQ0FoMFJvbmgtMFZndWxlazVOeTJsbmxVNGRrVUlXd0k0MXNzc0tTUTlhNnluR0FpNUxJdWpCbHRaWnBZNzdyd0E0LTZyOWNpbA?oc=5",
-   "title": "Oura to buy AI care startup Counsel Health for $625M",
-   "scout": "lamarr",
-   "date_found": "2026-11-11",
-   "source": "Endpoints News",
-   "flags": "news",
-   "sources": [
-    {
-     "id": "news:30a8e52b6bf340e4",
-     "url": "https://news.google.com/rss/articles/CBMimwFBVV95cUxQMkxxbHJoZ3VPMDBhNHF6ZUs1WnBNRnRxZ3FCcjdrN1Q3dU9wa3N4bWFmckJSLTJnWUNGVUN1Q1N4SEsyWEdhOHFXOURSaXBBaHRTMjB1LU9zTVhrbXV0LWoxaGZCcEtKVlFqTVBfUXRGYjJuaTY4ejJCUGlQMHpGRE5zVE5hSUIxakNSSkwtMk1udzZ4alZocTJTRQ?oc=5",
-     "title": "ŌURA Launches IPO of 50 Million Shares at $40 to $44 Range",
-     "scout": "lamarr",
-     "date_found": "2026-09-27",
-     "source": "citybiz"
-    },
-    {
-     "id": "news:a6d924658cbc3da4",
-     "url": "https://news.google.com/rss/articles/CBMitgFBVV95cUxNVjNsN0FRRnZpNkhhSTBza3h1cmJ6aEYtaUYza2dXTW13aFR0QS1OWlBBRG04Q0VZNU1zUGw4cWF2ZFF0NmxDUzJPblJTM0JaSnBXdG9ic3E0eVIzUC0zVEtVSXFQczAxN1hxMENhaVY0b2NDTnRVMWNWY3JrT09uRFlKeGVoV2t2b2ZEYVhLUG53STgzS2ozZzJEdEl6dndXT3hDV05iX0RhaVZiaG1NaUZpM1ZfQQ?oc=5",
-     "title": "Oura launches advisor chatbot for women's health using biometric data",
-     "scout": "lamarr",
-     "date_found": "2026-10-07",
-     "source": "NewsBytes"
-    },
-    {
-     "id": "news:4429211a9f62d5d3",
-     "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxOclhLdnhFeVkxV1k5c3MxYkJDczF6am1lemlMTUpYSWp4dFlVTE1HM0xjZTdhNGFFQ0FoMFJvbmgtMFZndWxlazVOeTJsbmxVNGRrVUlXd0k0MXNzc0tTUTlhNnluR0FpNUxJdWpCbHRaWnBZNzdyd0E0LTZyOWNpbA?oc=5",
-     "title": "Oura to buy AI care startup Counsel Health for $625M",
-     "scout": "lamarr",
-     "date_found": "2026-11-11",
-     "source": "Endpoints News"
-    }
-   ]
-  },
-  {
    "find": "news:7817da7e38c61166",
    "entry": "yes",
    "name": "Helium Health AI-Powered Maternal Healthcare Initiative",
@@ -9708,6 +9616,206 @@
      "scout": "elion",
      "date_found": "2026-12-02",
      "source": "ClinicalTrials.gov"
+    }
+   ]
+  },
+  {
+   "find": "news:c48bbb41b2eb209d",
+   "entry": "yes",
+   "name": "Flo Health virtual perimenopause care",
+   "category": "Digital tool (non-AI)",
+   "condition": "Perimenopause",
+   "area": "Menopause & midlife",
+   "tech": "Virtual care service",
+   "use": "Virtual perimenopause care, launched alongside the acquisition of Elektra",
+   "level": 0,
+   "stage": "Launch and acquisition news",
+   "external": "n/a",
+   "population": "Not stated",
+   "peer": "n/a",
+   "ux": "",
+   "result": "",
+   "regulatory": "Not stated",
+   "verification": "Machine-tagged",
+   "tagged_by": "lamarr",
+   "note": "",
+   "product": "Flo Health",
+   "url": "https://news.google.com/rss/articles/CBMilgFBVV95cUxOdnQxYzl3YXZsYm1xWlloVkJNaEpQU2k1ZWozR2NzUmZodHoxSXRQU2JkTF9neWJ3bktVN1ZoLTVrOGhVTXBOeHFjRFp2V01mRXRIcWhJTEU4VUpxc1dKT0liZ3NKY1IzUnYxbEdfOU9JdVczLTNXMDZFNWwybTI2UERRamlZYjM0RUhyZ3A1LXVGdGpTUUE?oc=5",
+   "title": "Flo Health Acquires Elektra, Launches Virtual Perimenopause Care",
+   "scout": "lamarr",
+   "date_found": "2026-12-03",
+   "source": "Femtech Insider",
+   "flags": "news",
+   "sources": [
+    {
+     "id": "news:6c79a92841c8b391",
+     "url": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxOU0NyNE5QelJEYlltTTBxLW5JNFNYbUt2X0dCSkRlSUtCamVvbU5QeWRBWFgwT0MwbDZrdzZnSmdtcXo2emFrNzkycUJ3TjYxMG5mYW1Dbk1sLXYydFBfQmtpajYtZDdqTUkxV24yUVlRWWdDakp1Q3NEZVNFQ2ZJaFdLWllkVVZXQ2ktZUsteTN5bkxmUEdwdVZ3S3BZb05WYWN0VGZlNXlSak4wVXFSbG52anVqNGloNFow?oc=5",
+     "title": "Google partners with Flo Health to develop women’s health wearables",
+     "scout": "lamarr",
+     "date_found": "2026-10-14",
+     "source": "FemTech World"
+    },
+    {
+     "id": "news:c48bbb41b2eb209d",
+     "url": "https://news.google.com/rss/articles/CBMilgFBVV95cUxOdnQxYzl3YXZsYm1xWlloVkJNaEpQU2k1ZWozR2NzUmZodHoxSXRQU2JkTF9neWJ3bktVN1ZoLTVrOGhVTXBOeHFjRFp2V01mRXRIcWhJTEU4VUpxc1dKT0liZ3NKY1IzUnYxbEdfOU9JdVczLTNXMDZFNWwybTI2UERRamlZYjM0RUhyZ3A1LXVGdGpTUUE?oc=5",
+     "title": "Flo Health Acquires Elektra, Launches Virtual Perimenopause Care",
+     "scout": "lamarr",
+     "date_found": "2026-12-03",
+     "source": "Femtech Insider"
+    },
+    {
+     "id": "news:89210a65c1705c27",
+     "url": "https://techcrunch.com/2026/12/03/flo-expands-into-telehealth-with-flo-clinic-acquisition-of-elektra-health/",
+     "title": "Flo expands into telehealth with Flo Clinic, acquisition of Elektra Health",
+     "scout": "lamarr",
+     "date_found": "2026-12-03",
+     "source": "techcrunch.com"
+    }
+   ]
+  },
+  {
+   "find": "news:f3f78b7f2f21575f",
+   "entry": "yes",
+   "name": "Oura Trying to Conceive feature (Cycle Insights)",
+   "category": "Device (AI not stated)",
+   "condition": "Trying to conceive",
+   "area": "Fertility & IVF",
+   "tech": "Wearable with cycle tracking feature",
+   "use": "Trying to Conceive feature added to Cycle Insights",
+   "level": 0,
+   "stage": "Feature launch news",
+   "external": "n/a",
+   "population": "Not stated",
+   "peer": "n/a",
+   "ux": "",
+   "result": "",
+   "regulatory": "Not stated",
+   "verification": "Machine-tagged",
+   "tagged_by": "lamarr",
+   "note": "",
+   "product": "Oura",
+   "url": "https://news.google.com/rss/articles/CBMiigFBVV95cUxNMXdRRDhZQ3dvajZVck9Ka0hleGJjQkc3SWxCaFMtczNNYmhXRWg1UGZ0VGoxdDllUXYtMzFQUV9KUEhuSWIxOHdoSU5xaTF5SkVBZWFaUEU1Rko3alFwZDU4ZWlxTElud0IxUjJkaVU3dzlBUGotelJpVEpkYVBZRm1Td0NhTFdWRUE?oc=5",
+   "title": "Oura Adds ‘Trying to Conceive’ Feature to Cycle Insights",
+   "scout": "lamarr",
+   "date_found": "2026-12-03",
+   "source": "Femtech Insider",
+   "flags": "news",
+   "sources": [
+    {
+     "id": "news:30a8e52b6bf340e4",
+     "url": "https://news.google.com/rss/articles/CBMimwFBVV95cUxQMkxxbHJoZ3VPMDBhNHF6ZUs1WnBNRnRxZ3FCcjdrN1Q3dU9wa3N4bWFmckJSLTJnWUNGVUN1Q1N4SEsyWEdhOHFXOURSaXBBaHRTMjB1LU9zTVhrbXV0LWoxaGZCcEtKVlFqTVBfUXRGYjJuaTY4ejJCUGlQMHpGRE5zVE5hSUIxakNSSkwtMk1udzZ4alZocTJTRQ?oc=5",
+     "title": "ŌURA Launches IPO of 50 Million Shares at $40 to $44 Range",
+     "scout": "lamarr",
+     "date_found": "2026-09-27",
+     "source": "citybiz"
+    },
+    {
+     "id": "news:a6d924658cbc3da4",
+     "url": "https://news.google.com/rss/articles/CBMitgFBVV95cUxNVjNsN0FRRnZpNkhhSTBza3h1cmJ6aEYtaUYza2dXTW13aFR0QS1OWlBBRG04Q0VZNU1zUGw4cWF2ZFF0NmxDUzJPblJTM0JaSnBXdG9ic3E0eVIzUC0zVEtVSXFQczAxN1hxMENhaVY0b2NDTnRVMWNWY3JrT09uRFlKeGVoV2t2b2ZEYVhLUG53STgzS2ozZzJEdEl6dndXT3hDV05iX0RhaVZiaG1NaUZpM1ZfQQ?oc=5",
+     "title": "Oura launches advisor chatbot for women's health using biometric data",
+     "scout": "lamarr",
+     "date_found": "2026-10-07",
+     "source": "NewsBytes"
+    },
+    {
+     "id": "news:4429211a9f62d5d3",
+     "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxOclhLdnhFeVkxV1k5c3MxYkJDczF6am1lemlMTUpYSWp4dFlVTE1HM0xjZTdhNGFFQ0FoMFJvbmgtMFZndWxlazVOeTJsbmxVNGRrVUlXd0k0MXNzc0tTUTlhNnluR0FpNUxJdWpCbHRaWnBZNzdyd0E0LTZyOWNpbA?oc=5",
+     "title": "Oura to buy AI care startup Counsel Health for $625M",
+     "scout": "lamarr",
+     "date_found": "2026-11-11",
+     "source": "Endpoints News"
+    },
+    {
+     "id": "news:f3f78b7f2f21575f",
+     "url": "https://news.google.com/rss/articles/CBMiigFBVV95cUxNMXdRRDhZQ3dvajZVck9Ka0hleGJjQkc3SWxCaFMtczNNYmhXRWg1UGZ0VGoxdDllUXYtMzFQUV9KUEhuSWIxOHdoSU5xaTF5SkVBZWFaUEU1Rko3alFwZDU4ZWlxTElud0IxUjJkaVU3dzlBUGotelJpVEpkYVBZRm1Td0NhTFdWRUE?oc=5",
+     "title": "Oura Adds ‘Trying to Conceive’ Feature to Cycle Insights",
+     "scout": "lamarr",
+     "date_found": "2026-12-03",
+     "source": "Femtech Insider"
+    },
+    {
+     "id": "news:880dd731a12e9641",
+     "url": "https://news.google.com/rss/articles/CBMipwFBVV95cUxOZWFpNkg1dkhFTDZRLWhETGI3bWdERWZwX2lsaTRXWmx6RnpRM3BSZFJjcUJqbHlmaUp2eEhiQU0yMEtlbElhWUhiNUdLTlFaRjRUamkzM1lsQnk3RFJxSE9jRVVRVE80d3BucnJlWXMycTdXaEV0alBYX0VWcFJtb2Z4akJ4LUl5ZUd5QkZaMFNLLVVNSjNzUi1ZeDBpQXVLV0NHN18yVQ?oc=5",
+     "title": "Oura introduces Trying to Conceive guidance and updated Readiness scores",
+     "scout": "lamarr",
+     "date_found": "2026-12-03",
+     "source": "Wareable"
+    }
+   ]
+  },
+  {
+   "find": "news:c9fec88cccef2c5c",
+   "entry": "yes",
+   "name": "Carrot AI agent for pregnancy and postpartum guidance",
+   "category": "AI product (commercial)",
+   "condition": "Pregnancy and postpartum guidance",
+   "area": "Pregnancy & birth",
+   "tech": "AI agent",
+   "use": "Guidance during pregnancy and postpartum",
+   "level": 0,
+   "stage": "Launch news",
+   "external": "n/a",
+   "population": "Not stated",
+   "peer": "n/a",
+   "ux": "",
+   "result": "",
+   "regulatory": "Not stated",
+   "verification": "Machine-tagged",
+   "tagged_by": "lamarr",
+   "note": "",
+   "product": "Carrot",
+   "url": "https://news.google.com/rss/articles/CBMilAFBVV95cUxObHJ3OVQ4UVlwYWEwUzhVYk1uNHJWTnlyS2Z4RVU0LVJSd2x3b2diUkRmZ0Vjb1NCMlpGek1pRDBORHlRYnctWDN6Zl82MzFHRzRFSE94RnR0TkQ5U2ZKaHRGYzg3OUhWNGxTQUNtWVd1Z0oyVUprYzY2UHV2V1l2Ym9Md1ZrclZJZnczbVh4aWZmMzdM?oc=5",
+   "title": "Carrot Launches AI Agent for Pregnancy and Postpartum Guidance",
+   "scout": "lamarr",
+   "date_found": "2026-12-03",
+   "source": "Femtech Insider",
+   "flags": "news",
+   "sources": [
+    {
+     "id": "news:c9fec88cccef2c5c",
+     "url": "https://news.google.com/rss/articles/CBMilAFBVV95cUxObHJ3OVQ4UVlwYWEwUzhVYk1uNHJWTnlyS2Z4RVU0LVJSd2x3b2diUkRmZ0Vjb1NCMlpGek1pRDBORHlRYnctWDN6Zl82MzFHRzRFSE94RnR0TkQ5U2ZKaHRGYzg3OUhWNGxTQUNtWVd1Z0oyVUprYzY2UHV2V1l2Ym9Md1ZrclZJZnczbVh4aWZmMzdM?oc=5",
+     "title": "Carrot Launches AI Agent for Pregnancy and Postpartum Guidance",
+     "scout": "lamarr",
+     "date_found": "2026-12-03",
+     "source": "Femtech Insider"
+    }
+   ]
+  },
+  {
+   "find": "news:e62df66556c47685",
+   "entry": "yes",
+   "name": "DeepHealth AI mammogram tool",
+   "category": "AI product (commercial)",
+   "condition": "Breast cancer screening (mammography)",
+   "area": "Cancer & screening",
+   "tech": "AI applied to mammograms",
+   "use": "Mammogram interpretation",
+   "level": 0,
+   "stage": "Regulatory news",
+   "external": "n/a",
+   "population": "Not stated",
+   "peer": "n/a",
+   "ux": "",
+   "result": "",
+   "regulatory": "FDA approved (per headline)",
+   "verification": "Machine-tagged",
+   "tagged_by": "lamarr",
+   "note": "",
+   "product": "DeepHealth",
+   "url": "https://news.google.com/rss/articles/CBMikAFBVV95cUxOeVVLRXhBNlNRRVV5dGZnRW5sWHdOVk1qUTVkaFV0ZHBBRVQ4N1o5SXh3LV81c3JxZjYyNEtidEZTUXRsQVRJY0pxUTNYOXlKV0VPbWlTYmFqZkhfTHpuZkoxZjVuUkNOZWZZQm84VEg4bUZreUt3V3VFbDY2UnRiVW9qNUpSSGZWMzFPM0NzbDY?oc=5",
+   "title": "FDA approves DeepHealth’s AI mammogram tool",
+   "scout": "lamarr",
+   "date_found": "2026-12-03",
+   "source": "FemTech World",
+   "flags": "news",
+   "sources": [
+    {
+     "id": "news:e62df66556c47685",
+     "url": "https://news.google.com/rss/articles/CBMikAFBVV95cUxOeVVLRXhBNlNRRVV5dGZnRW5sWHdOVk1qUTVkaFV0ZHBBRVQ4N1o5SXh3LV81c3JxZjYyNEtidEZTUXRsQVRJY0pxUTNYOXlKV0VPbWlTYmFqZkhfTHpuZkoxZjVuUkNOZWZZQm84VEg4bUZreUt3V3VFbDY2UnRiVW9qNUpSSGZWMzFPM0NzbDY?oc=5",
+     "title": "FDA approves DeepHealth’s AI mammogram tool",
+     "scout": "lamarr",
+     "date_found": "2026-12-03",
+     "source": "FemTech World"
     }
    ]
   },
