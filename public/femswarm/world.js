@@ -639,8 +639,9 @@ function scroll(scene, T, view, fonts) {
     g.fillStyle = edge; g.fillRect(0, 0, w, h);
     const m = 58, ink = "#1D1915", soft = "#5E5244";
     g.fillStyle = ink; g.fillRect(m, 64, w - 2 * m, 3);
+    g.font = '400 36px "EB Garamond", Georgia, serif'; spacing(g, 0);   // the wordmark, as on the title card
+    g.textAlign = "left"; g.fillText("femswarm", m, 104);
     g.font = '600 17px "Instrument Sans", system-ui, sans-serif'; spacing(g, 5);
-    g.textAlign = "left"; g.fillText("FEMSWARM", m, 100);
     g.textAlign = "right"; g.fillText(`WEEK ${P.issue}`, w - m, 100);
     g.textAlign = "center"; spacing(g, 0);
     let size = 66;
@@ -1144,7 +1145,8 @@ function stations(scene, shadows, view, fonts) {
       g.fillStyle = cloth[i % 2]; g.fillRect(0, 0, w, h);
       g.strokeStyle = "#C9A764"; g.lineWidth = 3; g.strokeRect(14, 14, w - 28, h - 28); g.lineWidth = 1; g.strokeRect(22, 22, w - 44, h - 44);
       g.fillStyle = "#D8BC7E"; g.textAlign = "center";
-      g.font = '600 13px "Instrument Sans", system-ui, sans-serif'; spaced(g, 3); g.fillText("FEMSWARM", w / 2, 78); g.fillText("FINDINGS", w / 2, 98); spaced(g, 0);
+      g.font = '400 32px "EB Garamond", Georgia, serif'; spaced(g, 0); g.fillText("femswarm", w / 2, 82);   // the wordmark
+      g.font = '600 12px "Instrument Sans", system-ui, sans-serif'; spaced(g, 3); g.fillText("FINDINGS", w / 2, 106); spaced(g, 0);
       g.font = '500 52px "EB Garamond", Georgia, serif'; g.fillText(`Week ${ed.n}`, w / 2, 186);
       g.font = 'italic 400 19px "EB Garamond", Georgia, serif'; g.fillText(ed.dates || "", w / 2, 240);
     });
@@ -1558,16 +1560,19 @@ function plaque(scene) {
   g.rotation.y = 0.75;   // turned toward the room
   const stone = new THREE.MeshStandardMaterial({ color: 0xE9E2D8, roughness: 0.9 });
   const base = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.8, 0.3), stone); base.position.y = 0.4; g.add(base);
-  const tex = canvasTexture(512, 400, (c, w, h) => {
+  const carve = (c, w, h) => {
     c.fillStyle = "#EDE6DC"; c.fillRect(0, 0, w, h);
-    for (let i = 0; i < 3000; i++) { c.fillStyle = `rgba(90,80,70,${Math.random() * 0.06})`; c.fillRect(Math.random() * w, Math.random() * h, 2, 2); }
+    let s = 11; const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+    for (let i = 0; i < 3000; i++) { c.fillStyle = `rgba(90,80,70,${rnd() * 0.06})`; c.fillRect(rnd() * w, rnd() * h, 2, 2); }
     c.strokeStyle = "#B5A795"; c.lineWidth = 4; c.strokeRect(18, 18, w - 36, h - 36);
     c.fillStyle = "#6B5F52"; c.textAlign = "center";
-    c.font = '500 30px "Instrument Sans", system-ui, sans-serif'; if ("letterSpacing" in c) c.letterSpacing = "10px";
-    c.fillText("FEMSWARM", w / 2, 92); if ("letterSpacing" in c) c.letterSpacing = "0px";
-    c.font = 'italic 400 44px "EB Garamond", Georgia, serif'; c.fillText("How the hall", w / 2, 190); c.fillText("is made", w / 2, 240);
-    c.font = '500 18px "Instrument Sans", system-ui, sans-serif'; c.fillText("SIX AGENTS · ONE WEEK · ONE MAP", w / 2, 320);
-  });
+    c.font = '400 78px "EB Garamond", Georgia, serif'; c.fillText("femswarm", w / 2, 118);   // the wordmark, as on the title card
+    c.font = 'italic 400 40px "EB Garamond", Georgia, serif'; c.fillText("How the hall", w / 2, 202); c.fillText("is made", w / 2, 248);
+    c.font = '500 18px "Instrument Sans", system-ui, sans-serif'; c.fillText("SIX AGENTS · ONE WEEK · ONE MAP", w / 2, 322);
+  };
+  const tex = canvasTexture(512, 400, carve);
+  if (document.fonts) Promise.all(['400 78px "EB Garamond"', 'italic 400 40px "EB Garamond"', '500 18px "Instrument Sans"'].map(f => document.fonts.load(f)))
+    .then(() => { carve(tex.image.getContext("2d"), 512, 400); tex.needsUpdate = true; }).catch(() => {});
   const slab = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.8, 0.12), [stone, stone, stone, stone, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.9 }), stone]);
   slab.position.set(0, 1.19, 0); slab.rotation.x = -0.12; g.add(slab);   // leaning back, its front edge on the base (top 0.8), its back edge set in a slot
   scene.add(g);

@@ -41,7 +41,7 @@
 <path d="M309.3 554.2 V472.6 A290.7 290.7 0 0 1 890.7 472.6 V554.2" stroke="#B5A795" stroke-width="10.6" fill="none" opacity=".7"/>
 <path d="M309.3 554.2 V472.6 A290.7 290.7 0 0 1 890.7 472.6 V554.2" stroke="#F4EFE8" stroke-width="8.2" fill="none"/>
 <path d="M366.3 512.2 V446.6 A233.7 233.7 0 0 1 833.7 446.6 V512.2" stroke="#D2C6B7" stroke-width="7" fill="none"/>
-<path id="hall-arc" d="M144.0 548.0 A456.0 456.0 0 0 1 1056.0 548.0" fill="none"/><text class="h-carve" fill="#B5A795" dy="3.4"><textPath href="#hall-arc" startOffset="50%" text-anchor="middle">FEMSWARM · WOMEN’S HEALTH, COMPUTED</textPath></text>
+<path id="hall-arc" d="M144.0 548.0 A456.0 456.0 0 0 1 1056.0 548.0" fill="none"/><text class="h-carve" fill="#B5A795" dy="3.4"><textPath href="#hall-arc" startOffset="50%" text-anchor="middle"><tspan class="h-word">femswarm</tspan> · WOMEN’S HEALTH, COMPUTED</textPath></text>
 <path d="M460 512.2 V420 A140 140 0 0 1 740 420 V512.2 Z" fill="url(#hall-portal)"/>
 <g clip-path="url(#hall-portalclip)"><rect x="460" y="270" width="280" height="250" fill="url(#hall-grid)" opacity=".7"/>
 <text id="hall-count" class="h-num" x="600" y="346" text-anchor="middle" fill="#8A7C6B"></text>
