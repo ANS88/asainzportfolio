@@ -726,7 +726,7 @@ function scroll(scene, T, view, fonts) {
     tie.position.set(0, Y0 + R0, Z0); tie.visible = p < 0.02;              // the ribbon slips off as it starts to roll
   }
   set(0);
-  return { group, halo, set, lift: 0, liftTo: 0, open: 0, openTo: 0, shown: 0 };
+  return { group, halo, set, lift: 0, liftTo: 0, open: 0, openTo: 0, shown: 0, back: 0 };
 }
 
 /* ---------- the doorway, which works as a screen ---------- */
@@ -2319,6 +2319,7 @@ async function build() {
   };
   function walkTo(b) {
     if (!b || b === S.beat) return;
+    if (S.beat === "edition") B.back = performance.now() + 650;   // the broadsheet rolls itself up before the scroll is back on the table
     S.beat = b;
     clearTimeout(S.timer);
     if (b === "archive") {   // the case opens and stays open, its volumes forward, until she chooses one or leaves
@@ -2330,7 +2331,9 @@ async function build() {
       at(A[b], 420, () => { A[b].sayTo = 1; });   // she starts to speak once she has turned
     } else {
       relax();
-      B.liftTo = b === "edition" ? 1 : 0; B.openTo = b === "edition" ? 1 : 0;   // the edition rolls out; anything else rolls it back up
+      // the edition rolls out; anything else rolls it back up. Exploring, the scroll does not unroll on the table: it becomes the
+      // broadsheet, which unrolls on the page itself (#latest), so there is only ever one piece of paper (Dec 2026, Adriana)
+      B.liftTo = b === "edition" ? 1 : 0; B.openTo = b === "edition" && !FREE() ? 1 : 0;
       if (b === "edition" && FREE()) { drag.pitch = 1.32 - BASE.pitch; drag.yaw = Math.PI * 2 * Math.round(C.yaw / (Math.PI * 2)); }   // from above, square to the sheet
       if (b === "edition") ORDER.forEach((o, i) => at(A[o], Math.abs(i - 2.5) * 40, () => { setFace(A[o], "listen"); A[o].yawTo = (A[o].x < 0 ? 1 : -1) * 0.14; }));
       if (b === "door") {   // everyone turns toward the doorway, and every find in it lights up
@@ -2697,10 +2700,11 @@ async function build() {
     B.open = calm ? B.openTo : B.open + Math.sign(B.openTo - B.open) * Math.min(Math.abs(B.openTo - B.open), dt * 0.85);
     if (B.open !== B.shown) { B.set(B.open); B.shown = B.open; }
     B.group.position.y = B.lift * 0.02 * (1 - B.open);   // under the pointer the rolled scroll lifts a little
-    // exploring, once the sheet has rolled out it becomes the broadsheet lifting toward the reader: one piece of paper,
-    // so the sheet on the table goes as the broadsheet comes (Dec 2026, Adriana saw two), and comes back to roll up
-    B.group.visible = !(FREE() && S.beat === "edition" && B.open > 0.999);
-    B.halo.material.opacity = B.lift * 0.5 * (1 - B.open);   // the glow says "choose me"; once open, the print must read
+    // exploring, the scroll leaves the table while it is the broadsheet, and comes back once the broadsheet has rolled up
+    const away = FREE() && (S.beat === "edition" || performance.now() < B.back);
+    B.group.visible = !away;
+    if (performance.now() < B.back) moving = true;
+    B.halo.material.opacity = away ? 0 : B.lift * 0.5 * (1 - B.open);   // the glow says "choose me"; once open, the print must read
     if (Math.abs(B.lift - B.liftTo) > 0.002 || B.open !== B.openTo) moving = true;
     if (!calm) { furnished.tick(time); menu.tick(time); }
     if (menu.shelf.update(dt, calm)) moving = true;
