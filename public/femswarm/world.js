@@ -1195,6 +1195,10 @@ function stations(scene, shadows, view, fonts) {
       });
     },
     reset() { chosen = false; door.to = 0; vols.forEach(v => { v.at = 0; v.outTo = v.showTo = 0; }); },
+    hold(n) {   // the week chosen at the press, still held out showing its cover, just as the reader left it: nothing moves
+      chosen = true; door.to = door.angle = 1.75;
+      vols.forEach(v => { v.at = 0; v.out = v.outTo = 0; v.show = v.showTo = v.n === n ? 1 : 0; });
+    },
     open(n) {   // a page at the press: the doors open, and that week's volume comes forward (for the archive, all of them)
       chosen = true; door.to = 1.75;
       const now = performance.now();
@@ -2224,8 +2228,15 @@ async function build() {
   // at the press of bound weeks, face on and looking down a little, so its top shelf sits in the window above the page
   POSE.shelf = () => (narrow() ? { x: -(CASE_X + 0.11), y: 0.5, z: 1.25, r: 2.1, yaw: Math.PI / 2, t: 0.22 }
     : { x: -(CASE_X + 0.11), y: 0.6, z: 1.25, r: 2.3, yaw: Math.PI / 2, t: 0.25 });
+  // a week chosen at the press opens with its volume still held up, and the camera where it stood to see it
+  POSE.held = n => {
+    const i = menu.shelf.vols.findIndex(v => v.n === n), p = menu.shelf.where(Math.max(0, i));
+    // looking a little below it, so the volume sits in the window above the week's page
+    return { x: p.x, y: p.y - (narrow() ? 0.3 : 0.2), z: p.z, r: 0.95, yaw: Math.PI / 2, t: 0.1 - BASE.pitch };
+  };
   POSE.place = () => {
     const [kind, k] = PLACE.split(":");
+    if (kind === "wells" && S.held && S.held === +k) return POSE.held(S.held);
     if (kind === "agent" && A[k] && STUDY) return POSE.room(k);
     if (kind === "agent" && A[k]) return POSE.agent(A[k].x);
     if (kind === "shelf" || (kind === "wells" && S.atShelf)) return POSE.shelf();
@@ -2576,6 +2587,7 @@ async function build() {
   function unshelve(k) {
     const i = +k.slice(4), v = menu.shelf.vols[i];
     if (!v) return;
+    S.held = v.n;   // its page opens with it still in hand (Dec 2026, Adriana: from the book straight to its week)
     // the press stands on the left-hand wall facing into the nave (+x), so the camera stands on the room's side of the
     // volume, looking toward the wall (Dec 2026, Adriana: it went round behind the press)
     const p = menu.shelf.where(i), yaw = Math.PI / 2 + Math.PI * 2 * Math.round((C.yaw - Math.PI / 2) / (Math.PI * 2));
@@ -2797,8 +2809,10 @@ async function build() {
   H.goPlace = p => {
     const [kind, n] = p.split(":");
     S.atShelf = kind === "shelf" || (kind === "wells" && atPress(C));   // a week chosen at the press opens there
+    const keep = kind === "wells" && S.held === +n;   // the volume just taken out: it stays in hand, and nothing moves
+    if (!keep) S.held = 0;
     PLACE = p; S.opening = 0; drag.yaw = 0; drag.pitch = 0; menu.shelf.reset(); B.openTo = 0; B.liftTo = 0;
-    if (S.atShelf) menu.shelf.open(+n || 0);
+    if (keep) menu.shelf.hold(+n); else if (S.atShelf) menu.shelf.open(+n || 0);
     C.yaw = wrap(C.yaw);   // after a visit to the menu's things, turn back the short way
     const k = p.startsWith("agent:") ? p.slice(6) : kind === "wells" && !S.atShelf ? "wells" : null;
     if (roomOf(p)) relax();   // she looks up as the reader comes in (the walk's last step)
@@ -2813,12 +2827,13 @@ async function build() {
     try {   // a week chosen at the press (the shelf in the hall, or the archive) opens there, with its volume out
       const last = JSON.parse(sessionStorage.getItem("femswarm-cam") || "null");
       if (kind === "wells" && last && Date.now() - last.t < 120000 && atPress(last)) S.atShelf = true;
+      if (kind === "wells" && last && Date.now() - last.t < 120000 && last.held === +n) { S.atShelf = true; S.held = +n; }
     } catch (e) { /* private browsing */ }
-    if (S.atShelf) menu.shelf.open(+n || 0);
+    if (S.held) menu.shelf.hold(+n); else if (S.atShelf) menu.shelf.open(+n || 0);
     const room = roomOf(PLACE);
     if (room) { STUDY.dress(room, H.rooms[room]); placeHer(room, true); }
     const b = placePose();
-    Object.assign(C, b); Object.assign(to, b);
+    Object.assign(C, b); Object.assign(to, b); C.pitch = BASE.pitch + (b.t || 0);   // already looking the place's way
     if (b.yaw !== undefined) { C.yaw = b.yaw; drag.yaw = b.yaw; }
     const k = PLACE.startsWith("agent:") ? PLACE.slice(6) : kind === "wells" && !S.atShelf ? "wells" : null;
     if (room) { S.pinned = true; focus(room); }
@@ -2840,7 +2855,7 @@ async function build() {
       if (PLACE && !(zoneOf(cam) === "room" && roomOf(PLACE))) routeTo(PLACE);
     }
   } catch (e) { /* private browsing: start in place */ }
-  addEventListener("pagehide", () => { try { sessionStorage.setItem("femswarm-cam", JSON.stringify({ x: C.x, y: C.y, z: C.z, r: C.r, yaw: C.yaw, t: Date.now() })); } catch (e) { /* nothing to keep */ } });
+  addEventListener("pagehide", () => { try { sessionStorage.setItem("femswarm-cam", JSON.stringify({ x: C.x, y: C.y, z: C.z, r: C.r, yaw: C.yaw, held: S.held || 0, t: Date.now() })); } catch (e) { /* nothing to keep */ } });
   canvas.addEventListener("webglcontextlost", e => { e.preventDefault(); clearInterval(S.chat); canvas.remove(); keys.remove(); document.documentElement.classList.remove("gl"); H.handBack(); });
   // before the first frame: merge the still things, and compile the shaders without freezing the page
   try {
