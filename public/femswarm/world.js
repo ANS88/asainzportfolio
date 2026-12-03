@@ -641,11 +641,11 @@ function scroll(scene, T, view, fonts) {
     g.fillStyle = ink; g.fillRect(m, 64, w - 2 * m, 3);
     g.font = '600 17px "Instrument Sans", system-ui, sans-serif'; spacing(g, 5);
     g.textAlign = "left"; g.fillText("FEMSWARM", m, 100);
-    g.textAlign = "right"; g.fillText(`NO. ${P.issue}`, w - m, 100);
+    g.textAlign = "right"; g.fillText(`WEEK ${P.issue}`, w - m, 100);
     g.textAlign = "center"; spacing(g, 0);
     let size = 66;
-    do { g.font = `500 ${size}px "EB Garamond", Georgia, serif`; size -= 2; } while (g.measureText("Women’s Health, Computed").width > w - 2 * m && size > 30);
-    g.fillText("Women’s Health, Computed", w / 2, 178);
+    do { g.font = `500 ${size}px "EB Garamond", Georgia, serif`; size -= 2; } while (g.measureText("The Week’s Findings").width > w - 2 * m && size > 30);
+    g.fillText("The Week’s Findings", w / 2, 178);
     g.fillStyle = soft; g.font = 'italic 400 25px "EB Garamond", Georgia, serif';
     g.fillText(P.dates || "", w / 2, 222);
     g.fillStyle = ink; g.fillRect(m, 246, w - 2 * m, 3); g.fillRect(m, 254, w - 2 * m, 1);
@@ -671,7 +671,7 @@ function scroll(scene, T, view, fonts) {
     });
     g.textAlign = "center"; g.fillStyle = ink; g.fillRect(m, h - 92, w - 2 * m, 1);
     g.fillStyle = soft; g.font = 'italic 400 22px "EB Garamond", Georgia, serif';
-    g.fillText("Six agents read the week. Wells edits the edition.", w / 2, h - 56);
+    g.fillText("Six agents read the week. Wells picks what matters most.", w / 2, h - 56);
   }, fonts);
   // the strip: two vertices across, N+1 along; the printed side faces up where it lies flat (and inward on the roll)
   const geo = new THREE.BufferGeometry(), pos = new Float32Array((N + 1) * 6), uv = new Float32Array((N + 1) * 4), idx = [];
@@ -696,8 +696,8 @@ function scroll(scene, T, view, fonts) {
   [-1, 1].forEach(sd => { const end = new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.003, 0.09), ribbon); end.position.set(0.1 + sd * 0.012, -R0 + 0.0055, R0 + 0.04); end.rotation.set(0.15, sd * 0.25, 0); tie.add(end); });
   const tag = lettered(160, 96, (g, w, h) => {
     g.fillStyle = "#F4EDDD"; g.fillRect(0, 0, w, h); g.strokeStyle = "#B5A795"; g.lineWidth = 3; g.strokeRect(4, 4, w - 8, h - 8);
-    g.fillStyle = "#3E3326"; g.textAlign = "center"; g.font = '600 15px "Instrument Sans", system-ui, sans-serif'; spacing(g, 4); g.fillText("THIS ISSUE", w / 2, 36);
-    g.font = '500 36px "EB Garamond", Georgia, serif'; spacing(g, 0); g.fillText(`No. ${P.issue}`, w / 2, 78);
+    g.fillStyle = "#3E3326"; g.textAlign = "center"; g.font = '600 15px "Instrument Sans", system-ui, sans-serif'; spacing(g, 4); g.fillText("THIS WEEK", w / 2, 36);
+    g.font = '500 36px "EB Garamond", Georgia, serif'; spacing(g, 0); g.fillText(`Week ${P.issue}`, w / 2, 78);
   }, fonts);
   const label = new THREE.Mesh(new THREE.PlaneGeometry(0.075, 0.045), new THREE.MeshStandardMaterial({ map: tag, roughness: 0.8 }));
   label.position.set(-0.08, R0 + 0.004, 0.006); label.rotation.x = -Math.PI / 2 + 0.25; tie.add(label);
@@ -1099,7 +1099,7 @@ const SUBSCRIBE = "https://womenshealthcomputed.substack.com";
    at the wall (from z -1.07) and the sideboard (to z -1.61), and clear of the end chair. */
 const CLOCK_AT = { x: -4.22, z: -1.36, turn: 0.12 }, STAND_AT = { x: 4.2, z: -1.36, turn: -0.12 };
 const STATION = {
-  archive: { url: "/femswarm/editions", at: [-(CASE_X - 0.27), 0.7, 1.25], yaw: Math.PI / 2, r: 2.0, pitch: 0.16, tip: "All editions: open the case, or point at a volume" },
+  archive: { url: "/femswarm/editions", at: [-(CASE_X - 0.27), 0.7, 1.25], yaw: Math.PI / 2, r: 2.0, pitch: 0.16, tip: "All weeks: open the case, or point at a volume" },
   register: { url: SUBSCRIBE, at: [STAND_AT.x, 1.05, STAND_AT.z], yaw: STAND_AT.turn - 0.18, r: 1.35, pitch: 0.55, away: true, tip: "Subscribe: sign the register for Women's Health, Computed" },
 };
 function stations(scene, shadows, view, fonts) {
@@ -1133,8 +1133,8 @@ function stations(scene, shadows, view, fonts) {
       g.fillStyle = "rgba(255,255,255,.06)"; g.fillRect(0, 0, w * 0.35, h);   // the round of the spine catching the light
       g.fillStyle = "#C9A764";
       [18, 26, h - 30, h - 22].forEach(y => g.fillRect(6, y, w - 12, 3));   // gilt bands
-      g.textAlign = "center"; g.font = '600 13px "Instrument Sans", system-ui, sans-serif'; spaced(g, 2);
-      g.fillText("NO.", w / 2, 92);
+      g.textAlign = "center"; g.font = '600 12px "Instrument Sans", system-ui, sans-serif'; spaced(g, 1);
+      g.fillText("WEEK", w / 2, 92);
       g.font = '500 34px "EB Garamond", Georgia, serif'; spaced(g, 0);
       g.fillText(String(ed.n), w / 2, 130);
     });
@@ -1142,8 +1142,8 @@ function stations(scene, shadows, view, fonts) {
       g.fillStyle = cloth[i % 2]; g.fillRect(0, 0, w, h);
       g.strokeStyle = "#C9A764"; g.lineWidth = 3; g.strokeRect(14, 14, w - 28, h - 28); g.lineWidth = 1; g.strokeRect(22, 22, w - 44, h - 44);
       g.fillStyle = "#D8BC7E"; g.textAlign = "center";
-      g.font = '600 13px "Instrument Sans", system-ui, sans-serif'; spaced(g, 3); g.fillText("WOMEN’S HEALTH,", w / 2, 78); g.fillText("COMPUTED", w / 2, 98); spaced(g, 0);
-      g.font = '500 64px "EB Garamond", Georgia, serif'; g.fillText(`No. ${ed.n}`, w / 2, 190);
+      g.font = '600 13px "Instrument Sans", system-ui, sans-serif'; spaced(g, 3); g.fillText("FEMSWARM", w / 2, 78); g.fillText("FINDINGS", w / 2, 98); spaced(g, 0);
+      g.font = '500 52px "EB Garamond", Georgia, serif'; g.fillText(`Week ${ed.n}`, w / 2, 186);
       g.font = 'italic 400 19px "EB Garamond", Georgia, serif'; g.fillText(ed.dates || "", w / 2, 240);
     });
     const g = new THREE.Group(), bx = -0.72 + i * 0.078 + 0.036, by = 0.795 + 0.135, bz = -0.02;
@@ -1169,7 +1169,7 @@ function stations(scene, shadows, view, fonts) {
   const plate = lettered(512, 64, (g, w, h) => {
     g.fillStyle = "#C9A96E"; g.fillRect(0, 0, w, h); g.strokeStyle = "#8C6E3E"; g.lineWidth = 3; g.strokeRect(5, 5, w - 10, h - 10);
     g.fillStyle = "#4A3A22"; g.textAlign = "center"; g.font = '600 26px "Instrument Sans", system-ui, sans-serif'; spaced(g, 9);
-    g.fillText("ALL EDITIONS", w / 2, 42);
+    g.fillText("ALL WEEKS", w / 2, 42);
   });
   mesh(new THREE.PlaneGeometry(0.36, 0.045), std(0xFFFFFF, { map: plate, metalness: 0.6, roughness: 0.35 }), 0, 1.17, 0.232, press);   // within the edge (y 1.145 to 1.195)
   hitBox("archive", 1.7, 1.3, 0.6, 0, 0.62, 0.05, press);
@@ -1283,7 +1283,7 @@ function stations(scene, shadows, view, fonts) {
     if (!side) {
       g.font = '600 13px "Instrument Sans", system-ui, sans-serif'; spaced(g, 4); g.fillText("THE REGISTER", w / 2, 70); spaced(g, 0);
       g.font = 'italic 500 26px "EB Garamond", Georgia, serif'; g.fillText("Women's Health,", w / 2, 128); g.fillText("Computed", w / 2, 158);
-      g.font = 'italic 400 18px "EB Garamond", Georgia, serif'; g.fillText("Sign here for the edition,", w / 2, 220); g.fillText("every Friday.", w / 2, 244);
+      g.font = 'italic 400 18px "EB Garamond", Georgia, serif'; g.fillText("Sign here for Adriana’s posts,", w / 2, 220); g.fillText("with her own take.", w / 2, 244);
       g.fillStyle = "#8E5426"; g.font = '600 14px "Instrument Sans", system-ui, sans-serif'; spaced(g, 4); g.fillText("SUBSCRIBE", w / 2, 300);
     } else {   // ruled lines, a few signed in an unreadable hand
       g.strokeStyle = "rgba(110,90,60,.35)"; g.lineWidth = 1;
@@ -1484,7 +1484,7 @@ function study(scene, T, shadows, fonts, flames, banner) {
         for (let y = 120; y < h - 30; y += 44) { c.beginPath(); c.moveTo(40, y); c.lineTo(w / 2 - 34, y); c.moveTo(w / 2 + 34, y); c.lineTo(w - 40, y); c.stroke(); }
         c.fillStyle = ink; c.textBaseline = "alphabetic";
         if (note) {
-          c.font = '600 34px "Caveat", "Segoe Print", cursive'; c.globalAlpha = 0.8; c.fillText(`${note.date}, Issue ${note.issue}`, w / 2 + 50, 84); c.globalAlpha = 1;
+          c.font = '600 34px "Caveat", "Segoe Print", cursive'; c.globalAlpha = 0.8; c.fillText(`${note.date}, week ${note.issue}`, w / 2 + 50, 84); c.globalAlpha = 1;
           c.font = '400 38px "Caveat", "Segoe Print", cursive';
           setLines(c, note.text, w / 2 - 100, 9).forEach((l, n) => c.fillText(l, w / 2 + 50, 160 + n * 44));
         }
@@ -1550,7 +1550,7 @@ function plaque(scene) {
     c.font = '500 30px "Instrument Sans", system-ui, sans-serif'; if ("letterSpacing" in c) c.letterSpacing = "10px";
     c.fillText("FEMSWARM", w / 2, 92); if ("letterSpacing" in c) c.letterSpacing = "0px";
     c.font = 'italic 400 44px "EB Garamond", Georgia, serif'; c.fillText("How the hall", w / 2, 190); c.fillText("is made", w / 2, 240);
-    c.font = '500 18px "Instrument Sans", system-ui, sans-serif'; c.fillText("SIX AGENTS · ONE EDITION · ONE MAP", w / 2, 320);
+    c.font = '500 18px "Instrument Sans", system-ui, sans-serif'; c.fillText("SIX AGENTS · ONE WEEK · ONE MAP", w / 2, 320);
   });
   const slab = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.8, 0.12), [stone, stone, stone, stone, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.9 }), stone]);
   slab.position.set(0, 1.19, 0); slab.rotation.x = -0.12; g.add(slab);   // leaning back, its front edge on the base (top 0.8), its back edge set in a slot
@@ -1848,8 +1848,8 @@ async function build() {
     };
     // the cloth carries no lettering where the hall is explored (pointing at someone names her); elsewhere, names and counts
     if (!(WALK && EXPLORE())) {
-      ORDER.forEach(k => label(SEAT[k], k.toUpperCase(), k === "wells" ? (view.digest ? "EDITION WRITTEN" : "WRITES FRIDAY") : `${view.counts[k]} ${view.counts[k] === 1 ? "FIND" : "FINDS"}`, H.agents[k].color));
-      label(0, "THE EDITION", view.current ? "THIS WEEK" : `ISSUE ${view.issue}`, "#5C5246");
+      ORDER.forEach(k => label(SEAT[k], k.toUpperCase(), k === "wells" ? (view.digest ? "FINDINGS PICKED" : "PICKS FRIDAY") : `${view.counts[k]} ${view.counts[k] === 1 ? "FIND" : "FINDS"}`, H.agents[k].color));
+      label(0, "THE FINDINGS", view.current ? "THIS WEEK" : `WEEK ${view.issue}`, "#5C5246");
     }
     T.cloth.needsUpdate = true;
   };
@@ -1866,7 +1866,7 @@ async function build() {
     g.fillText(String(view.items.length), w / 2, 196);
     g.font = '500 20px "Instrument Sans", system-ui, sans-serif';
     if ("letterSpacing" in g) g.letterSpacing = "6px";
-    g.fillText(view.current ? "FINDS THIS WEEK" : `FINDS IN ISSUE ${view.issue}`, w / 2, 236);
+    g.fillText(view.current ? "FINDS THIS WEEK" : `FINDS IN WEEK ${view.issue}`, w / 2, 236);
     T.portal.needsUpdate = true;
   };
   paintCloth(); paintPortal();
@@ -2497,7 +2497,7 @@ async function build() {
     }, still() ? 0 : k === "archive" ? 1150 : 950);
   }
   // one volume: off the shelf, lifted and turned to show its cover, then its issue opens
-  const volTip = k => { const v = String(k).startsWith("vol:") && menu.shelf.vols[+k.slice(4)]; return v ? `Issue ${v.n}${v.dates ? `: ${v.dates}` : ""}` : ""; };
+  const volTip = k => { const v = String(k).startsWith("vol:") && menu.shelf.vols[+k.slice(4)]; return v ? `Week ${v.n}${v.dates ? `: ${v.dates}` : ""}` : ""; };
   function unshelve(k) {
     const i = +k.slice(4), v = menu.shelf.vols[i];
     if (!v) return;
@@ -2533,7 +2533,7 @@ async function build() {
   const keys = document.createElement("div");
   keys.className = "sr-only";
   keys.innerHTML = [...ORDER, "table"].map(k => `<button type="button" data-k="${k}">${k === "table" ? "The long table" : `${H.agents[k].name}, ${H.agents[k].role}`}</button>`).join("")
-    + `<a href="${H.view().href || "/femswarm/editions"}">Open the edition</a>`;
+    + `<a href="${H.view().href || "/femswarm/editions"}">Open this week’s findings</a>`;
   if (WALK || PLACE) keys.hidden = true;   // in the walk, the beats themselves are the way through, for every reader
   keys.addEventListener("focusin", e => { const k = e.target.dataset.k; if (k) { clearTimeout(S.timer); focus(k); } });
   // choosing her with Enter moves on into her caption, so its buttons are the next stop for the keyboard
@@ -2585,7 +2585,7 @@ async function build() {
       if (!(WALK && EXPLORE() && S.beat === "edition")) B.liftTo = h === "edition" ? 1 : 0;
       if (h === "edition") wake();
       if (WALK && EXPLORE() && H.tip) {
-        let name = h ? (A[h] ? `${H.agents[h].name}, ${H.agents[h].role}` : { edition: "The edition: open the issue", table: "The edition", door: "The doorway: the Evidence Map", plaque: "How it's made" }[h] || (STATION[h] && STATION[h].tip) || volTip(h)) : "";
+        let name = h ? (A[h] ? `${H.agents[h].name}, ${H.agents[h].role}` : { edition: "This week’s findings: unroll them", table: "This week’s findings", door: "The doorway: the Evidence Map", plaque: "How it's made" }[h] || (STATION[h] && STATION[h].tip) || volTip(h)) : "";
         // pointing at the object on her desk names it, in her persona's words
         const o = h && A[h] && ray.intersectObjects(ORDER.map(k => A[k].obj), true)[0];
         let own = o && o.object;
