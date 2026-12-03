@@ -1176,6 +1176,7 @@ function stations(scene, shadows, view, fonts) {
   mesh(new THREE.PlaneGeometry(0.36, 0.045), std(0xFFFFFF, { map: plate, metalness: 0.6, roughness: 0.35 }), 0, 1.17, 0.232, press);   // within the edge (y 1.145 to 1.195)
   hitBox("archive", 1.7, 1.3, 0.6, 0, 0.62, 0.05, press);
   const door = { angle: 0, to: 0 };
+  const PULL = 0.45, LIFT = 0.16, smooth = t => t * t * (3 - 2 * t);   // how far a chosen volume comes out, and up
   let chosen = false;
   const shelfApi = {
     vols, press,
@@ -1208,7 +1209,7 @@ function stations(scene, shadows, view, fonts) {
     },
     where(i) {   // where a volume will be held up to the reader, in the hall
       const v = vols[i];
-      return press.localToWorld(new THREE.Vector3(v.bx, v.by + 0.16, v.bz + 0.3));
+      return press.localToWorld(new THREE.Vector3(v.bx, v.by + LIFT, v.bz + PULL));
     },
     update(dt, calm) {
       const now = performance.now();
@@ -1221,8 +1222,12 @@ function stations(scene, shadows, view, fonts) {
         if (v.at) moving = true;
         v.out = calm ? v.outTo : damp(v.out, v.outTo, 6, dt);
         v.show = calm ? v.showTo : damp(v.show, v.showTo, 3.2, dt);
-        v.g.position.set(v.bx, v.by + v.show * 0.16, v.bz + v.out + v.show * 0.3);
-        v.g.rotation.set(-0.2 * v.show, -Math.PI / 2 * v.show, 0);   // turned to show its cover, leaning back a little
+        // taken out the way a hand would: first drawn straight out along its slot until it is clear of the case (its top
+        // overhangs the shelf to z 0.232) and of its neighbours, then lifted, leant back, and turned to show its cover
+        // (Dec 2026, Adriana: lifted and turned in one motion, it passed through the case's wood and the books beside it)
+        const pull = smooth(Math.min(1, v.show / 0.5)), lift = smooth(Math.max(0, (v.show - 0.45) / 0.55));
+        v.g.position.set(v.bx, v.by + lift * LIFT, v.bz + v.out + pull * PULL);
+        v.g.rotation.set(-0.2 * lift, -Math.PI / 2 * lift, 0);
         if (Math.abs(v.out - v.outTo) > 0.0005 || Math.abs(v.show - v.showTo) > 0.0005) moving = true;
       });
       return moving;
