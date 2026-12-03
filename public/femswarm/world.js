@@ -41,7 +41,7 @@ let PLACE = (art && art.dataset.place) || "";
 const EXPLORE = () => document.documentElement.classList.contains("explore");   // the home page as a hall to explore (no scrolling)   // changes in place when the page swaps to another place (H.goPlace)   // every other page is a place in the hall: "agent:<key>", "wells", "door", "arrive"
 const ORDER = ["trota", "gilbreth", "elion", "lamarr", "walker", "wells"];   // left to right at the table
 const SEAT = { trota: -3.05, gilbreth: -2.0, elion: -0.95, lamarr: 0.95, walker: 2.0, wells: 3.05 };
-const HALF = 4.1;                // half the table's length
+const HALF = 3.6;                // half the table's length: short of the walls by enough for an agent to walk round its ends
 const TILT = { trota: 2, gilbreth: -4, elion: 3, lamarr: 5, walker: -2, wells: -3 };   // degrees, as in the page CSS
 const U = 0.006;                 // metres per unit of the 200-unit portrait canvas
 const TABLE_Y = 0.78, FIG_Z = -0.92, Z0 = 12, Z1 = -19, NAVE = 5;
@@ -61,6 +61,10 @@ const DOOR = { half: 0.45, spring: 2.1, frame: 0.1 };   // her door: 0.9 wide, i
 const DOOR_Z = Object.fromEntries(ORDER.map((k, i) => [k, 5.25 - 4 * i - 1.11]));   // along the nave; her banner is at 5.25 - 4i
 const ROOM = { x0: NAVE + 0.3, x1: NAVE + 6.3, half: 2.6, wall: 3.4 };   // the study beyond the wall: 6 deep, 5.2 wide, a barrel vault over it
 const SEATED = { x: NAVE + 4.4, z: -0.9 };   // where she sits in her study, facing the door (z from her door)
+/* Standing, to walk to her study (Dec 2026, Adriana: she stands up and walks the reader there), an agent is STAND of
+   her seated size, her hips at 0.95: lifted by LIFT, so that her gown's hem (FOOT, in her own measure) meets the floor.
+   Behind the chairs runs an aisle (AISLE) between their backs and the arcade, where the sideboard used to stand. */
+const STAND = 0.8, LIFT = 0.95 - 0.47 * STAND, FOOT = -LIFT / STAND, AISLE = -1.87, STAND_W = 0.93;   // STAND_W: standing, her shoulders a little narrower
 // an arched opening along the foot of a wall outline: up one side, over the arch, down the other
 const notch = (sh, u, v0 = 0, half = DOOR.half, spring = DOOR.spring) => { sh.lineTo(u - half, v0); sh.lineTo(u - half, v0 + spring); sh.absarc(u, v0 + spring, half, Math.PI, 0, true); sh.lineTo(u + half, v0); };
 // a shape's uvs spread across its box, as a plane's are, so a tiled texture lies on it the same way
@@ -909,14 +913,34 @@ function bust(k, c, faceTex) {
     shell(HEAD.rx * 1.3, HEAD.ry * 1.3, HEAD.rz * 1.28, 2.3, Math.PI * 0.62, new THREE.MeshStandardMaterial({ color: c.hair, roughness: 0.9, side: THREE.DoubleSide }), 0.01);
   }
   // seated: her lap under the table, her legs down to the floor, her shoes (seen when the reader walks round the table)
-  const shoe = glaze(0x3A2E26);
+  const shoe = glaze(0x3A2E26), seated = new THREE.Group(), legs = clay(c.deep);
+  extra.push(seated);
+  const into = (g, m, x, y, z) => { m.position.set(x, y, z); g.add(m); return m; };
   [-1, 1].forEach(s => {
-    const thigh = put(new THREE.Mesh(new THREE.CapsuleGeometry(0.085, 0.3, 6, 16), cloth), s * 0.11, 0.55, 0.17); thigh.rotation.x = Math.PI / 2;   // resting on the seat (top 0.465)
-    put(new THREE.Mesh(new THREE.CapsuleGeometry(0.055, 0.36, 6, 14), clay(c.deep)), s * 0.11, 0.28, 0.4);
-    put(ellipsoid(0.05, 0.035, 0.1, shoe), s * 0.11, 0.035, 0.46);
+    const thigh = into(seated, new THREE.Mesh(new THREE.CapsuleGeometry(0.085, 0.3, 6, 16), cloth), s * 0.11, 0.55, 0.17); thigh.rotation.x = Math.PI / 2;   // resting on the seat (top 0.465)
+    into(seated, new THREE.Mesh(new THREE.CapsuleGeometry(0.055, 0.36, 6, 14), legs), s * 0.11, 0.28, 0.4);
+    into(seated, ellipsoid(0.05, 0.035, 0.1, shoe), s * 0.11, 0.035, 0.46);
   });
+  // standing, when she walks to her study: a long robe falling from her shoulders to the floor, like a column statue's,
+  // shaped like her bodice (fuller in front, flatter behind), with soft folds toward the hem, and her shoes stepping out
+  // from under it. It starts inside the bust's shoulder line, so she reads as one figure from head to hem. She stands at
+  // STAND of her seated size, lifted so the hem meets the floor (FOOT is the floor in her own measure).
+  const standing = new THREE.Group();
+  standing.visible = false; extra.push(standing);
+  // at its top it meets the bust's shoulder line exactly (the bust is a little narrower standing: STAND_W), so no ledge shows
+  const gownProf = [[0.001, FOOT], [0.36, FOOT], [0.385, FOOT + 0.015], [0.388, FOOT + 0.12], [0.395, -0.3], [0.405, 0], [0.428, 0.3], [0.455, 0.5], [0.468, 0.62], [0.47, 0.645], [0.45, 0.7]];
+  const gown = new THREE.LatheGeometry(new THREE.SplineCurve(gownProf.map(([r, y]) => new THREE.Vector2(r, y))).getPoints(36), 72), gp = gown.attributes.position;
+  for (let i = 0; i < gp.count; i++) {
+    const x = gp.getX(i), y = gp.getY(i), z = gp.getZ(i), r = Math.hypot(x, z) || 1, c2 = Math.abs(x) / r;
+    const fold = 1 + 0.028 * Math.sin(Math.atan2(x, z) * 9) * THREE.MathUtils.clamp((0.3 - y) / 1.0, 0, 1);
+    const slim = 1 - (1 - STAND_W) * THREE.MathUtils.clamp((y - 0.2) / 0.44, 0, 1);
+    gp.setXYZ(i, x * (1 + 0.048 * Math.pow(c2, 4)) * fold * slim, y, z * (z > 0 ? 0.6 : 0.48) * fold);
+  }
+  gown.computeVertexNormals();
+  standing.add(new THREE.Mesh(gown, cloth));
+  const feet = [-1, 1].map(s => into(standing, ellipsoid(0.055, 0.04, 0.11, shoe), s * 0.1, FOOT + 0.04, 0.16));
   neckMesh.userData.part = "neck";
-  return { bodyMesh, neck, turn, headMat, extra };
+  return { bodyMesh, neck, turn, headMat, extra, seated, standing, feet };
 }
 
 /* ---------- the hall's furnishings: a rug under the table, low bookcases along both walls, iron candle stands,
@@ -1054,13 +1078,15 @@ function backdrop(scene, T, shadows) {
   for (let i = 0; i < cols.length - 1; i++) sp.absarc(cols[i] + step / 2, 0, R, i ? Math.PI - meet : Math.PI, i < cols.length - 2 ? meet : 0, true);
   sp.lineTo(span / 2, 0); sp.lineTo(span / 2, 0.71); sp.closePath();
   add(new THREE.Mesh(new THREE.ExtrudeGeometry(sp, { depth: 0.26, bevelEnabled: false, curveSegments: 40 }), stoneM), 0, 2.4, AZ - 0.14);
-  // a long sideboard behind the chairs, with lamps, stacked books, jars, and rolled papers on it
-  const SZ = -1.85;
-  add(new THREE.Mesh(new THREE.BoxGeometry(8.6, 0.85, 0.42), dark), 0, 0.425, SZ);
-  add(new THREE.Mesh(new THREE.BoxGeometry(8.75, 0.04, 0.48), dark), 0, 0.87, SZ);
+  // a long sideboard behind the arcade (so the aisle behind the chairs is clear for an agent to walk), with lamps,
+  // stacked books, jars, and rolled papers on it. It stops short of the arch at x 2.81, where the agents and the camera
+  // pass through, and of the clock in the end bay on the left.
+  const SZ = -3.05, SX = [-3.4, 1.95], SW = SX[1] - SX[0], SC = (SX[0] + SX[1]) / 2;
+  add(new THREE.Mesh(new THREE.BoxGeometry(SW, 0.85, 0.42), dark), SC, 0.425, SZ);
+  add(new THREE.Mesh(new THREE.BoxGeometry(SW + 0.15, 0.04, 0.48), dark), SC, 0.87, SZ);
   let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const covers = [0x7A3B2E, 0x3F4B3A, 0x2F3B52, 0x8A6A3F, 0xE8DFCF, 0x6B2F3A];
-  [-3.9, -2.6, -1.3, 1.3, 2.6, 3.9].forEach((x, i) => {
+  [-2.85, -1.8, -0.75, 0.3, 1.35].forEach((x, i) => {   // each group reaches from x - 0.34 (books) to x + 0.32 (lamp)
     // an oil lamp
     const lamp = add(lathe([[0, 0], [0.06, 0], [0.065, 0.01], [0.03, 0.03], [0.02, 0.12], [0.05, 0.14], [0.055, 0.17], [0, 0.17]], brass, 28), x + 0.25, 0.89, SZ);
     flames.push(flame(lamp, new THREE.Vector3(0, 0.215, 0), T, 0.5));
@@ -1095,12 +1121,15 @@ function backdrop(scene, T, shadows) {
 const PLAQUE = { x: -3.9, z: 3.2 };
 /* ---------- the menu, kept in the hall: the bound editions in a glazed press (All editions) and the register on its
    writing stand (Subscribe). The book on the table is This issue and the doorway is the Evidence Map. Each has a hit
-   box; choosing one walks the camera up to it, then goes there. A longcase clock keeps Pacific time behind Trota's
-   end of the table; since the newsroom closed (Dec 2026) it is furniture, not part of the menu. ---------- */
+   box; choosing one walks the camera up to it, then goes there. A longcase clock keeps Pacific time behind the arcade;
+   since the newsroom closed (Dec 2026) it is furniture, not part of the menu. ---------- */
 const SUBSCRIBE = "https://womenshealthcomputed.substack.com";
-/* The clock and the register's writing stand are behind the table's two ends, facing down the hall: each between the pilaster
-   at the wall (from z -1.07) and the sideboard (to z -1.61), and clear of the end chair. */
-const CLOCK_AT = { x: -4.22, z: -1.36, turn: 0.12 }, STAND_AT = { x: 4.2, z: -1.36, turn: -0.12 };
+/* Both stand clear of the agents' ways round the table (Dec 2026, when the agents began to walk to their studies): the
+   clock behind the arcade in its end bay on the left, framed by the arch, clear of the sideboard (from x -3.48) and of
+   the low bookcase on the wall (to x -4.41); the register's writing stand by the entrance on the left, between the
+   plaque and the olive tree, turned toward the entrance like a visitors' book (and away from the plaque, so the plaque
+   stays out of the way of the camera that comes to sign it). */
+const CLOCK_AT = { x: -3.94, z: -3.1, turn: 0.12 }, STAND_AT = { x: -4.2, z: 4.95, turn: 0.7 };
 const STATION = {
   archive: { url: "/femswarm/editions", at: [-(CASE_X - 0.27), 0.7, 1.25], yaw: Math.PI / 2, r: 2.0, pitch: 0.16, tip: "All weeks: open the case, or point at a volume" },
   register: { url: SUBSCRIBE, at: [STAND_AT.x, 1.05, STAND_AT.z], yaw: STAND_AT.turn - 0.18, r: 1.35, pitch: 0.55, away: true, tip: "Subscribe: sign the register for Women's Health, Computed" },
@@ -1363,6 +1392,7 @@ function doorways(scene, shadows) {
   return {
     live: ORDER.map(k => doors[k].pivot),
     set(k, open) { if (doors[k]) doors[k].to = open ? 1.62 : 0; },   // open: swung into the room, square to its wall
+    angle: k => (doors[k] ? doors[k].angle : 0),
     shut() { ORDER.forEach(k => { doors[k].to = 0; }); },
     update(dt, calm) {
       let moving = false;
@@ -1478,6 +1508,8 @@ function study(scene, T, shadows, fonts, flames, banner) {
   const api = {
     group: g, k: null,
     seat: () => ({ x: SEATED.x, z: g.position.z + SEATED.z }),
+    slide: d => { chair.position.x = SEATED.x + d; },
+    slid: () => chair.position.x - SEATED.x,   // her chair, drawn back from the desk (toward the library) as she sits down
     deskSpot: () => ({ x: DESK.x + 0.02, z: g.position.z + DESK.z + 0.5 }),   // her desk object, at her left hand
     dress(k, room) {
       if (api.k === k) return;
@@ -1952,26 +1984,31 @@ async function build() {
     const chair = new THREE.Mesh(new THREE.ExtrudeGeometry(chairShape, { depth: 0.08, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.02, bevelSegments: 3, curveSegments: 32 }),
       new THREE.MeshStandardMaterial({ color: 0x7A5C44, roughness: 0.45, envMapIntensity: 0.6 }));   // dark carved wood
     // the back stands on the rear of the seat (its foot, with the bevel, at the seat's top, 0.465), and the seat on its
-    // four legs; she sits on the seat (her body and lap come down to 0.465)
-    chair.position.set(x, 0.485, FIG_Z - 0.48);
+    // four legs; she sits on the seat (her body and lap come down to 0.465). The whole chair is one group, set where she
+    // sits, so it can be pushed back and drawn aside when she gets up.
+    const seat = new THREE.Group();
+    seat.position.set(x, 0, FIG_Z);
+    scene.add(seat);
+    chair.position.set(0, 0.485, -0.48);
     chair.castShadow = chair.receiveShadow = shadows;
-    scene.add(chair);
+    seat.add(chair);
     // and its seat on four legs, for the reader who walks round the table: from the front of her lap back under the chair's back
     [[0.86, 0.06, 0.74, 0, 0.435, -0.13], ...[-0.38, 0.38].flatMap(lx => [[0.05, 0.405, 0.05, lx, 0.2025, 0.2], [0.05, 0.405, 0.05, lx, 0.2025, -0.44]])].forEach(([w, h, dd, lx, ly, lz]) => {
       const part = new THREE.Mesh(new THREE.BoxGeometry(w, h, dd), chair.material);
-      part.position.set(x + lx, ly, FIG_Z + lz); part.castShadow = part.receiveShadow = shadows; part.userData.k = k; scene.add(part);
+      part.position.set(lx, ly, lz); part.castShadow = part.receiveShadow = shadows; part.userData.k = k; seat.add(part);
     });
     chair.userData.k = k;
     const panel = new THREE.Mesh(new THREE.ExtrudeGeometry(chairShape, { depth: 0.02, bevelEnabled: true, bevelThickness: 0.025, bevelSize: 0.03, bevelSegments: 4, curveSegments: 32 }),
       new THREE.MeshPhysicalMaterial({ color: t.t3, roughness: 0.9, sheen: 1, sheenRoughness: 0.5, sheenColor: new THREE.Color(t.t1), envMapIntensity: 0.3 }));   // upholstered in her colour
-    panel.scale.set(0.84, 0.88, 1); panel.position.set(x, 0.565, FIG_Z - 0.4);
+    panel.scale.set(0.84, 0.88, 1); panel.position.set(0, 0.565, -0.4);
     panel.userData.k = k;
-    scene.add(panel);
+    seat.add(panel);
     // the figure: a sculpted bust, matte like painted plaster. The head turns on the neck; the face is her drawing.
     const fig = new THREE.Group();
     fig.userData.k = k;   // pointing at any part of her names her
     fig.position.set(x, 0, FIG_Z);
-    const { bodyMesh, neck, turn, headMat, extra } = bust(k, a.layers.sculpt, rest);
+    fig.rotation.order = "YXZ";   // she turns (y) first; a walking sway (z) is then about her own front-to-back line
+    const { bodyMesh, neck, turn, headMat, extra, seated, standing, feet } = bust(k, a.layers.sculpt, rest);
     fig.add(bodyMesh, neck, ...extra);
     fig.traverse(o => { if (o.isMesh && !o.material.transparent) { o.castShadow = shadows; o.receiveShadow = shadows; } });
     scene.add(fig);
@@ -2011,7 +2048,7 @@ async function build() {
       return s;
     }) : [];
     obj.userData.k = k;
-    A[k] = { k, x, fig, chair, panel, neck, turn, headMat, obj, body: bodyMesh, seed: ORDER.indexOf(k) * 1.3, blink: 0, nextBlink: 2 + ORDER.indexOf(k),
+    A[k] = { k, x, fig, chair, panel, seat, seated, standing, feet, neck, turn, headMat, obj, body: bodyMesh, seed: ORDER.indexOf(k) * 1.3, blink: 0, nextBlink: 2 + ORDER.indexOf(k),
       tex: { rest, listen, awake, blink }, face: "rest", tilt: 0, tiltTo: 0, yaw: 0, yawTo: 0, nod: 0, nodTo: 0,
       fade: 1, wine, lift: 0, liftTo: 0, bubble, say: 0, sayTo: 0, thread, motes, curve, glow: 0, due: [],
       pos: { x, z: FIG_Z }, base: 0, away: false, objHome: { x: obj.position.x, z: obj.position.z, ry: obj.rotation.y } };   // where she sits, and which way she faces
@@ -2169,6 +2206,7 @@ async function build() {
   };
   const at = (a, ms, fn) => a.due.push([performance.now() + ms, fn]);
   function focus(k) {
+    if (TRIP && TRIP.a.walk) return;   // while she walks to her study, pointing at people changes nothing
     if (k === "door" || k === "edition") k = "table";
     S.active = k;
     const ki = ORDER.indexOf(k);
@@ -2197,6 +2235,7 @@ async function build() {
     wake();
   }
   function relax() {
+    if (TRIP && TRIP.a.walk) return;
     S.active = null; S.pinned = false;
     ORDER.forEach((o, i) => {
       const a = A[o];
@@ -2276,6 +2315,7 @@ async function build() {
       : [via(2.81, 2.2, -3.3, Math.PI), via(2.81, 2.2, -1.75, Math.PI), via(2.81, 2.2, 1.6, Math.PI)];
   }
   function routeTo(place) {
+    endTrip();   // a new place: whoever was on her way to her study sits back down at the long table
     const steps = [], k = place.startsWith("agent:") && STUDY ? place.slice(6) : null;
     let zone = zoneOf(camAt()), stand = null;   // where the camera stands at the end of the walk so far
     if (zone === "room" && STUDY && STUDY.k && STUDY.k !== k) {   // out through the door of the study she is in
@@ -2287,6 +2327,13 @@ async function build() {
     }
     if (k) {
       if (zone === "room") { R.steps = null; return; }   // already in her study: the place's pose takes over
+      if (!still() && A[k]) {   // she gets up from the long table and walks there with the reader
+        steps.push(...gate(zone, "front"));   // the camera comes round to the table's front first, to see her rise
+        R.steps = steps.length ? steps : null; R.i = 0;
+        if (R.steps && R.steps[0].act) R.steps[0].act();
+        startTrip(k);
+        return;
+      }
       const dz = DOOR_Z[k];
       steps.push(...gate(zone, dz < AZ ? "back" : "front"),
         via(NAVE - 2.0, 1.45, dz, -Math.PI / 2, 1.2, () => { STUDY.dress(k, H.rooms[k]); placeHer(k, true); doors.set(k, true); }),
@@ -2309,6 +2356,226 @@ async function build() {
     R.i++;
     if (R.i >= R.steps.length) { R.steps = null; const b = placePose(); drag.yaw = nearYaw(b.yaw !== undefined ? b.yaw : 0); return; }   // face the place's own way
     if (R.steps[R.i].act) R.steps[R.i].act();
+  }
+  /* ---------- her walk to her study (Dec 2026, Adriana: "have them stand up ... and walk alongside to the room") ----------
+     Going to an agent's page from anywhere in the hall, she gets up from the long table and walks the reader to her
+     study: she pushes her chair back and rises (to STAND of her seated size), her chair is drawn back clear of her
+     neighbours' and aside, she steps back into the aisle behind the chairs and walks along it, through the arcade's arch
+     at x 2.81 and down the nave (Trota and Gilbreth, whose doors are in front of the arcade, round the table's right-hand
+     end), and her door opens as she comes. In her study her chair slides back from her desk, she steps across in front
+     of it and sits, and it comes in under her. The camera watches her rise from across the table, then follows her
+     footsteps a little behind, and stops just inside her door as it closes. Her way keeps clear of everything: the
+     neighbours' chairs, the arcade's columns, the pilasters, the table's end, her door and its leaf, her desk and chair. */
+  let TRIP = null;
+  const CHAIR = { back: 0.5, clear: 0.795, aside: 0.95 };   // pushed back as she rises; back clear of her neighbours' chairs; then aside
+  const ARCH = 2.81, ROUND = 4.05, PACE = 1.55, STRIDE = 0.7, UP_Z = FIG_Z - 0.12;   // UP_Z: where she stands, a step back from the table so she can turn   // the arch she goes through; her way round the table's end (between the table, to 3.6, and the pilaster's base, from 4.46); her pace and step
+  const sm = t => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
+  const span = (t, t0, t1) => sm((t - t0) / (t1 - t0));
+  // a way across the floor: points [x, z, the camera's offset to her left, the corner's radius], each corner rounded,
+  // then measured out in even steps, with her heading at each
+  function way(pts) {
+    const P = pts.map(([x, z]) => new THREE.Vector2(x, z)), fine = [{ p: P[0], lat: pts[0][2] }];
+    for (let i = 1; i < P.length - 1; i++) {
+      const u = P[i].clone().sub(P[i - 1]), v = P[i + 1].clone().sub(P[i]), lu = u.length(), lv = v.length();
+      u.normalize(); v.normalize();
+      const turn = Math.atan2(u.x * v.y - u.y * v.x, u.dot(v)), lat = pts[i][2];
+      if (Math.abs(turn) < 0.02) { fine.push({ p: P[i], lat }); continue; }
+      const tn = Math.tan(Math.abs(turn) / 2), d = Math.min((pts[i][3] || 0.6) * tn, 0.45 * Math.min(lu, lv)), r = d / tn, sg = Math.sign(turn);
+      const s0 = P[i].clone().addScaledVector(u, -d), c = s0.clone().add(new THREE.Vector2(-u.y * sg * r, u.x * sg * r));
+      const n = Math.max(3, Math.ceil(Math.abs(turn) * r / 0.03));
+      for (let j = 0; j <= n; j++) fine.push({ p: s0.clone().rotateAround(c, turn * j / n), lat });
+    }
+    fine.push({ p: P[P.length - 1], lat: pts[pts.length - 1][2] });
+    const cum = [0];
+    for (let i = 1; i < fine.length; i++) cum.push(cum[i - 1] + fine[i].p.distanceTo(fine[i - 1].p));
+    const L = cum[cum.length - 1], n = Math.ceil(L / 0.05), step = L / n, S = [];
+    for (let i = 0, j = 0; i <= n; i++) {
+      const s = i * step;
+      while (j < fine.length - 2 && cum[j + 1] < s) j++;
+      const f = cum[j + 1] > cum[j] ? THREE.MathUtils.clamp((s - cum[j]) / (cum[j + 1] - cum[j]), 0, 1) : 0, a = fine[j], b = fine[j + 1];
+      S.push({ x: a.p.x + (b.p.x - a.p.x) * f, z: a.p.y + (b.p.y - a.p.y) * f, lat: a.lat + (b.lat - a.lat) * f });
+    }
+    S.forEach((q, i) => { const a = S[Math.max(0, i - 2)], b = S[Math.min(S.length - 1, i + 2)], l = Math.hypot(b.x - a.x, b.z - a.z) || 1; q.hx = (b.x - a.x) / l; q.hz = (b.z - a.z) / l; });
+    // the camera's offset, eased along the way so that it never jumps
+    const lats = S.map(q => q.lat);
+    S.forEach((q, i) => { let t = 0, w = 0; for (let j = Math.max(0, i - 20); j <= Math.min(S.length - 1, i + 20); j++) { t += lats[j]; w++; } q.lat = t / w; });
+    const at = s => {
+      const f = THREE.MathUtils.clamp(s, 0, L) / step, i = Math.min(S.length - 2, Math.floor(f)), t = f - i, a = S[i], b = S[i + 1];
+      const hx = a.hx + (b.hx - a.hx) * t, hz = a.hz + (b.hz - a.hz) * t, l = Math.hypot(hx, hz) || 1;
+      return { x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t, lat: a.lat + (b.lat - a.lat) * t, hx: hx / l, hz: hz / l };
+    };
+    const sAt = test => { const i = S.findIndex(test); return i < 0 ? L : i * step; };
+    return { at, L, sAt, S };
+  }
+  // her way from her place at the long table to the chair in her study
+  function wayFor(k) {
+    const x = SEAT[k], dz = DOOR_Z[k];
+    const into = [[NAVE + 0.7, dz, 0], [NAVE + 2.6, dz + 0.32, 0, 0.4], [SEATED.x - 0.02, dz + 0.32, 0]];   // through her door, then past her desk on its near side
+    if (dz > AZ) return way([[x, UP_Z, 0], [x, AISLE, 0], [ROUND, AISLE, 0, 0.45], ...(dz - AISLE > 4 ? [[ROUND, AISLE + 2.4, -0.5]] : []), [ROUND, dz, 0], ...into]);
+    return way([[x, UP_Z, 0], ...(k === "wells" ? [] : [[x, AISLE, 0]]), [ARCH, AISLE, 0], ...(dz < -5 ? [[ARCH, -4.2, 0.55]] : []), [ARCH, dz, 0.3, 0.8], ...into]);
+  }
+  // her figure between seated (p 0) and standing (p 1); `up` is how far she has lifted herself off the seat first
+  function stance(a, p, up = 0) {
+    a.standing.visible = p > 0; a.seated.visible = !(p > 0);
+    a.fig.scale.setScalar(1 - (1 - STAND) * p);
+    a.fig.position.y = up + (LIFT - up) * p;
+    a.body.scale.x = 1 - (1 - STAND_W) * p;   // standing, her shoulders a little narrower: 0.73 across, through arches 0.9 wide
+  }
+  // the window onto the hall: where her page leaves the room in view (beside the sheet on a wide screen, above it on a
+  // phone), as how far to aim off her, per metre away, so that she walks in the middle of what can be seen
+  function aimOff() {
+    const W = innerWidth, Hh = innerHeight, tv = Math.tan(camera.fov * Math.PI / 360), th = tv * camera.aspect;
+    let cx = W / 2, cy = Hh / 2;
+    const win = document.querySelector(".study-window"), sheet = document.querySelector(".study-sheet");
+    if (win && win.offsetHeight) cy = THREE.MathUtils.clamp(win.getBoundingClientRect().bottom, 120, Hh) / 2;
+    else if (sheet) { const l = sheet.getBoundingClientRect().left; if (l > W * 0.3) cx = l / 2; }
+    return { sx: (W / 2 - cx) / (W / 2) * th, sy: (Hh / 2 - cy) / (Hh / 2) * tv };
+  }
+  function startTrip(k) {
+    placeHer(k, false);   // she starts from her place at the long table
+    const a = A[k];
+    TRIP = { k, a, phase: "wait", t: 0, s: 0, v: 0, way: wayFor(k), dir: k === "wells" ? -1 : 1, cam: null, ret: -1, open: false, shut: false, release: false, calm: false };
+    TRIP.sDoor = TRIP.way.sAt(q => q.x > NAVE - 0.1);   // where she reaches her door
+    TRIP.sCam = TRIP.way.sAt(q => q.x > NAVE + 1.5);    // the camera follows her no further than just inside it
+    TRIP.sA = TRIP.way.sAt(q => q.z < AISLE + 0.15);    // where she reaches the aisle behind the chairs
+  }
+  // a new place before she got there: she is back in her chair at the long table, and everything is where it was
+  function endTrip() {
+    const T_ = TRIP;
+    if (!T_) return;
+    TRIP = null;
+    const a = T_.a;
+    a.walk = false; stance(a, 0, 0);
+    a.fig.rotation.set(0, 0, 0); a.feet.forEach(f => { f.position.z = 0.16; });
+    a.seat.position.set(a.x, 0, FIG_Z);
+    if (STUDY) STUDY.slide(0);
+    if (T_.open) doors.set(T_.k, false);
+    a.away = true; placeHer(T_.k, false);
+    if (shadows) renderer.shadowMap.needsUpdate = true;
+  }
+  function tripStep(dt) {
+    const T_ = TRIP, a = T_.a, k = T_.k, w = T_.way;
+    if (T_.phase === "wait") {   // the camera is still coming round to the table
+      if (R.steps) return;
+      T_.phase = "rise"; T_.t = 0;
+      STUDY.dress(k, H.rooms[k]);
+      a.away = true; a.walk = true; a.sayTo = 0; a.liftTo = 0;
+      const cp = camAt();
+      T_.camP = new THREE.Vector3(cp.x, cp.y, cp.z); T_.view = { yaw: C.yaw, pitch: C.pitch, r: C.r };
+      T_.meet = new THREE.Vector3(a.x + 0.6 * T_.dir, narrow() ? 1.75 : 1.95, FIG_Z + 3.3);   // across the table, a little toward the way she will go
+      S.active = k; S.pinned = true;   // she looks up at the reader, and smiles; the others turn to her
+      a.due = []; setFace(a, "listen"); a.tiltTo = 0; at(a, 350, () => { if (TRIP && TRIP.a === a) setFace(a, "awake"); });
+      ORDER.forEach(o => { if (o === k) return; const b = A[o], dir = Math.sign(a.x - b.x); b.due = []; setFace(b, "listen"); b.tiltTo = -rad(5) * dir; b.yawTo = 0.15 * dir; b.liftTo = 0; b.sayTo = 0; });
+    }
+    T_.t += dt;
+    const t = T_.t;
+    if (T_.phase === "rise") {
+      // she lifts herself a little as her chair is pushed back, then stands
+      stance(a, span(t, 0.5, 1.3), 0.08 * span(t, 0, 0.5));
+      a.fig.position.x = a.x; a.fig.position.z = FIG_Z + (UP_Z - FIG_Z) * span(t, 1.3, 1.7);   // up, she steps back from the table's edge to turn
+      a.seat.position.set(a.x - T_.dir * CHAIR.aside * span(t, 1.7, 2.2), 0, FIG_Z - CHAIR.back * span(t, 0, 0.5) - (CHAIR.clear - CHAIR.back) * span(t, 1.3, 1.7));
+      // then turns round, toward the way she will go, to face the aisle
+      const h = w.at(0); let goal = Math.atan2(h.hx, h.hz);
+      if (T_.dir > 0 && goal < 0) goal += Math.PI * 2;
+      if (T_.dir < 0 && goal > 0) goal -= Math.PI * 2;
+      a.fig.rotation.y = T_.yaw = goal * span(t, 1.55, 2.15);
+      if (t > 1.55 && S.active === k) { S.active = null; a.yawTo = 0; a.nodTo = 0; setFace(a, "listen"); }
+      a.pos = { x: a.x, z: a.fig.position.z };
+      if (t >= 2.2) { T_.phase = "walk"; T_.t = 0; }
+    } else if (T_.phase === "walk") {
+      T_.v = Math.min(PACE, T_.v + 2.2 * dt, Math.sqrt(2 * 1.5 * Math.max(0, w.L - T_.s)) + 0.04);
+      T_.s = Math.min(w.L, T_.s + T_.v * dt);
+      const q = w.at(T_.s), ph = T_.s / STRIDE * Math.PI, amp = Math.min(1, T_.v / PACE);
+      T_.yaw += wrap(Math.atan2(q.hx, q.hz) - T_.yaw) * Math.min(1, dt * 9);
+      a.fig.position.set(q.x, LIFT + 0.014 * Math.abs(Math.sin(ph)) * amp, q.z);
+      a.fig.rotation.y = T_.yaw + 0.03 * Math.sin(ph) * amp;   // a step, a sway
+      a.fig.rotation.z = 0.016 * Math.sin(ph) * amp;
+      a.feet[0].position.z = 0.16 + 0.08 * Math.sin(ph) * amp; a.feet[1].position.z = 0.16 - 0.08 * Math.sin(ph) * amp;
+      a.pos = { x: q.x, z: q.z };
+      if (!T_.open && T_.s > T_.sDoor - 2.6) {   // her door opens as she comes; her desk object is waiting on her desk
+        T_.open = true; doors.set(k, true);
+        const d = STUDY.deskSpot(); a.obj.position.set(d.x, TABLE_Y, d.z); a.obj.rotation.y = -Math.PI / 2 + 0.35;
+      }
+      if (!T_.calm && T_.s > 4.5) {   // the others settle again as she goes
+        T_.calm = true;
+        ORDER.forEach((o, i) => { if (o !== k) at(A[o], i * 40, () => { setFace(A[o], "rest"); A[o].tiltTo = 0; A[o].yawTo = 0; }); });
+      }
+      if (T_.s >= w.L - 0.002) { T_.phase = "sit"; T_.t = 0; a.fig.rotation.z = 0; a.feet.forEach(f => { f.position.z = 0.16; }); }
+    } else if (T_.phase === "sit") {
+      // at her desk: she turns to face her door (by way of her chair's side), her chair slides back, she steps across in
+      // front of it, sits, and the chair comes in under her
+      const seat = STUDY.seat(), x0 = SEATED.x - 0.02, z0 = DOOR_Z[k] + 0.32;
+      if (T_.from === undefined) { T_.from = T_.yaw; T_.by = ((-Math.PI / 2 - T_.yaw) % (Math.PI * 2) + Math.PI * 4) % (Math.PI * 2); }
+      a.fig.rotation.y = T_.from + T_.by * span(t, 0, 0.55);
+      STUDY.slide(0.5 * (span(t, 0.15, 0.6) - span(t, 2.0, 2.6)));
+      const across = span(t, 0.6, 1.3), p = 1 - span(t, 1.3, 2.0);
+      if (p > 0) stance(a, p, 0.08); else stance(a, 0, 0.08 * (1 - span(t, 2.0, 2.6)));
+      a.fig.position.x = x0 + (seat.x - x0) * span(t, 1.3, 2.0);
+      a.fig.position.z = z0 + (seat.z - z0) * across;
+      const st = Math.sin(across * Math.PI * 3) * (across > 0 && across < 1 ? 1 : 0);   // small steps across
+      a.feet[0].position.z = 0.16 + 0.05 * st; a.feet[1].position.z = 0.16 - 0.05 * st;
+      a.pos = { x: a.fig.position.x, z: a.fig.position.z };
+      if (t >= 2.6) {
+        TRIP = null;
+        a.walk = false; stance(a, 0, 0); STUDY.slide(0);
+        a.fig.position.set(seat.x, 0, seat.z); a.fig.rotation.set(0, -Math.PI / 2, 0);
+        a.pos = { x: seat.x, z: seat.z }; a.base = -Math.PI / 2;
+        a.seat.position.set(a.x, 0, FIG_Z);
+        if (shadows) renderer.shadowMap.needsUpdate = true;
+        if (!T_.shut) doors.set(k, false);
+        focus(k);   // she looks up at the reader, and smiles
+        return;
+      }
+    }
+    // her chair goes back to its place at the table once she, and the camera behind her, are clear of it
+    if (T_.ret < 0 && T_.phase !== "rise" && T_.camP && T_.s > 1.2 && (Math.abs(T_.camP.x - a.x) > 1.3 || T_.camP.z < AZ - 0.35)) T_.ret = 0;
+    if (T_.ret >= 0 && T_.ret < 1.3) {
+      T_.ret = Math.min(1.3, T_.ret + dt);
+      a.seat.position.set(a.x - T_.dir * CHAIR.aside * (1 - span(T_.ret, 0, 0.6)), 0, FIG_Z - CHAIR.clear * (1 - span(T_.ret, 0.6, 1.3)));
+    }
+    if (shadows) renderer.shadowMap.needsUpdate = true;
+    tripCam(dt);
+  }
+  // the camera: across the table while she rises, then on her footsteps, a little behind and to her left where the
+  // hall is wide, until just inside her door; once the door has closed behind it, the study's own view
+  function tripCam(dt) {
+    const T_ = TRIP, a = T_.a, w = T_.way;
+    if (T_.release || !T_.camP) { T_.cam = null; return; }
+    const B = narrow() ? 3.8 : 3.6, HC = narrow() ? 2.05 : 2.15;   // how far behind her, and how high (under the arches' capitals and her door's arch)
+    let want;
+    if (T_.phase === "rise") want = T_.meet;
+    else {
+      // over the table and through her place (between her neighbours' chairs, where hers stood) into the aisle behind
+      // her, then after her: it waits in the aisle until she is B ahead, so it never looks at her across the row of chairs
+      const c = T_.phase === "walk" ? T_.s - B : w.L, qa = w.at(T_.sA), aisle = new THREE.Vector3(qa.x, HC, qa.z);
+      if (T_.phase === "walk" && T_.s < 2.4) want = T_.meet.clone().lerp(aisle, sm(T_.s / 2.4));
+      else if (c <= T_.sA) want = aisle;
+      else { const q = w.at(Math.min(c, T_.sCam)); want = new THREE.Vector3(q.x + q.hz * q.lat, HC, q.z - q.hx * q.lat); }
+      // Trota's and Gilbreth's doors are beside the table's end: once she is near hers, the camera goes over the table's
+      // end to stand in front of her door, sees her come round and go in, and follows her in along its line (on her
+      // footsteps it would look at her round the pilaster)
+      const dz = DOOR_Z[T_.k];
+      if (dz > AZ && T_.s > T_.sDoor - 4.2) want = new THREE.Vector3(THREE.MathUtils.clamp(a.fig.position.x - 2.9, NAVE - 3.4, NAVE + 1.5), HC, dz);
+    }
+    // looking at her (a little ahead of her while she walks), aimed off so that she is in the part of the screen the page leaves clear
+    const h = T_.phase === "walk" ? w.at(T_.s) : { hx: 0, hz: 0 };
+    const tgt = new THREE.Vector3(a.fig.position.x + h.hx * 0.4, a.fig.position.y + 0.95 * a.fig.scale.y, a.fig.position.z + h.hz * 0.4);
+    const f = tgt.clone().sub(want), dist = f.length(), off = T_.off || (T_.off = aimOff());
+    f.y = 0; f.normalize();
+    tgt.x += -f.z * off.sx * dist; tgt.z += f.x * off.sx * dist; tgt.y -= off.sy * dist;
+    T_.camP.lerp(want, 1 - Math.exp(-3.4 * dt));
+    // the way the camera looks turns toward her (the short way round), so it never swings through itself
+    const v = T_.camP.clone().sub(tgt), r = Math.max(0.5, v.length()), k = 1 - Math.exp(-5 * dt);
+    const V = T_.view;
+    V.yaw += wrap(Math.atan2(v.x, v.z) - V.yaw) * k;
+    V.pitch += (Math.asin(THREE.MathUtils.clamp(v.y / r, -1, 1)) - V.pitch) * k;
+    V.r += (r - V.r) * k;
+    // her door closes once the camera is through it, clear of the leaf's swing, and she is well into the room; then the
+    // study's own view takes over
+    if (T_.open && !T_.shut && T_.camP.x > NAVE + 1.4 && a.fig.position.x > NAVE + 2.2) { T_.shut = true; doors.set(T_.k, false); }
+    if (T_.shut && doors.angle(T_.k) < 0.12) { T_.release = true; T_.cam = null; return; }
+    const V2 = T_.view, cp = Math.cos(V2.pitch);
+    T_.cam = { x: T_.camP.x - V2.r * Math.sin(V2.yaw) * cp, y: T_.camP.y - V2.r * Math.sin(V2.pitch), z: T_.camP.z - V2.r * Math.cos(V2.yaw) * cp, r: V2.r, yaw: V2.yaw, p: V2.pitch };
   }
   const keyframes = () => {
     const names = H.beats || ["arrive", ...ORDER, "door"], out = [];
@@ -2608,6 +2875,25 @@ async function build() {
   H.unshelveIssue = n => { const i = menu.shelf.vols.findIndex(v => v.n === n); if (i < 0) return false; unshelve(`vol:${i}`); return true; };
   H.visit = visit;
   H.faces = () => Object.fromEntries(ORDER.map(k => [k, A[k].face]));   // which face each shows, for tests
+  // for tests: her whole walk to her study, stepped at a steady rate without drawing, as where she and the camera are
+  H.simTrip = (k, dt = 1 / 60, until = Infinity) => {
+    if (!STUDY || !A[k]) return null;
+    R.steps = null; endTrip(); startTrip(k);
+    Object.assign(C, { x: SEAT[k], y: 1.3, z: FIG_Z, r: 3.3, yaw: 0.15, pitch: 0.1 });   // as if the camera had come round to the table
+    const out = [];
+    for (let i = 0, t = 0; TRIP && i < 6000 && t < until; i++, t += dt) {
+      const T_ = TRIP, a = A[k];
+      tripStep(dt); doors.update(dt, false);
+      if (TRIP && TRIP.cam) { const c = TRIP.cam; Object.assign(C, { x: c.x, y: c.y, z: c.z, r: c.r, yaw: c.yaw, pitch: c.p }); drag.yaw = c.yaw; }   // as the frame loop does
+      const q = T_.cam || (T_.camP ? null : null), cp = T_.camP;
+      out.push({ t: +t.toFixed(3), phase: T_.phase, x: a.fig.position.x, y: a.fig.position.y, z: a.fig.position.z, ry: a.fig.rotation.y, sc: a.fig.scale.x, up: a.standing.visible,
+        bx: a.body.scale.x, seat: [a.seat.position.x, a.seat.position.z], slid: STUDY.slid(), door: doors.angle(k), cam: cp ? [cp.x, cp.y, cp.z] : null, follow: !!q, s: T_.s });
+    }
+    return out;
+  };
+  H.wayOf = k => wayFor(k).S.map(q => [+q.x.toFixed(3), +q.z.toFixed(3)]);
+  H.tripState = () => (TRIP ? { k: TRIP.k, phase: TRIP.phase, s: +TRIP.s.toFixed(2), follow: !!TRIP.cam } : null);
+  H.holdTrip = on => { S.holdTrip = !!on; wake(); };   // for tests: hold her where she is, to look at a moment of the walk
   H.unshelve = i => unshelve(`vol:${i}`);   // for links to one issue's volume, and for testing
   // a view by numbers (the point looked at, the distance, the turn and the tilt), for links to a view and for testing
   H.look = v => { if (!FREE()) return; enterFree(); Object.assign(F, { x: v.x, y: v.y, z: v.z, r: v.r }); keepIn(); drag.yaw = v.yaw || 0; drag.pitch = (v.pitch || 0) - BASE.pitch; wake(); };
@@ -2702,6 +2988,7 @@ async function build() {
         else clearTimeout(S.timer);
       }
     }
+    if (TRIP && !S.holdTrip) tripStep(dt);   // an agent on her way to her study
     // camera
     const onSheet = FREE() && S.beat === "edition";   // reading the sheet: the view holds still under the pointer
     const lookX = ptr.inside && !drag.on && !onSheet ? ptr.x : 0, lookY = ptr.inside && !drag.on && !onSheet ? ptr.y : 0;
@@ -2713,11 +3000,13 @@ async function build() {
     else if (FREE()) Object.assign(to, F.on ? { x: F.x, y: F.y, z: F.z, r: F.r } : poseFor(S.beat));
     else if (WALK) Object.assign(to, poseAt(S.p));
     else if (R.steps) { const s = R.steps[R.i]; Object.assign(to, { x: s.x, y: s.y, z: s.z, r: s.r }); drag.yaw = nearYaw(s.yaw); }   // walking through the doors
+    else if (TRIP && TRIP.cam) { const q = TRIP.cam; Object.assign(to, { x: q.x, y: q.y, z: q.z, r: q.r, t: q.p - BASE.pitch - drag.pitch }); drag.yaw = nearYaw(q.yaw); }   // walking with her
     else if (PLACE) { const b = placePose(); Object.assign(to, b); if (b.yaw !== undefined) drag.yaw = nearYaw(b.yaw); }
     C.yaw = damp(C.yaw, (to.w || 0) + drag.yaw + lookX * lean + driftT, rate, dt);
     C.pitch = damp(C.pitch, BASE.pitch + (to.t || 0) + drag.pitch - lookY * 0.025, rate, dt);
     ["r", "x", "y", "z"].forEach(p => { C[p] = damp(C[p], to[p], calm ? 30 : WALK ? 5.5 : R.steps ? 2.6 : PLACE ? 1.9 : 2.4, dt); });
     if (R.steps) stepOn();
+    else if (TRIP && TRIP.cam) { C.x = to.x; C.y = to.y; C.z = to.z; C.r = to.r; C.yaw = drag.yaw; C.pitch = TRIP.cam.p; }   // exactly where her walk puts it (already eased)
     {
       const cp = Math.cos(C.pitch), dx = Math.sin(C.yaw) * cp, dy = Math.sin(C.pitch), dz = Math.cos(C.yaw) * cp;
       const r = FREE() ? fit(C.x, C.y, C.z, dx, dy, dz, C.r) : C.r;   // exploring, the walls stop the camera
@@ -2727,7 +3016,7 @@ async function build() {
     camera.lookAt(C.x, C.y, C.z);
     // agents
     let moving = ["r", "x", "y", "z"].some(p => Math.abs(C[p] - to[p]) > 0.001) || Math.abs(C.yaw - (to.w || 0) - drag.yaw - lookX * lean - driftT) > 0.0005
-      || Math.abs(C.pitch - BASE.pitch - (to.t || 0) - drag.pitch + lookY * 0.025) > 0.0005 || !!R.steps;
+      || Math.abs(C.pitch - BASE.pitch - (to.t || 0) - drag.pitch + lookY * 0.025) > 0.0005 || !!R.steps || !!TRIP;
     ORDER.forEach(k => {
       const a = A[k];
       if (a.due.length) {   // what is due runs now; anything it schedules joins the list for later frames
@@ -2754,7 +3043,7 @@ async function build() {
       }
       a.turn.rotation.y = a.yaw; a.turn.rotation.x = a.nod;
       // the paper figure leans a little toward the camera, like a cut-out turned to the audience
-      a.fig.rotation.y = a.base + THREE.MathUtils.clamp(wrap(Math.atan2(camera.position.x - a.pos.x, camera.position.z - a.pos.z) - a.base) * 0.3, -0.2, 0.2);   // never so far that her shoulders reach the table   // a sculpture turned a little toward the visitor
+      if (!a.walk) a.fig.rotation.y = a.base + THREE.MathUtils.clamp(wrap(Math.atan2(camera.position.x - a.pos.x, camera.position.z - a.pos.z) - a.base) * 0.3, -0.2, 0.2);   // never so far that her shoulders reach the table   // a sculpture turned a little toward the visitor
       a.wine.pivot.position.y = a.lift * 0.09;
       a.wine.pivot.rotation.z = -side(k) * a.lift * 0.18;
       a.bubble.material.opacity = a.away ? 0 : a.say;
@@ -2812,6 +3101,7 @@ async function build() {
   // an agent's page is her study (where the hall has studies): the camera walks there through her door
   const roomOf = p => (STUDY && p.startsWith("agent:") && A[p.slice(6)] ? p.slice(6) : null);
   H.goPlace = p => {
+    endTrip();
     const [kind, n] = p.split(":");
     S.atShelf = kind === "shelf" || (kind === "wells" && atPress(C));   // a week chosen at the press opens there
     const keep = kind === "wells" && S.held === +n;   // the volume just taken out: it stays in hand, and nothing moves
@@ -2864,8 +3154,8 @@ async function build() {
   canvas.addEventListener("webglcontextlost", e => { e.preventDefault(); clearInterval(S.chat); canvas.remove(); keys.remove(); document.documentElement.classList.remove("gl"); H.handBack(); });
   // before the first frame: merge the still things, and compile the shaders without freezing the page
   try {
-    ORDER.forEach(k => bakeLocal(A[k].fig, new Set([A[k].body])));
-    bake(scene, [...pickables, ...ORDER.flatMap(k => [A[k].wine.g, A[k].bubble, ...A[k].motes]), B.group, B.halo, ...hangings, ...menu.live, ...furnished.live, ...doors.live, ...(STUDY ? [STUDY.group] : [])]);
+    ORDER.forEach(k => { bakeLocal(A[k].fig, new Set([A[k].body, ...A[k].feet])); bakeLocal(A[k].seat, new Set([A[k].chair, A[k].panel])); });
+    bake(scene, [...pickables, ...ORDER.flatMap(k => [A[k].seat, A[k].wine.g, A[k].bubble, ...A[k].motes]), B.group, B.halo, ...hangings, ...menu.live, ...furnished.live, ...doors.live, ...(STUDY ? [STUDY.group] : [])]);
     if (STUDY) bakeLocal(STUDY.group.children[0], new Set());   // the study's own still parts, merged among themselves
   } catch (e) { console.warn("femswarm hall: not baked", e); }
   try {   // for the target the scene is really drawn into (the composer's, linear and not yet tone mapped), or the shaders would be compiled twice
