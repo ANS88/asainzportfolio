@@ -726,7 +726,9 @@ function scroll(scene, T, view, fonts) {
     tie.position.set(0, Y0 + R0, Z0); tie.visible = p < 0.02;              // the ribbon slips off as it starts to roll
   }
   set(0);
-  return { group, halo, set, lift: 0, liftTo: 0, open: 0, openTo: 0, shown: 0, back: 0 };
+  // where the open sheet lies, corner by corner from the masthead's left (for pinning the readable broadsheet onto it)
+  const corners = [[-W / 2, Z0], [W / 2, Z0], [W / 2, Z0 + L], [-W / 2, Z0 + L]].map(([x, z]) => new THREE.Vector3(x, Y0 + 0.0005, z));
+  return { group, halo, set, corners, aspect: W / L, size: { W, L, Z0 }, lift: 0, liftTo: 0, open: 0, openTo: 0, shown: 0 };
 }
 
 /* ---------- the doorway, which works as a screen ---------- */
@@ -2310,7 +2312,7 @@ async function build() {
   // exploring: each thing has its own view; the panel sits on the right (below, on a phone)
   const poseFor = b => {
     if (A[b]) return POSE.agent(A[b].x);
-    if (b === "edition") return narrow() ? { x: 0, y: 0.78, z: 0.04, r: 1.75 } : { x: 0, y: 0.78, z: 0.04, r: 1.45 };   // straight down on the sheet, which then lifts toward the reader as the broadsheet
+    if (b === "edition") return readingPose();   // looking down on the sheet as it lies open
     if (b === "door") return POSE.door();
     if (b === "how") return narrow() ? { x: PLAQUE.x + 0.4, y: 1.0, z: PLAQUE.z, r: 3.2 } : { x: PLAQUE.x + 1.2, y: 1.5, z: PLAQUE.z - 0.3, r: 3.4 };
     // the case of editions, face on and close: its top shelf left of the card (above it, on a phone)
@@ -2319,7 +2321,7 @@ async function build() {
   };
   function walkTo(b) {
     if (!b || b === S.beat) return;
-    if (S.beat === "edition") B.back = performance.now() + 650;   // the broadsheet rolls itself up before the scroll is back on the table
+    const leaving = S.beat === "edition" && FREE();   // the print on the sheet fades before it rolls up
     S.beat = b;
     clearTimeout(S.timer);
     if (b === "archive") {   // the case opens and stays open, its volumes forward, until she chooses one or leaves
@@ -2327,14 +2329,14 @@ async function build() {
       if (FREE()) { drag.yaw = Math.PI / 2 + Math.PI * 2 * Math.round((C.yaw - Math.PI / 2) / (Math.PI * 2)); drag.pitch = (narrow() ? 0.02 : 0.1) - BASE.pitch; }
     } else if (!S.shelving) menu.shelf.reset();
     if (A[b]) {
+      if (leaving) setTimeout(() => { if (S.beat !== "edition") { B.openTo = 0; B.liftTo = 0; wake(); } }, 260);
       S.pinned = true; focus(b);
       at(A[b], 420, () => { A[b].sayTo = 1; });   // she starts to speak once she has turned
     } else {
       relax();
-      // the edition rolls out; anything else rolls it back up. Exploring, the scroll does not unroll on the table: it becomes the
-      // broadsheet, which unrolls on the page itself (#latest), so there is only ever one piece of paper (Dec 2026, Adriana)
-      B.liftTo = b === "edition" ? 1 : 0; B.openTo = b === "edition" && !FREE() ? 1 : 0;
-      if (b === "edition" && FREE()) { drag.pitch = 1.32 - BASE.pitch; drag.yaw = Math.PI * 2 * Math.round(C.yaw / (Math.PI * 2)); }   // from above, square to the sheet
+      B.liftTo = b === "edition" ? 1 : 0; B.openTo = b === "edition" ? 1 : 0;   // the edition rolls out; anything else rolls it back up
+      if (leaving) { B.openTo = 1; setTimeout(() => { if (S.beat !== "edition") B.openTo = 0; wake(); }, 260); }
+      if (b === "edition" && FREE()) { drag.pitch = 1.42 - BASE.pitch; drag.yaw = Math.PI * 2 * Math.round(C.yaw / (Math.PI * 2)); }   // from above, square to the sheet
       if (b === "edition") ORDER.forEach((o, i) => at(A[o], Math.abs(i - 2.5) * 40, () => { setFace(A[o], "listen"); A[o].yawTo = (A[o].x < 0 ? 1 : -1) * 0.14; }));
       if (b === "door") {   // everyone turns toward the doorway, and every find in it lights up
         ORDER.forEach((o, i) => at(A[o], i * 40, () => { setFace(A[o], "listen"); A[o].yawTo = -0.1 * side(o); }));
@@ -2346,6 +2348,58 @@ async function build() {
   }
   // the edition: lift, open the pages wide, walk the camera down to the book, then turn to the issue's page
   const B = center.book;
+  /* exploring, the week's findings are read on the sheet itself (Dec 2026, Adriana: one piece of paper, rolled and unrolled
+     on the table). Once the sheet lies open, the broadsheet (#latest: the same print, as live HTML with its links) is laid
+     exactly over it: its four corners pinned to the sheet's four corners on the screen by a homography, written as a CSS
+     matrix3d, every frame, so it follows the camera. Leaving, the print fades back into the sheet, which rolls up. */
+  const SHEET = document.getElementById("latest");
+  function readingPose() {   // straight down on the open sheet, near enough that it fills the screen above the bar
+    const t = Math.tan(camera.fov * Math.PI / 360), bar = Math.min(140, innerHeight * 0.16), room = (innerHeight - bar - 24) / innerHeight;
+    const r = Math.max(B.size.L / (2 * t * room), B.size.W / (2 * t * camera.aspect * 0.92));
+    const mid = B.size.Z0 + B.size.L / 2 + (bar / 2) / innerHeight * 2 * r * t;   // centred in the space above the bar
+    return { x: 0, y: TABLE_Y, z: mid, r };
+  }
+  function homography(w, h, q) {   // the matrix3d taking the box (0,0)-(w,h) onto the screen points q (clockwise from top left)
+    const M = [], v = [];
+    [[0, 0], [w, 0], [w, h], [0, h]].forEach(([x, y], i) => {
+      const [X, Y] = q[i];
+      M.push([x, y, 1, 0, 0, 0, -x * X, -y * X]); v.push(X);
+      M.push([0, 0, 0, x, y, 1, -x * Y, -y * Y]); v.push(Y);
+    });
+    for (let c = 0; c < 8; c++) {
+      let p = c;
+      for (let r = c + 1; r < 8; r++) if (Math.abs(M[r][c]) > Math.abs(M[p][c])) p = r;
+      [M[c], M[p]] = [M[p], M[c]]; [v[c], v[p]] = [v[p], v[c]];
+      for (let r = 0; r < 8; r++) if (r !== c) { const f = M[r][c] / M[c][c]; for (let k = c; k < 8; k++) M[r][k] -= f * M[c][k]; v[r] -= f * v[c]; }
+    }
+    const [a, c, e, b, d, f, g, hh] = v.map((x, i) => x / M[i][i]);
+    return `matrix3d(${[a, b, 0, g, c, d, 0, hh, 0, 0, 1, 0, e, f, 0, 1].map(n => +n.toFixed(8)).join(",")})`;
+  }
+  const corner = new THREE.Vector3();
+  function pinSheet(on) {   // returns true while the print is still settling, so the frame keeps drawing
+    if (!SHEET) return false;
+    if (!on) {
+      if (SHEET.classList.contains("on-sheet")) { SHEET.classList.remove("on-sheet"); delete SHEET.dataset.w; }
+      return false;
+    }
+    camera.updateMatrixWorld();
+    const box = canvas.getBoundingClientRect(), q = [];
+    for (const c of B.corners) {
+      corner.copy(c); B.group.localToWorld(corner);
+      if (corner.clone().applyMatrix4(camera.matrixWorldInverse).z > -camera.near) { SHEET.classList.remove("on-sheet"); return false; }   // behind the eye
+      corner.project(camera);
+      q.push([box.left + (corner.x + 1) / 2 * box.width, box.top + (1 - corner.y) / 2 * box.height]);
+    }
+    if (!SHEET.dataset.w) {   // laid out once, at about the size it lies on the screen, so its lines do not rewrap as the view moves
+      const w = Math.round(THREE.MathUtils.clamp(Math.hypot(q[2][0] - q[3][0], q[2][1] - q[3][1]), 280, 560));
+      SHEET.dataset.w = w; SHEET.dataset.h = Math.round(w / B.aspect);
+      SHEET.style.width = `${w}px`; SHEET.style.height = `${SHEET.dataset.h}px`;
+    }
+    SHEET.style.transform = homography(+SHEET.dataset.w, +SHEET.dataset.h, q);
+    const fresh = !SHEET.classList.contains("on-sheet");
+    SHEET.classList.add("on-sheet");
+    return fresh;
+  }
   function openEdition() {
     B.liftTo = 1; B.openTo = 1;   // it rolls out toward the reader, then the issue opens
     S.pinned = true; focus("table");
@@ -2517,7 +2571,9 @@ async function build() {
   function unshelve(k) {
     const i = +k.slice(4), v = menu.shelf.vols[i];
     if (!v) return;
-    const p = menu.shelf.where(i), yaw = -Math.PI / 2 + Math.PI * 2 * Math.round((C.yaw + Math.PI / 2) / (Math.PI * 2));
+    // the press stands on the left-hand wall facing into the nave (+x), so the camera stands on the room's side of the
+    // volume, looking toward the wall (Dec 2026, Adriana: it went round behind the press)
+    const p = menu.shelf.where(i), yaw = Math.PI / 2 + Math.PI * 2 * Math.round((C.yaw - Math.PI / 2) / (Math.PI * 2));
     if (FREE()) {
       if (S.beat && S.beat !== "arrive") { S.keep = true; S.shelving = true; H.select(null); S.shelving = false; }   // the card turns away; the case stays open
       enterFree(); Object.assign(F, { x: p.x, y: p.y, z: p.z, r: 0.95 });
@@ -2625,7 +2681,8 @@ async function build() {
       }
     }
     // camera
-    const lookX = ptr.inside && !drag.on ? ptr.x : 0, lookY = ptr.inside && !drag.on ? ptr.y : 0;
+    const onSheet = FREE() && S.beat === "edition";   // reading the sheet: the view holds still under the pointer
+    const lookX = ptr.inside && !drag.on && !onSheet ? ptr.x : 0, lookY = ptr.inside && !drag.on && !onSheet ? ptr.y : 0;
     const lean = F.on ? 0.02 : 0.07;   // the view follows the pointer a little; less once the reader is steering
     const driftT = calm || F.on ? 0 : Math.sin(time * 0.09) * 0.05 * Math.min(1, (now - ptr.last) / 6000);
     const rate = calm ? 30 : FREE() ? 6 : 3.2;
@@ -2700,11 +2757,9 @@ async function build() {
     B.open = calm ? B.openTo : B.open + Math.sign(B.openTo - B.open) * Math.min(Math.abs(B.openTo - B.open), dt * 0.85);
     if (B.open !== B.shown) { B.set(B.open); B.shown = B.open; }
     B.group.position.y = B.lift * 0.02 * (1 - B.open);   // under the pointer the rolled scroll lifts a little
-    // exploring, the scroll leaves the table while it is the broadsheet, and comes back once the broadsheet has rolled up
-    const away = FREE() && (S.beat === "edition" || performance.now() < B.back);
-    B.group.visible = !away;
-    if (performance.now() < B.back) moving = true;
-    B.halo.material.opacity = away ? 0 : B.lift * 0.5 * (1 - B.open);   // the glow says "choose me"; once open, the print must read
+    // exploring, the sheet lying open on the table is the one the reader reads: the broadsheet is pinned onto it
+    if (pinSheet(FREE() && S.beat === "edition" && B.open > 0.999)) moving = true;
+    B.halo.material.opacity = B.lift * 0.5 * (1 - B.open);   // the glow says "choose me"; once open, the print must read
     if (Math.abs(B.lift - B.liftTo) > 0.002 || B.open !== B.openTo) moving = true;
     if (!calm) { furnished.tick(time); menu.tick(time); }
     if (menu.shelf.update(dt, calm)) moving = true;

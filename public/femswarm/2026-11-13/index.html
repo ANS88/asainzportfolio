@@ -1068,7 +1068,7 @@ body.in-world header.site.bare { background: none; backdrop-filter: none; -webki
 .hud-tip { --tilt: 0deg; --rule: linear-gradient(transparent, transparent); padding: 7px 12px 8px; font: italic 500 15px/1.3 var(--display); }
 .beat-finds li { background: #FBF9F4; border-color: rgba(var(--fox), .2); }   /* slips on the sheet */
 /* This issue as one broadsheet, over the sheet that has just rolled out on the table below it */
-html.explore #latest { inset: 0; margin: auto; width: min(620px, calc(100vw - 32px)); height: min(calc(100svh - 150px), 1000px); padding: 34px 44px 30px; --tilt: 0deg; --rule: linear-gradient(transparent, transparent); }
+html.explore #latest { --tilt: 0deg; --rule: linear-gradient(transparent, transparent); }
 html.explore #latest .intro-h, html.explore #latest .eyebrow { display: none; }
 .bs-head { display: block; text-align: center; margin-bottom: 18px; }
 .bs-rule { display: flex; justify-content: space-between; padding-top: 10px; border-top: 3px solid var(--ink); font: 600 11px/1 var(--body); letter-spacing: .3em; text-transform: uppercase; }
@@ -1083,26 +1083,22 @@ html.explore #latest .find { background: none; border: 0; border-top: 1px solid 
 html.explore #latest .find-rank { left: 6px; top: 16px; color: var(--muted); }
 html.explore #latest .notice { margin: 4px 0 0; }
 html.explore #latest .ctas { justify-content: center; margin-top: 14px; }
-/* This week's findings is one piece of paper (Dec 2026, Adriana): the scroll leaves the table and unrolls here, down the
-   screen, its roll travelling ahead of the print (--unroll, 0 rolled to 1 open); closing, it rolls back up and the scroll
-   is on the table again. The roll is drawn at the cut (::after), and --st keeps it there if the sheet was scrolled. */
-@property --unroll { syntax: "<number>"; inherits: true; initial-value: 1; }
-@keyframes unroll { from { --unroll: 0; } to { --unroll: 1; } }
-@keyframes reroll { from { --unroll: 1; } to { --unroll: 0; } }
-html.explore main > section#latest { --roll: 26px; clip-path: inset(0 0 max(0px, calc(100% - var(--unroll) * (100% + var(--roll)))) 0); }
-html.explore main > section#latest.flip-in { transform: none; animation: unroll 1.15s cubic-bezier(.33, .1, .3, 1) calc(var(--d, 0s) + .3s) both; }
-html.explore main > section#latest.flip-out { transform: none; animation: reroll .55s cubic-bezier(.5, 0, .7, .6) both; }
-html.explore main > section#latest.flip-in::before, html.explore main > section#latest.flip-out::before { content: none; }
-html.explore main > section#latest.flip-in::after, html.explore main > section#latest.flip-out::after {
-  content: ""; position: absolute; inset: auto 0 auto 0; z-index: 6; pointer-events: none; animation: none; transform: none;
-  top: calc(var(--st, 0px) + var(--unroll) * (100% + var(--roll)) - var(--roll)); height: var(--roll);
-  opacity: clamp(0, (1 - var(--unroll)) * 200, 1);   /* gone once the sheet is open */
-  border-radius: 13px; background: linear-gradient(#C9BEAE, #EFE9DF 22%, #FFFDF8 42%, #F1EBE1 64%, #CDBFAC 88%, #B5A790);
-  box-shadow: 0 -4px 7px -3px rgba(70, 52, 34, .22), 0 7px 10px -4px rgba(70, 52, 34, .34); }
-@media (max-width: 760px) {
-  html.explore #latest { inset: 12px 8px 96px; margin: 0; width: auto; height: auto; max-height: none; padding: 26px 20px 22px; }
-  html.explore #latest .find { padding-left: 46px; }
-}
+/* This week's findings is read on the sheet that unrolls on the table (Dec 2026, Adriana: one piece of paper, rolled and
+   unrolled on the table). The hall pins this print onto the open sheet (pinSheet in ui/world.js: its size, and a matrix3d
+   that lays its corners on the sheet's), and shows it there (.on-sheet); leaving, it fades back into the sheet, which then
+   rolls up. Plain paper the colour of the sheet, with no torn edge, tilt, or slide, since it is the sheet. */
+html.explore main > section#latest { inset: 0 auto auto 0; margin: 0; max-height: none; transform-origin: 0 0; padding: 22px 24px 20px; border: 0; box-shadow: none;
+  -webkit-mask: none; mask: none; background: var(--grain), linear-gradient(#FBFAF7, #F4F1EB); background-size: 180px, auto;
+  opacity: 0; pointer-events: none; transition: opacity .3s ease; animation: none !important; }
+html.explore main > section#latest.on-sheet { opacity: 1; pointer-events: auto; }
+html.explore main > section#latest::before, html.explore main > section#latest::after { content: none !important; }
+html.explore #latest .bs-head { margin-bottom: 12px; }
+html.explore #latest .bs-title { font-size: 30px; margin-top: 10px; }
+html.explore #latest .bs-dates { font-size: 15px; margin-bottom: 10px; }
+html.explore #latest .bs-headline { font-size: 18px; padding-top: 12px; }
+html.explore #latest .find { padding: 12px 0 12px 40px; }
+html.explore #latest .find-rank { left: 2px; top: 12px; }
+html.explore #latest .panel-x { margin: -10px -10px 0 6px; }
 #shelf-panel .shelf-lede { margin: 0 0 14px; font: italic 400 18px/1.45 var(--display); }
 #shelf-panel .shelf-list { list-style: none; margin: 0 0 18px; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px 18px; }
 #shelf-panel .shelf-list li { display: grid; gap: 1px; padding: 8px 0; border-bottom: 1px solid rgba(var(--fox), .2); }
