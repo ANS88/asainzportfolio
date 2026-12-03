@@ -567,7 +567,7 @@ function emblem(k, t) {
 
 function center(scene, T) {
   const flames = [];
-  [-0.4, 0.4].forEach(x => {   // either side of the scroll, clear of its sheet and its knobs
+  [-0.6, 0.6].forEach(x => {   // either side of the scroll, clear of its sheet (to 0.4) and its knobs (to 0.47)
     const g = new THREE.Group();
     g.position.set(x, TABLE_Y, -0.12);
     const brass = new THREE.MeshLambertMaterial({ color: 0xD9CFC2 });
@@ -579,7 +579,7 @@ function center(scene, T) {
     scene.add(g);
   });
   const carafe = new THREE.Group();
-  carafe.position.set(-0.4, TABLE_Y, 0.36);
+  carafe.position.set(-0.66, TABLE_Y, 0.42);   // beyond the open sheet's edge, and clear of Elion's glass
   carafe.add(lathe([[0, 0], [0.07, 0], [0.085, 0.06], [0.08, 0.12], [0.03, 0.2], [0.025, 0.27]], glassMat()));
   carafe.add(lathe([[0, 0.004], [0.068, 0.004], [0.082, 0.06], [0.07, 0.1], [0, 0.1]], new THREE.MeshLambertMaterial({ color: 0x7A4F57 })));
   scene.add(carafe);
@@ -590,7 +590,7 @@ function center(scene, T) {
   [[-0.0205, 0.02, -0.0205], [0.0205, 0.02, -0.0205], [-0.0205, 0.02, 0.0205], [0.0205, 0.02, 0.0205], [-0.061, 0.02, 0], [0.061, 0.02, 0],
     [-0.0356, 0.0509, 0], [0.0356, 0.0509, 0], [0, 0.0692, 0]].forEach(([x, y, z]) => {
     const b = new THREE.Mesh(new THREE.SphereGeometry(0.02, 12, 10), grape);
-    b.position.set(0.4 + x, TABLE_Y + y, 0.38 + z);
+    b.position.set(0.64 + x, TABLE_Y + y, 0.42 + z);
     scene.add(b);
   });
   return flames;
@@ -627,10 +627,10 @@ function setLines(g, text, width, most) {
    number. Chosen, it rolls out toward the reader: the masthead first, then Wells's headline and the top five. The sheet
    is one strip of vertices; the part not yet unrolled winds round a spiral that thins as it unwinds. ---------- */
 function scroll(scene, T, view, fonts) {
-  const W = 0.52, L = 0.92, Z0 = -0.42, Y0 = TABLE_Y + 0.003, CORE = 0.011, TH = 0.0016, N = 240;
+  const W = 0.8, L = 0.92, Z0 = -0.42, Y0 = TABLE_Y + 0.003, CORE = 0.011, TH = 0.0016, N = 240;   // wide enough to read on (Dec 2026, Adriana)
   const P = view.paper || { issue: view.issue, dates: "", headline: "", top: [] };
   const ROMAN = ["I", "II", "III", "IV", "V"];
-  const print = lettered(768, 1359, (g, w, h) => {
+  const print = lettered(1024, 1178, (g, w, h) => {   // the sheet's proportions, W by L
     g.fillStyle = "#FFFFFF"; g.fillRect(0, 0, w, h);
     let s = 5; const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
     for (let i = 0; i < 5000; i++) { g.fillStyle = `rgba(110,90,60,${rnd() * 0.05})`; g.fillRect(rnd() * w, rnd() * h, 2, 2); }   // the paper's tooth
@@ -702,7 +702,7 @@ function scroll(scene, T, view, fonts) {
   }, fonts);
   const label = new THREE.Mesh(new THREE.PlaneGeometry(0.075, 0.045), new THREE.MeshStandardMaterial({ map: tag, roughness: 0.8 }));
   label.position.set(-0.08, R0 + 0.004, 0.006); label.rotation.x = -Math.PI / 2 + 0.25; tie.add(label);
-  const halo = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.7), new THREE.MeshBasicMaterial({ map: T.glow, color: 0xFFF3DC, transparent: true, opacity: 0,
+  const halo = new THREE.Mesh(new THREE.PlaneGeometry(1.15, 0.7), new THREE.MeshBasicMaterial({ map: T.glow, color: 0xFFF3DC, transparent: true, opacity: 0,
     depthWrite: false, blending: THREE.AdditiveBlending }));
   halo.rotation.x = -Math.PI / 2; halo.position.set(0, Y0 + 0.001, Z0 + 0.1);
   group.add(halo);
