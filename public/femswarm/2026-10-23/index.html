@@ -614,6 +614,23 @@ details.more .finds { margin-top: var(--space-3); }
   .nb-face { padding: 22px 20px 54px 24px; } .nb-foot { left: 24px; right: 20px; gap: 10px; }
 }
 @media (prefers-reduced-motion: reduce) { .nb-leaf { transition: none; } }
+/* the same notebook turned like paper (site_pages.NOTEBOOK, StPageFlip): the leaves above stay for readers without the
+   script or who ask for less motion; here each page bends as it turns, and its corner curls under the pointer */
+.notebook.flipping .nb-inside, .notebook.flipping .nb-leaves { display: none; }
+.notebook .nb-flip { position: absolute; inset: 12px; width: auto !important; min-width: 0 !important; max-width: none !important; }   /* over the sizes the library writes on it */
+.nb-sheet { box-sizing: border-box; overflow: hidden; color: var(--ac);   /* StPageFlip places and sizes each page */
+  background: var(--grain), linear-gradient(90deg, rgba(42, 39, 36, .11), rgba(42, 39, 36, .03) 5%, transparent 9%), linear-gradient(#FFFFFF, #FBFAF7 70%, #F4F1EC);
+  background-size: 180px, auto, auto; }
+.nb-sheet.nb-right { padding: 26px 28px 54px 32px; }
+.nb-sheet.nb-left { background: var(--grain), linear-gradient(270deg, rgba(42, 39, 36, .12), rgba(42, 39, 36, .03) 5%, transparent 9%), linear-gradient(#FFFFFF, #F7F4EF 70%, #F2EEE8);
+  background-size: 180px, auto, auto; }
+.nb-sheet.nb-lined { background: var(--grain), linear-gradient(270deg, rgba(42, 39, 36, .12), rgba(42, 39, 36, .03) 5%, transparent 9%),
+  repeating-linear-gradient(transparent 0 31px, rgba(120, 108, 96, .14) 31px 32px), linear-gradient(#FFFFFF, #F4F1EC); background-size: 180px, auto, auto, auto; }
+.nb-cover-in { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; }   /* the page itself is shown and hidden by the book */
+.nb-sheet .nb-lined .nb-num, .nb-sheet.nb-lined .nb-num { right: auto; left: 16px; }
+.nb-sheet button.nb-go { appearance: none; border: 0; background: none; padding: 4px 0; color: inherit; cursor: pointer; }
+.nb-sheet button.nb-go:focus-visible { outline: 2px solid var(--ac); outline-offset: 3px; }
+@media (max-width: 640px) { .nb-sheet.nb-right { padding: 22px 20px 54px 24px; } }
 .persona summary { cursor: pointer; font-weight: 500; }
 .persona p { color: var(--muted); max-width: 70ch; }
 /* the footer Adriana's properties share (DESIGN.md) */
@@ -1089,6 +1106,7 @@ window.femswarmHall = (() => {
         document.title = doc.title;
         const t = u.hash && document.getElementById(decodeURIComponent(u.hash.slice(1)));
         if (t) t.scrollIntoView(); else scrollTo(0, 0);
+        document.dispatchEvent(new Event("femswarm:swap"));   // the new page's notebook, if it has one, becomes a book
       };
       if (push) history.pushState({}, "", u.pathname + u.hash);
       if (document.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches) document.startViewTransition(swap); else swap();
@@ -1113,6 +1131,63 @@ window.femswarmHall = (() => {
     const link = document.querySelector(e.key === "ArrowLeft" ? ".alcove-nav .prev" : e.key === "ArrowRight" ? ".alcove-nav .next" : null);
     if (link) { e.preventDefault(); link.click(); }
   });
+})();
+</script>
+<script>
+/* her notebook, turned like paper: where the reader has not asked for less motion, the notebook's pages (the no-script
+   version turns rigid leaves on checkboxes) are handed to StPageFlip (page-flip 2.0.7, MIT), which bends each page as
+   it turns, casts its shadow, curls a corner under the pointer, and lets the reader drag a page over by its corner.
+   On a wide screen the book lies open: the bookplate, then each note on a right-hand page with a lined left-hand page
+   behind it; on a phone the notes turn one page at a time. */
+(() => {
+  const LIB = "https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.js";
+  let lib = null;
+  const load = () => lib || (lib = new Promise((ok, no) => {
+    if (window.St) return ok(window.St);
+    const s = document.createElement("script"); s.src = LIB; s.onload = () => ok(window.St); s.onerror = no; document.head.appendChild(s);
+  }));
+  const sheet = (cls, html) => { const d = document.createElement("div"); d.className = "nb-sheet " + cls; d.innerHTML = html; return d; };
+  function build(nb) {
+    const St = window.St, phone = matchMedia("(max-width: 640px)").matches;
+    const pages = [], fronts = [...nb.querySelectorAll(".nb-leaves .nb-front")];
+    if (!phone) pages.push(sheet("nb-left nb-cover", `<div class="nb-cover-in">${nb.querySelector(".nb-inside").innerHTML}</div>`));
+    fronts.forEach((f, i) => {
+      const pg = sheet("nb-right", f.innerHTML);
+      pg.querySelectorAll("label.nb-go").forEach(l => {   // the no-script labels turn checkboxes; here they turn the page
+        const b = document.createElement("button"); b.type = "button"; b.className = l.className; b.innerHTML = l.innerHTML;
+        b.dataset.go = l.classList.contains("nb-later") ? "prev" : "next"; l.replaceWith(b);
+      });
+      pages.push(pg);
+      if (!phone && i < fronts.length - 1) pages.push(sheet("nb-left nb-lined", `<span class="nb-num">${i + 1}</span>`));
+    });
+    const host = document.createElement("div"); host.className = "nb-flip";
+    pages.forEach(pg => host.appendChild(pg));
+    nb.appendChild(host);
+    const w = host.clientWidth, h = host.clientHeight;
+    const book = new St.PageFlip(host, { width: phone ? w : Math.floor(w / 2), height: h, size: "fixed", usePortrait: phone,
+      showCover: false, flippingTime: 850, maxShadowOpacity: .45, drawShadow: true, mobileScrollSupport: true, showPageCorners: true });
+    book.loadFromHTML(pages);
+    host.addEventListener("click", e => {
+      const b = e.target.closest("button[data-go]"); if (!b) return;
+      e.preventDefault(); b.dataset.go === "prev" ? book.flipPrev("bottom") : book.flipNext("bottom");
+    });
+    nb.classList.add("flipping");
+    return { book, host, wide: !phone, w: nb.clientWidth };
+  }
+  function bind(nb) {
+    if (nb.dataset.flip || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    nb.dataset.flip = "1";
+    load().then(() => {
+      let cur = build(nb), t = 0;
+      addEventListener("resize", () => { clearTimeout(t); t = setTimeout(() => {   // a new size or shape: bind the book again
+        if (!nb.isConnected || Math.abs(nb.clientWidth - cur.w) < 24) return;
+        const at = cur.book.getCurrentPageIndex(); cur.book.destroy(); cur = build(nb); try { cur.book.turnToPage(Math.min(at, cur.book.getPageCount() - 1)); } catch (e) {}
+      }, 250); });
+    }).catch(() => { delete nb.dataset.flip; });   // without the library, the leaves still turn on their own
+  }
+  const all = () => document.querySelectorAll(".notebook").forEach(bind);
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", all); else all();
+  document.addEventListener("femswarm:swap", all);
 })();
 </script>
 <script type="module" src="/femswarm/world.js"></script>
