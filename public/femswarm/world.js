@@ -2052,7 +2052,7 @@ async function build() {
   // walks on past what she looks at), right-drag or two fingers slide, double-click or double-tap goes to anything.
   // F is the point she looks at while she does; the camera never leaves the room.
   const FREE = () => WALK && EXPLORE();
-  const F = { on: false, x: 0, y: 0, z: 0, r: 1 }, MINR = 0.45, MAXR = 13;
+  const F = { on: false, x: 0, y: 0, z: 0, r: 1 }, MINR = 0.45, MAXR = 15;
   const ceil = x => 4 + Math.sqrt(Math.max(0, NAVE * NAVE - x * x)) - 0.5;
   const roomIn = (x, y, z) => Math.abs(x) < NAVE - 0.5 && y > 0.25 && y < ceil(x) && z > Z1 + 0.6 && z < Z0 - 0.4;
   const inTable = (x, y, z) => Math.abs(x) < HALF + 0.15 && Math.abs(z) < 0.75 && y < TABLE_Y + 0.12;   // never inside the table: rise above it
@@ -2071,6 +2071,8 @@ async function build() {
   function enterFree() {
     if (F.on) return;
     Object.assign(F, { on: true, x: C.x, y: C.y, z: C.z, r: C.r });   // from wherever the camera is now
+    const t = to.t || 0, w = to.w || 0;   // a view's own tilt and turn (the arrival's) become hers to change, so nothing jumps
+    drag.pitch += t; drag.yaw += w; if (drag.on) { drag.pitch0 += t; drag.yaw0 += w; } to.t = 0; to.w = 0;
     if (H.freeView) H.freeView(true);
   }
   function unfree() {
@@ -2188,8 +2190,14 @@ async function build() {
   }
   // the walk: each beat on screen moves the camera. Her card sits to the right on a wide screen, so she stands left of
   // centre; on a phone the card is below, so she stands high in the frame.
+  // the first view, zoomed out (Dec 2026, Adriana): the whole hall from just inside the entrance. A pose can carry its
+  // own tilt (t) and turn (w), added to the reader's. On a wide screen it looks down a little and turns left, so the
+  // table sits right of the title card with all six agents in view; on a phone it looks down on the table from above
+  // the card, wide enough for all six.
+  const ARRIVE = { x: -3.8, y: 1.9, z: -3.4, r: 15, t: 0.05, w: 0.28 };
+  const ARRIVE_PHONE = { x: 0, y: 0.25, z: 4.3, r: 7.05, t: 0.3 };
   const POSE = {
-    arrive: () => (narrow() ? { x: 0, y: 0.7, z: -0.9, r: 8.5 } : { x: 0, y: 2.1, z: -2.6, r: 11.5 }),
+    arrive: () => (narrow() ? ARRIVE_PHONE : ARRIVE),
     agent: x => (narrow() ? { x, y: 0.75, z: FIG_Z + 0.02, r: 2.8 } : { x: x + 1.3, y: 1.5, z: FIG_Z + 0.02, r: 3.6 }),
     door: () => ({ x: 0, y: 3.2, z: Z1 + 0.5, r: 10 }),
   };
@@ -2213,7 +2221,7 @@ async function build() {
   const placePose = () => {
     const b = POSE.place(), f = Math.min(1, scrollY / Math.max(1, innerHeight));
     if (b.yaw !== undefined) return { x: b.x, y: b.y + 0.5 * f, z: b.z, r: b.r + 0.2 * f, yaw: b.yaw };   // in a study there is no room to step back: rise a little instead
-    return { x: b.x, y: b.y + 0.35 * f, z: b.z, r: b.r + 1.6 * f };
+    return { x: b.x, y: b.y + 0.35 * f, z: b.z, r: b.r + 1.6 * f, t: b.t || 0, w: b.w || 0 };
   };
   /* walking between places through the agents' doors. The camera follows a few waypoints, each a place to stand and a
      way to look: out of a study through its door, through the arcade's arch at x 2.81 (above the chairs and the
@@ -2281,7 +2289,7 @@ async function build() {
     if (p <= K[0][0]) return K[0][1];
     for (let i = 0; i < K.length - 1; i++) {
       const [p0, a] = K[i], [p1, b] = K[i + 1];
-      if (p <= p1) { const t = ease((p - p0) / (p1 - p0)); return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, z: a.z + (b.z - a.z) * t, r: a.r + (b.r - a.r) * t }; }
+      if (p <= p1) { const t = ease((p - p0) / (p1 - p0)), ta = a.t || 0, wa = a.w || 0; return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, z: a.z + (b.z - a.z) * t, r: a.r + (b.r - a.r) * t, t: ta + ((b.t || 0) - ta) * t, w: wa + ((b.w || 0) - wa) * t }; }
     }
     return K[K.length - 1][1];
   }
@@ -2605,13 +2613,14 @@ async function build() {
     const lean = F.on ? 0.02 : 0.07;   // the view follows the pointer a little; less once the reader is steering
     const driftT = calm || F.on ? 0 : Math.sin(time * 0.09) * 0.05 * Math.min(1, (now - ptr.last) / 6000);
     const rate = calm ? 30 : FREE() ? 6 : 3.2;
-    C.yaw = damp(C.yaw, drag.yaw + lookX * lean + driftT, rate, dt);
-    C.pitch = damp(C.pitch, BASE.pitch + drag.pitch - lookY * 0.025, rate, dt);
+    to.t = 0; to.w = 0;   // a view can carry its own tilt (t) and turn (w), added to the reader's
     if (S.opening) { /* walking up to the edition */ }
     else if (FREE()) Object.assign(to, F.on ? { x: F.x, y: F.y, z: F.z, r: F.r } : poseFor(S.beat));
     else if (WALK) Object.assign(to, poseAt(S.p));
     else if (R.steps) { const s = R.steps[R.i]; Object.assign(to, { x: s.x, y: s.y, z: s.z, r: s.r }); drag.yaw = nearYaw(s.yaw); }   // walking through the doors
     else if (PLACE) { const b = placePose(); Object.assign(to, b); if (b.yaw !== undefined) drag.yaw = nearYaw(b.yaw); }
+    C.yaw = damp(C.yaw, (to.w || 0) + drag.yaw + lookX * lean + driftT, rate, dt);
+    C.pitch = damp(C.pitch, BASE.pitch + (to.t || 0) + drag.pitch - lookY * 0.025, rate, dt);
     ["r", "x", "y", "z"].forEach(p => { C[p] = damp(C[p], to[p], calm ? 30 : WALK ? 5.5 : R.steps ? 2.6 : PLACE ? 1.9 : 2.4, dt); });
     if (R.steps) stepOn();
     {
@@ -2622,8 +2631,8 @@ async function build() {
     }
     camera.lookAt(C.x, C.y, C.z);
     // agents
-    let moving = ["r", "x", "y", "z"].some(p => Math.abs(C[p] - to[p]) > 0.001) || Math.abs(C.yaw - drag.yaw - lookX * lean - driftT) > 0.0005
-      || Math.abs(C.pitch - BASE.pitch - drag.pitch + lookY * 0.025) > 0.0005 || !!R.steps;
+    let moving = ["r", "x", "y", "z"].some(p => Math.abs(C[p] - to[p]) > 0.001) || Math.abs(C.yaw - (to.w || 0) - drag.yaw - lookX * lean - driftT) > 0.0005
+      || Math.abs(C.pitch - BASE.pitch - (to.t || 0) - drag.pitch + lookY * 0.025) > 0.0005 || !!R.steps;
     ORDER.forEach(k => {
       const a = A[k];
       if (a.due.length) {   // what is due runs now; anything it schedules joins the list for later frames
