@@ -938,6 +938,8 @@ body.in-world footer.shared { position: relative; background: color-mix(in oklab
 .world-on .study-head .face { display: none; }   /* she is right there in her room */
 @media (min-width: 1000px) {   /* against the screen's right edge, past the page's own width on a wide screen */
   .study-sheet { width: min(600px, 56%); margin: clamp(56px, 9vh, 96px) min(0px, calc(540px - 50vw + 32px)) 48px auto; }
+  /* and the footer under it, in the same column (Dec 2026, Adriana) */
+  body:has(.study-sheet) footer.shared { width: min(600px, 56%); margin: 0 min(0px, calc(540px - 50vw + 32px)) 32px auto; }
 }
 @media (max-width: 999.98px) {
   .study-window { display: block; height: 52vh; height: 52svh; pointer-events: none !important; }
