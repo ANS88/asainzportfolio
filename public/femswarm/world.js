@@ -1192,6 +1192,11 @@ function stations(scene, shadows, view, fonts) {
       });
     },
     reset() { chosen = false; door.to = 0; vols.forEach(v => { v.at = 0; v.outTo = v.showTo = 0; }); },
+    open(n) {   // a page at the press: the doors open, and that week's volume comes forward (for the archive, all of them)
+      chosen = true; door.to = 1.75;
+      const now = performance.now();
+      vols.forEach((v, i) => { v.at = now + (n ? 260 : 260 + i * 55); v.next = { out: n ? (v.n === n ? 0.09 : 0) : 0.05, show: 0 }; });
+    },
     nearest(point) {
       const p = press.worldToLocal(point.clone());
       if (p.y < 0.78 || p.y > 1.12 || !vols.length) return -1;
@@ -2209,10 +2214,14 @@ async function build() {
     const z = DOOR_Z[k] + SEATED.z;
     return narrow() ? { x: SEATED.x, y: 0.55, z: z + 0.1, r: 3.45, yaw: -Math.PI / 2 + 0.08 } : { x: SEATED.x, y: 1.45, z: z + 1.05, r: 3.55, yaw: -Math.PI / 2 + 0.14 };
   };
+  // at the press of bound weeks, face on and looking down a little, so its top shelf sits in the window above the page
+  POSE.shelf = () => (narrow() ? { x: -(CASE_X + 0.11), y: 0.5, z: 1.25, r: 2.1, yaw: Math.PI / 2, t: 0.22 }
+    : { x: -(CASE_X + 0.11), y: 0.6, z: 1.25, r: 2.3, yaw: Math.PI / 2, t: 0.25 });
   POSE.place = () => {
     const [kind, k] = PLACE.split(":");
     if (kind === "agent" && A[k] && STUDY) return POSE.room(k);
     if (kind === "agent" && A[k]) return POSE.agent(A[k].x);
+    if (kind === "shelf" || (kind === "wells" && S.atShelf)) return POSE.shelf();
     if (kind === "wells") return POSE.agent(A.wells.x);
     if (kind === "door") return POSE.door();
     return POSE.arrive();
@@ -2220,7 +2229,7 @@ async function build() {
   // as the reader scrolls down a page, the camera eases back from the place, so the room recedes behind the paper
   const placePose = () => {
     const b = POSE.place(), f = Math.min(1, scrollY / Math.max(1, innerHeight));
-    if (b.yaw !== undefined) return { x: b.x, y: b.y + 0.5 * f, z: b.z, r: b.r + 0.2 * f, yaw: b.yaw };   // in a study there is no room to step back: rise a little instead
+    if (b.yaw !== undefined) return { x: b.x, y: b.y + 0.5 * f, z: b.z, r: b.r + 0.2 * f, yaw: b.yaw, t: b.t || 0 };   // in a study (or at the press) rise a little instead of stepping back
     return { x: b.x, y: b.y + 0.35 * f, z: b.z, r: b.r + 1.6 * f, t: b.t || 0, w: b.w || 0 };
   };
   /* walking between places through the agents' doors. The camera follows a few waypoints, each a place to stand and a
@@ -2228,6 +2237,7 @@ async function build() {
      sideboard) when it must pass the arcade, and into a study through its door. Each waypoint can do something as the
      camera sets off for it: open a door, dress the study, seat her in it. */
   const AZ = -2.45;   // the arcade, across the nave behind the table
+  const atPress = p => p.x < -(NAVE - 1.4) && Math.abs(p.z - 1.25) < 1.5;   // looking at the press of bound weeks (left wall, z 1.25)
   const camAt = () => { const cp = Math.cos(C.pitch); return { x: C.x + C.r * Math.sin(C.yaw) * cp, y: C.y + C.r * Math.sin(C.pitch), z: C.z + C.r * Math.cos(C.yaw) * cp }; };
   const via = (x, y, z, yaw, r = 0.9, act = null) => ({ x: x - r * Math.sin(yaw), y, z: z - r * Math.cos(yaw), r, yaw, act });   // standing at (x, y, z), looking along yaw
   const zoneOf = p => (p.x > NAVE + 0.02 ? "room" : p.z < AZ ? "back" : "front");
@@ -2257,7 +2267,7 @@ async function build() {
         via(NAVE + 1.25, 1.45, dz, -Math.PI / 2, 0.9, () => {}),
         { ...placePose(), act: () => { doors.set(k, false); focus(k); } });
     } else {
-      const b = placePose(), cam = { x: b.x, z: b.z + b.r }, zt = zoneOf(cam), g = gate(zone, zt);
+      const b = placePose(), yw = b.yaw || 0, cam = { x: b.x + b.r * Math.sin(yw), z: b.z + b.r * Math.cos(yw) }, zt = zoneOf(cam), g = gate(zone, zt);
       steps.push(...g);
       if (g.length) stand = { x: 2.81, y: 2.2, z: zt === "front" ? 1.6 : -3.3 };
       if (stand) steps.push(via(stand.x, stand.y, stand.z, 0));   // turn where it stands to face down the hall, then on to the place
@@ -2715,9 +2725,12 @@ async function build() {
   // an agent's page is her study (where the hall has studies): the camera walks there through her door
   const roomOf = p => (STUDY && p.startsWith("agent:") && A[p.slice(6)] ? p.slice(6) : null);
   H.goPlace = p => {
+    const [kind, n] = p.split(":");
+    S.atShelf = kind === "shelf" || (kind === "wells" && atPress(C));   // a week chosen at the press opens there
     PLACE = p; S.opening = 0; drag.yaw = 0; drag.pitch = 0; menu.shelf.reset(); B.openTo = 0; B.liftTo = 0;
+    if (S.atShelf) menu.shelf.open(+n || 0);
     C.yaw = wrap(C.yaw);   // after a visit to the menu's things, turn back the short way
-    const k = p.startsWith("agent:") ? p.slice(6) : p === "wells" ? "wells" : null;
+    const k = p.startsWith("agent:") ? p.slice(6) : kind === "wells" && !S.atShelf ? "wells" : null;
     if (roomOf(p)) relax();   // she looks up as the reader comes in (the walk's last step)
     else if (k && A[k]) { S.pinned = true; focus(k); at(A[k], 700, () => { A[k].sayTo = 1; }); }
     else relax();
@@ -2725,12 +2738,19 @@ async function build() {
     wake();
   };
   if (PLACE) {
+    const [kind, n] = PLACE.split(":");
+    S.atShelf = kind === "shelf";
+    try {   // a week chosen at the press (the shelf in the hall, or the archive) opens there, with its volume out
+      const last = JSON.parse(sessionStorage.getItem("femswarm-cam") || "null");
+      if (kind === "wells" && last && Date.now() - last.t < 120000 && atPress(last)) S.atShelf = true;
+    } catch (e) { /* private browsing */ }
+    if (S.atShelf) menu.shelf.open(+n || 0);
     const room = roomOf(PLACE);
     if (room) { STUDY.dress(room, H.rooms[room]); placeHer(room, true); }
     const b = placePose();
     Object.assign(C, b); Object.assign(to, b);
     if (b.yaw !== undefined) { C.yaw = b.yaw; drag.yaw = b.yaw; }
-    const k = PLACE.startsWith("agent:") ? PLACE.slice(6) : PLACE === "wells" ? "wells" : null;
+    const k = PLACE.startsWith("agent:") ? PLACE.slice(6) : kind === "wells" && !S.atShelf ? "wells" : null;
     if (room) { S.pinned = true; focus(room); }
     else if (k && A[k]) { S.pinned = true; focus(k); at(A[k], 900, () => { A[k].sayTo = 1; }); }
     else if (PLACE === "door") ORDER.forEach((o, i) => at(A[o], i * 40, () => { setFace(A[o], "listen"); A[o].yawTo = -0.1 * side(o); }));
