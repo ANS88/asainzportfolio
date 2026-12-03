@@ -864,6 +864,21 @@ body.in-world header.site { background: color-mix(in oklab, var(--ground) 78%, t
   padding: clamp(20px, 4vw, 48px); box-shadow: 0 40px 70px -50px rgba(42, 39, 36, .55); }
 body.in-world footer.shared { position: relative; background: color-mix(in oklab, var(--ground) 94%, transparent); padding: 24px clamp(16px, 3vw, 32px); margin-top: 0; }
 /* an agent's page opens in her alcove: the camera at her seat, her card beside her */
+/* in her study on a wide screen, her page stands in a column on the right, so she stays in view at her desk on the left
+   (Dec 2026, Adriana); the column is a container, so her notebook and her ladder take their narrow forms in it */
+.profile.world-panel { container-type: inline-size; }
+@media (min-width: 1000px) {   /* against the screen's right edge, past the page's own width on a wide screen */
+  .profile.world-panel { width: min(600px, 56%); margin-left: auto; margin-right: min(0px, calc(540px - 50vw + 32px)); }
+  body.in-world .alcove { margin-right: min(0px, calc(540px - 50vw + 32px)); }
+}
+@container (max-width: 700px) {
+  .ladder.wide { display: none; } .ladder.narrow { display: block; }
+  .notebook { height: 430px; overflow: hidden; background: linear-gradient(90deg, color-mix(in oklab, var(--c) 40%, #1C1A18), color-mix(in oklab, var(--c) 66%, #2A2724) 4%, color-mix(in oklab, var(--c) 58%, #2A2724)); }
+  .nb-inside, .nb-back { display: none; }
+  .nb-leaves { left: 12px; }
+  .nb-face { padding: 22px 20px 54px 24px; } .nb-foot { left: 24px; right: 20px; gap: 10px; }
+  .nb-sheet.nb-right { padding: 22px 20px 54px 24px; }
+}
 .alcove { min-height: calc(100vh - 90px); min-height: calc(100svh - 90px); display: flex; align-items: center; justify-content: flex-end; padding: 4vh 0; pointer-events: none !important; }
 .alcove-card { pointer-events: auto; width: min(460px, 100%); display: grid; gap: 10px; padding: 26px 28px; border: 1px solid var(--line); border-top: 3px solid var(--ac, var(--ink));
   background: color-mix(in oklab, var(--surface) 90%, transparent); box-shadow: 0 24px 40px -28px rgba(42, 39, 36, .5); }
@@ -1148,7 +1163,7 @@ window.femswarmHall = (() => {
   }));
   const sheet = (cls, html) => { const d = document.createElement("div"); d.className = "nb-sheet " + cls; d.innerHTML = html; return d; };
   function build(nb) {
-    const St = window.St, phone = matchMedia("(max-width: 640px)").matches;
+    const St = window.St, phone = nb.clientWidth < 700;   // one page at a time on a phone, or in a narrow column
     const pages = [], fronts = [...nb.querySelectorAll(".nb-leaves .nb-front")];
     if (!phone) pages.push(sheet("nb-left nb-cover", `<div class="nb-cover-in">${nb.querySelector(".nb-inside").innerHTML}</div>`));
     fronts.forEach((f, i) => {

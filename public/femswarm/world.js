@@ -2229,7 +2229,10 @@ async function build() {
   // as the reader scrolls down a page, the camera eases back from the place, so the room recedes behind the paper
   const placePose = () => {
     const b = POSE.place(), f = Math.min(1, scrollY / Math.max(1, innerHeight));
-    if (b.yaw !== undefined) return { x: b.x, y: b.y + 0.5 * f, z: b.z, r: b.r + 0.2 * f, yaw: b.yaw, t: b.t || 0 };   // in a study (or at the press) rise a little instead of stepping back
+    if (b.yaw !== undefined) {   // in a study (or at the press) rise a little instead of stepping back; but where her page
+      const beside = roomOf(PLACE) && innerWidth >= 1000;   // stands in a column beside her, the study stays as it is
+      return { x: b.x, y: b.y + (beside ? 0 : 0.5 * f), z: b.z, r: b.r + (beside ? 0 : 0.2 * f), yaw: b.yaw, t: b.t || 0 };
+    }
     return { x: b.x, y: b.y + 0.35 * f, z: b.z, r: b.r + 1.6 * f, t: b.t || 0, w: b.w || 0 };
   };
   /* walking between places through the agents' doors. The camera follows a few waypoints, each a place to stand and a
@@ -2694,6 +2697,9 @@ async function build() {
     B.open = calm ? B.openTo : B.open + Math.sign(B.openTo - B.open) * Math.min(Math.abs(B.openTo - B.open), dt * 0.85);
     if (B.open !== B.shown) { B.set(B.open); B.shown = B.open; }
     B.group.position.y = B.lift * 0.02 * (1 - B.open);   // under the pointer the rolled scroll lifts a little
+    // exploring, once the sheet has rolled out it becomes the broadsheet lifting toward the reader: one piece of paper,
+    // so the sheet on the table goes as the broadsheet comes (Dec 2026, Adriana saw two), and comes back to roll up
+    B.group.visible = !(FREE() && S.beat === "edition" && B.open > 0.999);
     B.halo.material.opacity = B.lift * 0.5 * (1 - B.open);   // the glow says "choose me"; once open, the print must read
     if (Math.abs(B.lift - B.liftTo) > 0.002 || B.open !== B.openTo) moving = true;
     if (!calm) { furnished.tick(time); menu.tick(time); }
