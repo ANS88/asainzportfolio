@@ -400,11 +400,11 @@ function table(scene, T, shadows) {
     end.rotation.y = s * Math.PI / 2;
     scene.add(end);
   });
-  // the table stands on four turned legs of dark wood, at its corners, inside the cloth
+  // the table stands on four turned legs of dark wood, at its corners, inside the cloth (and clear of the end agents' robes)
   const legMat = new THREE.MeshStandardMaterial({ color: 0x6E5240, roughness: 0.5, envMapIntensity: 0.5 });
   [-1, 1].forEach(sx => [-1, 1].forEach(sz => {
     const leg = lathe([[0, 0], [0.04, 0], [0.045, 0.04], [0.03, 0.09], [0.034, 0.32], [0.027, 0.5], [0.04, 0.6], [0.04, TABLE_Y - 0.06], [0, TABLE_Y - 0.06]], legMat, 20);
-    leg.position.set(sx * (HALF - 0.12), 0, sz * 0.5); leg.castShadow = leg.receiveShadow = shadows; scene.add(leg);
+    leg.position.set(sx * (HALF - 0.06), 0, sz * 0.5); leg.castShadow = leg.receiveShadow = shadows; scene.add(leg);
   }));
   // floor shadow under the table, soft
   const pool = new THREE.Mesh(new THREE.PlaneGeometry(HALF * 2.4, 2.6), new THREE.MeshBasicMaterial({ map: T.shadow, transparent: true, depthWrite: false }));
@@ -830,13 +830,15 @@ function bust(k, c, faceTex) {
   const skin = clay(c.skin), hair = glaze(c.hair), cloth = fabric(c.cloth), trim = fabric(c.trim), accent = glaze(c.accent);
   // the torso: the portrait's shoulder line, smoothed and turned on a lathe, then shaped: square shoulders, a chest,
   // and a flatter back, in one surface
-  const prof = [[0.001, 0.47], [0.34, 0.47], [0.4, 0.5], [0.37, 0.57], [0.4, 0.63], [0.47, Y(200) - 0.05], [0.465, Y(186)], [0.44, Y(176)], [0.39, Y(166)], [0.32, Y(158)], [0.24, Y(152)], [0.15, Y(148.5)], [0.075, Y(146.8)], [0.001, Y(146)]];
+  // (below the shoulder line, Y(200), it rounds in smoothly to her seat: always inside her robe, which crosses this
+  // surface at a shallow angle just under the shoulder line, so the two read as one)
+  const prof = [[0.001, 0.47], [0.3, 0.47], [0.4, 0.5], [0.445, 0.56], [0.465, 0.61], [0.47, Y(200) - 0.05], [0.465, Y(186)], [0.44, Y(176)], [0.39, Y(166)], [0.32, Y(158)], [0.24, Y(152)], [0.15, Y(148.5)], [0.075, Y(146.8)], [0.001, Y(146)]];
   const curve = new THREE.SplineCurve(prof.map(([r, y]) => new THREE.Vector2(r, y)));
   const torso = new THREE.LatheGeometry(curve.getPoints(40), 72), tp = torso.attributes.position;
   for (let i = 0; i < tp.count; i++) {
     const x = tp.getX(i), y = tp.getY(i), z = tp.getZ(i), r = Math.hypot(x, z) || 1, c2 = Math.abs(x) / r;
     const sq = 1 + 0.12 * Math.pow(c2, 4) * (y > Y(160) ? 1 : 0.4);   // squarer at the shoulders
-    tp.setXYZ(i, x * sq, y, z * (z > 0 ? 0.6 : 0.48));
+    tp.setXYZ(i, x * sq, Math.max(0.47, y), z * (z > 0 ? 0.6 : 0.48));   // never below her seat's top (the curve can dip)
   }
   torso.computeVertexNormals();
   const bodyMesh = new THREE.Mesh(torso, cloth);
@@ -912,35 +914,77 @@ function bust(k, c, faceTex) {
     shell(HEAD.rx * 1.14, HEAD.ry * 1.22, HEAD.rz * 1.14, 1.75, Math.PI * 0.86, new THREE.MeshStandardMaterial({ color: c.trim, roughness: 0.85, side: THREE.DoubleSide }), -0.02);
     shell(HEAD.rx * 1.3, HEAD.ry * 1.3, HEAD.rz * 1.28, 2.3, Math.PI * 0.62, new THREE.MeshStandardMaterial({ color: c.hair, roughness: 0.9, side: THREE.DoubleSide }), 0.01);
   }
-  // seated: her lap under the table, her legs down to the floor, her shoes (seen when the reader walks round the table)
-  const shoe = glaze(0x3A2E26), seated = new THREE.Group(), legs = clay(c.deep);
-  extra.push(seated);
-  const into = (g, m, x, y, z) => { m.position.set(x, y, z); g.add(m); return m; };
-  [-1, 1].forEach(s => {
-    const thigh = into(seated, new THREE.Mesh(new THREE.CapsuleGeometry(0.085, 0.3, 6, 16), cloth), s * 0.11, 0.55, 0.17); thigh.rotation.x = Math.PI / 2;   // resting on the seat (top 0.465)
-    into(seated, new THREE.Mesh(new THREE.CapsuleGeometry(0.055, 0.36, 6, 14), legs), s * 0.11, 0.28, 0.4);
-    into(seated, ellipsoid(0.05, 0.035, 0.1, shoe), s * 0.11, 0.035, 0.46);
-  });
-  // standing, when she walks to her study: a long robe falling from her shoulders to the floor, like a column statue's,
-  // shaped like her bodice (fuller in front, flatter behind), with soft folds toward the hem, and her shoes stepping out
-  // from under it. It starts inside the bust's shoulder line, so she reads as one figure from head to hem. She stands at
-  // STAND of her seated size, lifted so the hem meets the floor (FOOT is the floor in her own measure).
-  const standing = new THREE.Group();
-  standing.visible = false; extra.push(standing);
-  // at its top it meets the bust's shoulder line exactly (the bust is a little narrower standing: STAND_W), so no ledge shows
-  const gownProf = [[0.001, FOOT], [0.36, FOOT], [0.385, FOOT + 0.015], [0.388, FOOT + 0.12], [0.395, -0.3], [0.405, 0], [0.428, 0.3], [0.455, 0.5], [0.468, 0.62], [0.47, 0.645], [0.45, 0.7]];
-  const gown = new THREE.LatheGeometry(new THREE.SplineCurve(gownProf.map(([r, y]) => new THREE.Vector2(r, y))).getPoints(36), 72), gp = gown.attributes.position;
-  for (let i = 0; i < gp.count; i++) {
-    const x = gp.getX(i), y = gp.getY(i), z = gp.getZ(i), r = Math.hypot(x, z) || 1, c2 = Math.abs(x) / r;
-    const fold = 1 + 0.028 * Math.sin(Math.atan2(x, z) * 9) * THREE.MathUtils.clamp((0.3 - y) / 1.0, 0, 1);
-    const slim = 1 - (1 - STAND_W) * THREE.MathUtils.clamp((y - 0.2) / 0.44, 0, 1);
-    gp.setXYZ(i, x * (1 + 0.048 * Math.pow(c2, 4)) * fold * slim, y, z * (z > 0 ? 0.6 : 0.48) * fold);
-  }
-  gown.computeVertexNormals();
-  standing.add(new THREE.Mesh(gown, cloth));
-  const feet = [-1, 1].map(s => into(standing, ellipsoid(0.055, 0.04, 0.11, shoe), s * 0.1, FOOT + 0.04, 0.16));
+  // below the bust, one robe from her waist to the floor (robeGeometry), seated or standing, with her shoes stepping out
+  // from under its hem: she never shows legs, and she sits down and stands up in one continuous shape
+  const robe = new THREE.Mesh(robeGeometry(), cloth);
+  robe.morphTargetInfluences[0] = 1;   // seated
+  extra.push(robe);
+  const shoe = glaze(0x3A2E26);
+  const feet = [-1, 1].map(s => { const f = ellipsoid(0.055, 0.04, 0.11, shoe); f.position.set(s * 0.1, ROBE_FEET.sit[0], ROBE_FEET.sit[1]); extra.push(f); return f; });
   neckMesh.userData.part = "neck";
-  return { bodyMesh, neck, turn, headMat, extra, seated, standing, feet };
+  return { bodyMesh, neck, turn, headMat, extra, robe, feet };
+}
+
+/* Her robe (Dec 2026, Adriana: no legs when she sits, so that sitting down and standing up is one shape): a long robe
+   falling from the bust's shoulder line to the floor, like a column statue's, fuller in front and flatter behind as
+   her bodice is, with shallow pleats that deepen toward a rolled hem. Its top lies inside the shoulder line and meets it
+   flush, so she reads as one figure from head to hem. Standing is the robe's own shape (at STAND of her seated size,
+   lifted so the hem meets the floor: FOOT is the floor in her own measure); seated is a morph target of the same
+   surface: below her waist the robe bends forward over her lap to the knees (resting on the seat, under the table's
+   top) and falls to the floor in front of the seat (clear of its front edge and of the table's legs), its back tucked
+   under her on the seat. One geometry, shared by all six. */
+const ROBE_FEET = { sit: [0.04, 0.56], stand: [FOOT + 0.04, 0.16] };   // her shoes' height and how far forward, seated and standing
+let ROBE_GEO = null;
+function robeGeometry() {
+  if (ROBE_GEO) return ROBE_GEO;
+  const side = [[0.43, 0.72], [0.462, 0.66], [0.472, 0.62], [0.462, 0.5], [0.44, 0.3], [0.41, 0.05], [0.395, -0.3], [0.386, -0.55],
+    [0.385, FOOT + 0.1], [0.389, FOOT + 0.04], [0.378, FOOT + 0.01], [0.35, FOOT]];
+  const rows = new THREE.SplineCurve(side.map(([r, y]) => new THREE.Vector2(r, y))).getPoints(88).map(v => [v.x, Math.max(FOOT, v.y)]);
+  rows.push([0.24, FOOT], [0.12, FOOT], [0.001, FOOT]);   // the underside of the hem, closed
+  const J = 72, n = rows.length, stand = [], sit = [];
+  const WAIST = 0.47, LEN = WAIST - FOOT;
+  // seated, the robe's centre line below the waist (u from waist to hem): which way it runs (phi: 0 down, pi/2 forward),
+  // where it is, and how wide and deep it is across (sx, sz)
+  const bend = (u, back) => {
+    const sm = t => t * t * (3 - 2 * t), U1 = 0.15, U2 = 0.36, U3 = 0.47;
+    if (u <= U1) { const f = sm(u / U1), phi = f * Math.PI / 2, sz = 1 - 0.58 * f; return { phi, sx: 1 - 0.22 * f, sz, y: WAIST + back * sz * Math.sin(phi), z: 0.1 * f }; }
+    const top = WAIST + back * 0.42;   // over her lap, its underside on the seat
+    if (u <= U2) return { phi: Math.PI / 2, sx: 0.78, sz: 0.42, y: top, z: 0.1 + 0.3 * (u - U1) / (U2 - U1) };
+    if (u <= U3) { const f = sm((u - U2) / (U3 - U2)), a = f * Math.PI / 2; return { phi: Math.PI / 2 - a, sx: 0.78 - 0.06 * f, sz: 0.42 + 0.03 * f, y: WAIST + (top - WAIST) * Math.cos(a), z: 0.4 + 0.08 * Math.sin(a) }; }
+    const f = (u - U3) / (1 - U3);   // down to the floor in front of the seat, a little narrower than her lap
+    return { phi: 0, sx: 0.72 + 0.02 * f, sz: 0.45 + 0.05 * f, y: WAIST * (1 - f), z: 0.48 + 0.04 * f };
+  };
+  rows.forEach(([r, y]) => {
+    const amp = 0.03 * THREE.MathUtils.clamp((0.35 - y) / 0.9, 0, 1), slim = 1 - (1 - STAND_W) * THREE.MathUtils.clamp((y - 0.2) / 0.44, 0, 1);
+    for (let j = 0; j <= J; j++) {
+      const th = j / J * Math.PI * 2, sn = Math.sin(th), cs = Math.cos(th), pleat = 1 + amp * Math.sin(th * 9);
+      const L = r * sn * (1 + 0.048 * sn ** 4) * pleat, D = r * cs * (cs > 0 ? 0.6 : 0.48) * pleat;
+      stand.push(L * slim, y, D);
+      if (y >= WAIST) { sit.push(L, y, D); continue; }
+      const b = bend((WAIST - y) / LEN, r * 0.48 * 1.03);
+      sit.push(L * b.sx, b.y + D * b.sz * Math.sin(b.phi), b.z + D * b.sz * Math.cos(b.phi));
+    }
+  });
+  const index = [];
+  for (let i = 0; i < n - 1; i++) for (let j = 0; j < J; j++) { const a = i * (J + 1) + j, c = a + J + 1; index.push(a, c, a + 1, c, c + 1, a + 1); }
+  const normalsOf = pos => {
+    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(index); g.computeVertexNormals();
+    const nr = g.attributes.normal;
+    for (let i = 0; i < n; i++) {   // one normal where the surface closes on itself
+      const a = i * (J + 1), b = a + J, v = new THREE.Vector3(nr.getX(a) + nr.getX(b), nr.getY(a) + nr.getY(b), nr.getZ(a) + nr.getZ(b)).normalize();
+      nr.setXYZ(a, v.x, v.y, v.z); nr.setXYZ(b, v.x, v.y, v.z);
+    }
+    return nr;
+  };
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.Float32BufferAttribute(stand, 3));
+  geo.setIndex(index);
+  geo.setAttribute("normal", normalsOf(stand));
+  geo.morphAttributes.position = [new THREE.Float32BufferAttribute(sit, 3)];
+  geo.morphAttributes.normal = [normalsOf(sit)];
+  geo.computeBoundingSphere();
+  geo.boundingSphere.radius += 0.6;   // seated, the robe reaches forward past the standing shape's bounds
+  return (ROBE_GEO = geo);
 }
 
 /* ---------- the hall's furnishings: a rug under the table, low bookcases along both walls, iron candle stands,
@@ -2008,7 +2052,7 @@ async function build() {
     fig.userData.k = k;   // pointing at any part of her names her
     fig.position.set(x, 0, FIG_Z);
     fig.rotation.order = "YXZ";   // she turns (y) first; a walking sway (z) is then about her own front-to-back line
-    const { bodyMesh, neck, turn, headMat, extra, seated, standing, feet } = bust(k, a.layers.sculpt, rest);
+    const { bodyMesh, neck, turn, headMat, extra, robe, feet } = bust(k, a.layers.sculpt, rest);
     fig.add(bodyMesh, neck, ...extra);
     fig.traverse(o => { if (o.isMesh && !o.material.transparent) { o.castShadow = shadows; o.receiveShadow = shadows; } });
     scene.add(fig);
@@ -2048,7 +2092,7 @@ async function build() {
       return s;
     }) : [];
     obj.userData.k = k;
-    A[k] = { k, x, fig, chair, panel, seat, seated, standing, feet, neck, turn, headMat, obj, body: bodyMesh, seed: ORDER.indexOf(k) * 1.3, blink: 0, nextBlink: 2 + ORDER.indexOf(k),
+    A[k] = { k, x, fig, chair, panel, seat, robe, feet, step: 0, neck, turn, headMat, obj, body: bodyMesh, seed: ORDER.indexOf(k) * 1.3, blink: 0, nextBlink: 2 + ORDER.indexOf(k),
       tex: { rest, listen, awake, blink }, face: "rest", tilt: 0, tiltTo: 0, yaw: 0, yawTo: 0, nod: 0, nodTo: 0,
       fade: 1, wine, lift: 0, liftTo: 0, bubble, say: 0, sayTo: 0, thread, motes, curve, glow: 0, due: [],
       pos: { x, z: FIG_Z }, base: 0, away: false, objHome: { x: obj.position.x, z: obj.position.z, ry: obj.rotation.y } };   // where she sits, and which way she faces
@@ -2367,7 +2411,7 @@ async function build() {
      footsteps a little behind, and stops just inside her door as it closes. Her way keeps clear of everything: the
      neighbours' chairs, the arcade's columns, the pilasters, the table's end, her door and its leaf, her desk and chair. */
   let TRIP = null;
-  const CHAIR = { back: 0.5, clear: 0.795, aside: 0.95 };   // pushed back as she rises; back clear of her neighbours' chairs; then aside
+  const CHAIR = { back: 0.6, clear: 0.795, aside: 0.95 };   // pushed back before she rises (clear of her robe as it changes); back clear of her neighbours' chairs; then aside
   const ARCH = 2.81, ROUND = 4.05, PACE = 1.55, STRIDE = 0.7, UP_Z = FIG_Z - 0.12;   // UP_Z: where she stands, a step back from the table so she can turn   // the arch she goes through; her way round the table's end (between the table, to 3.6, and the pilaster's base, from 4.46); her pace and step
   const sm = t => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
   const span = (t, t0, t1) => sm((t - t0) / (t1 - t0));
@@ -2414,12 +2458,15 @@ async function build() {
     if (dz > AZ) return way([[x, UP_Z, 0], [x, AISLE, 0], [ROUND, AISLE, 0, 0.45], ...(dz - AISLE > 4 ? [[ROUND, AISLE + 2.4, -0.5]] : []), [ROUND, dz, 0], ...into]);
     return way([[x, UP_Z, 0], ...(k === "wells" ? [] : [[x, AISLE, 0]]), [ARCH, AISLE, 0], ...(dz < -5 ? [[ARCH, -4.2, 0.55]] : []), [ARCH, dz, 0.3, 0.8], ...into]);
   }
-  // her figure between seated (p 0) and standing (p 1); `up` is how far she has lifted herself off the seat first
-  function stance(a, p, up = 0) {
-    a.standing.visible = p > 0; a.seated.visible = !(p > 0);
-    a.fig.scale.setScalar(1 - (1 - STAND) * p);
-    a.fig.position.y = up + (LIFT - up) * p;
+  // her figure between seated (p 0) and standing (p 1): one robe changing shape, its hem on the floor all the way, her
+  // shoes coming back under her; `a.step` sets one shoe forward of the other as she walks
+  function stance(a, p) {
+    const sc = 1 - (1 - STAND) * p, F = ROBE_FEET;
+    a.robe.morphTargetInfluences[0] = 1 - p;
+    a.fig.scale.setScalar(sc);
+    a.fig.position.y = -sc * p * FOOT;
     a.body.scale.x = 1 - (1 - STAND_W) * p;   // standing, her shoulders a little narrower: 0.73 across, through arches 0.9 wide
+    a.feet.forEach((f, i) => { f.position.y = F.sit[0] + (F.stand[0] - F.sit[0]) * p; f.position.z = F.sit[1] + (F.stand[1] - F.sit[1]) * p + (i ? -a.step : a.step); });
   }
   // the window onto the hall: where her page leaves the room in view (beside the sheet on a wide screen, above it on a
   // phone), as how far to aim off her, per metre away, so that she walks in the middle of what can be seen
@@ -2445,8 +2492,8 @@ async function build() {
     if (!T_) return;
     TRIP = null;
     const a = T_.a;
-    a.walk = false; stance(a, 0, 0);
-    a.fig.rotation.set(0, 0, 0); a.feet.forEach(f => { f.position.z = 0.16; });
+    a.walk = false; a.step = 0; stance(a, 0);
+    a.fig.rotation.set(0, 0, 0);
     a.seat.position.set(a.x, 0, FIG_Z);
     if (STUDY) STUDY.slide(0);
     if (T_.open) doors.set(T_.k, false);
@@ -2470,18 +2517,20 @@ async function build() {
     T_.t += dt;
     const t = T_.t;
     if (T_.phase === "rise") {
-      // she lifts herself a little as her chair is pushed back, then stands
-      stance(a, span(t, 0.5, 1.3), 0.08 * span(t, 0, 0.5));
-      a.fig.position.x = a.x; a.fig.position.z = FIG_Z + (UP_Z - FIG_Z) * span(t, 1.3, 1.7);   // up, she steps back from the table's edge to turn
-      a.seat.position.set(a.x - T_.dir * CHAIR.aside * span(t, 1.7, 2.2), 0, FIG_Z - CHAIR.back * span(t, 0, 0.5) - (CHAIR.clear - CHAIR.back) * span(t, 1.3, 1.7));
+      // her chair goes back from under her (her robe resting on the seat lifts clear of it), then she stands, her robe
+      // falling straight as her lap and knees go, and steps back from the table's edge to turn
+      const p = span(t, 0.4, 1.2);
+      stance(a, p);
+      a.fig.position.x = a.x; a.fig.position.z = FIG_Z + (UP_Z - FIG_Z) * p;
+      a.seat.position.set(a.x - T_.dir * CHAIR.aside * span(t, 1.6, 2.1), 0, FIG_Z - CHAIR.back * span(t, 0, 0.45) - (CHAIR.clear - CHAIR.back) * span(t, 1.2, 1.6));
       // then turns round, toward the way she will go, to face the aisle
       const h = w.at(0); let goal = Math.atan2(h.hx, h.hz);
       if (T_.dir > 0 && goal < 0) goal += Math.PI * 2;
       if (T_.dir < 0 && goal > 0) goal -= Math.PI * 2;
-      a.fig.rotation.y = T_.yaw = goal * span(t, 1.55, 2.15);
-      if (t > 1.55 && S.active === k) { S.active = null; a.yawTo = 0; a.nodTo = 0; setFace(a, "listen"); }
+      a.fig.rotation.y = T_.yaw = goal * span(t, 1.45, 2.05);
+      if (t > 1.45 && S.active === k) { S.active = null; a.yawTo = 0; a.nodTo = 0; setFace(a, "listen"); }
       a.pos = { x: a.x, z: a.fig.position.z };
-      if (t >= 2.2) { T_.phase = "walk"; T_.t = 0; }
+      if (t >= 2.1) { T_.phase = "walk"; T_.t = 0; }
     } else if (T_.phase === "walk") {
       T_.v = Math.min(PACE, T_.v + 2.2 * dt, Math.sqrt(2 * 1.5 * Math.max(0, w.L - T_.s)) + 0.04);
       T_.s = Math.min(w.L, T_.s + T_.v * dt);
@@ -2490,7 +2539,7 @@ async function build() {
       a.fig.position.set(q.x, LIFT + 0.014 * Math.abs(Math.sin(ph)) * amp, q.z);
       a.fig.rotation.y = T_.yaw + 0.03 * Math.sin(ph) * amp;   // a step, a sway
       a.fig.rotation.z = 0.016 * Math.sin(ph) * amp;
-      a.feet[0].position.z = 0.16 + 0.08 * Math.sin(ph) * amp; a.feet[1].position.z = 0.16 - 0.08 * Math.sin(ph) * amp;
+      a.step = 0.08 * Math.sin(ph) * amp; a.feet.forEach((f, i) => { f.position.z = ROBE_FEET.stand[1] + (i ? -a.step : a.step); });
       a.pos = { x: q.x, z: q.z };
       if (!T_.open && T_.s > T_.sDoor - 2.6) {   // her door opens as she comes; her desk object is waiting on her desk
         T_.open = true; doors.set(k, true);
@@ -2500,24 +2549,24 @@ async function build() {
         T_.calm = true;
         ORDER.forEach((o, i) => { if (o !== k) at(A[o], i * 40, () => { setFace(A[o], "rest"); A[o].tiltTo = 0; A[o].yawTo = 0; }); });
       }
-      if (T_.s >= w.L - 0.002) { T_.phase = "sit"; T_.t = 0; a.fig.rotation.z = 0; a.feet.forEach(f => { f.position.z = 0.16; }); }
+      if (T_.s >= w.L - 0.002) { T_.phase = "sit"; T_.t = 0; a.fig.rotation.z = 0; a.step = 0; stance(a, 1); }
     } else if (T_.phase === "sit") {
       // at her desk: she turns to face her door (by way of her chair's side), her chair slides back, she steps across in
-      // front of it, sits, and the chair comes in under her
+      // front of it and sits (her robe coming forward over her lap and knees, under the desk), and the chair comes in
+      // under her
       const seat = STUDY.seat(), x0 = SEATED.x - 0.02, z0 = DOOR_Z[k] + 0.32;
       if (T_.from === undefined) { T_.from = T_.yaw; T_.by = ((-Math.PI / 2 - T_.yaw) % (Math.PI * 2) + Math.PI * 4) % (Math.PI * 2); }
       a.fig.rotation.y = T_.from + T_.by * span(t, 0, 0.55);
-      STUDY.slide(0.5 * (span(t, 0.15, 0.6) - span(t, 2.0, 2.6)));
-      const across = span(t, 0.6, 1.3), p = 1 - span(t, 1.3, 2.0);
-      if (p > 0) stance(a, p, 0.08); else stance(a, 0, 0.08 * (1 - span(t, 2.0, 2.6)));
-      a.fig.position.x = x0 + (seat.x - x0) * span(t, 1.3, 2.0);
+      STUDY.slide(0.6 * (span(t, 0.15, 0.6) - span(t, 2.1, 2.6)));
+      const across = span(t, 0.6, 1.3);
+      a.step = 0.05 * Math.sin(across * Math.PI * 3) * (across > 0 && across < 1 ? 1 : 0);   // small steps across
+      stance(a, 1 - span(t, 1.3, 2.1));
+      a.fig.position.x = x0 + (seat.x - x0) * span(t, 1.3, 2.1);
       a.fig.position.z = z0 + (seat.z - z0) * across;
-      const st = Math.sin(across * Math.PI * 3) * (across > 0 && across < 1 ? 1 : 0);   // small steps across
-      a.feet[0].position.z = 0.16 + 0.05 * st; a.feet[1].position.z = 0.16 - 0.05 * st;
       a.pos = { x: a.fig.position.x, z: a.fig.position.z };
       if (t >= 2.6) {
         TRIP = null;
-        a.walk = false; stance(a, 0, 0); STUDY.slide(0);
+        a.walk = false; a.step = 0; stance(a, 0); STUDY.slide(0);
         a.fig.position.set(seat.x, 0, seat.z); a.fig.rotation.set(0, -Math.PI / 2, 0);
         a.pos = { x: seat.x, z: seat.z }; a.base = -Math.PI / 2;
         a.seat.position.set(a.x, 0, FIG_Z);
@@ -2876,6 +2925,25 @@ async function build() {
   H.visit = visit;
   H.faces = () => Object.fromEntries(ORDER.map(k => [k, A[k].face]));   // which face each shows, for tests
   // for tests: her whole walk to her study, stepped at a steady rate without drawing, as where she and the camera are
+  // for tests: points on her robe (its seated and standing shapes blended as they are now) and her bust, in the hall
+  const figPoints = (a, every = 3) => {
+    a.fig.updateMatrixWorld(true);
+    const out = [], v = new THREE.Vector3(), add = () => out.push([+v.x.toFixed(3), +v.y.toFixed(3), +v.z.toFixed(3)]);
+    const P = a.robe.geometry.attributes.position, M = a.robe.geometry.morphAttributes.position[0], w = a.robe.morphTargetInfluences[0];
+    for (let i = 0; i < P.count; i += every) { v.set(P.getX(i) + (M.getX(i) - P.getX(i)) * w, P.getY(i) + (M.getY(i) - P.getY(i)) * w, P.getZ(i) + (M.getZ(i) - P.getZ(i)) * w).applyMatrix4(a.robe.matrixWorld); add(); }
+    const B = a.body.geometry.attributes.position;
+    for (let i = 0; i < B.count; i += every * 2) { v.fromBufferAttribute(B, i).applyMatrix4(a.body.matrixWorld); add(); }
+    return out;
+  };
+  H.figPoints = (k, turn) => {   // with `turn`, as she is turned that far toward the visitor (seated, at most 0.15)
+    const a = A[k];
+    if (!a) return null;
+    const ry = a.fig.rotation.y;
+    if (turn !== undefined) a.fig.rotation.y = a.base + turn;
+    const out = figPoints(a);
+    a.fig.rotation.y = ry;
+    return out;
+  };
   H.simTrip = (k, dt = 1 / 60, until = Infinity) => {
     if (!STUDY || !A[k]) return null;
     R.steps = null; endTrip(); startTrip(k);
@@ -2886,8 +2954,8 @@ async function build() {
       tripStep(dt); doors.update(dt, false);
       if (TRIP && TRIP.cam) { const c = TRIP.cam; Object.assign(C, { x: c.x, y: c.y, z: c.z, r: c.r, yaw: c.yaw, pitch: c.p }); drag.yaw = c.yaw; }   // as the frame loop does
       const q = T_.cam || (T_.camP ? null : null), cp = T_.camP;
-      out.push({ t: +t.toFixed(3), phase: T_.phase, x: a.fig.position.x, y: a.fig.position.y, z: a.fig.position.z, ry: a.fig.rotation.y, sc: a.fig.scale.x, up: a.standing.visible,
-        bx: a.body.scale.x, seat: [a.seat.position.x, a.seat.position.z], slid: STUDY.slid(), door: doors.angle(k), cam: cp ? [cp.x, cp.y, cp.z] : null, follow: !!q, s: T_.s });
+      out.push({ t: +t.toFixed(3), phase: T_.phase, x: a.fig.position.x, y: a.fig.position.y, z: a.fig.position.z, ry: a.fig.rotation.y, sc: a.fig.scale.x, p: 1 - a.robe.morphTargetInfluences[0], up: a.robe.morphTargetInfluences[0] < 0.5,
+        bx: a.body.scale.x, pts: (T_.phase === "rise" && T_.t < 1.3) || T_.phase === "sit" ? (i % 3 ? undefined : figPoints(a, 5)) : undefined, seat: [a.seat.position.x, a.seat.position.z], slid: STUDY.slid(), door: doors.angle(k), cam: cp ? [cp.x, cp.y, cp.z] : null, follow: !!q, s: T_.s });
     }
     return out;
   };
@@ -3043,7 +3111,7 @@ async function build() {
       }
       a.turn.rotation.y = a.yaw; a.turn.rotation.x = a.nod;
       // the paper figure leans a little toward the camera, like a cut-out turned to the audience
-      if (!a.walk) a.fig.rotation.y = a.base + THREE.MathUtils.clamp(wrap(Math.atan2(camera.position.x - a.pos.x, camera.position.z - a.pos.z) - a.base) * 0.3, -0.2, 0.2);   // never so far that her shoulders reach the table   // a sculpture turned a little toward the visitor
+      if (!a.walk) a.fig.rotation.y = a.base + THREE.MathUtils.clamp(wrap(Math.atan2(camera.position.x - a.pos.x, camera.position.z - a.pos.z) - a.base) * 0.3, -0.15, 0.15);   // never so far that her shoulders reach the table   // a sculpture turned a little toward the visitor
       a.wine.pivot.position.y = a.lift * 0.09;
       a.wine.pivot.rotation.z = -side(k) * a.lift * 0.18;
       a.bubble.material.opacity = a.away ? 0 : a.say;
