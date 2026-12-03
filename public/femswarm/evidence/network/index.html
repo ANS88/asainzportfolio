@@ -206,100 +206,7 @@ html.explore .hall-art::before { left: 44%; }   /* in the open, right of the tit
 .hall-cap .cta { border-color: var(--ac, var(--ink)); color: var(--ac, var(--ink)); background: transparent; cursor: pointer; }
 .hall-cap .acts { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; }
 .hall-cap .acts .more { font: 500 11.5px var(--body); letter-spacing: .14em; text-transform: uppercase; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
-/* the newsroom: the week as it stands, at night (drawn by site_html.newsroom, brought to the present by renderNewsroom) */
-@property --lamp { syntax: "<color>"; inherits: true; initial-value: #4A443D; }
-@property --glow { syntax: "<number>"; inherits: true; initial-value: 0; }
-.newsroom { display: grid; }
-.nr-bar { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; padding-bottom: 12px; border-bottom: 1.5px solid var(--ink); }
-.dateline { margin: 0; display: grid; gap: 6px; max-width: 72ch; }
-.dateline #dl-text { font: 400 20px/1.42 var(--display); text-wrap: pretty; }
 .cta.plain { padding: 11px 18px; }
-.room { --ink-n: #EEE8E0; --muted-n: #C2B7A9; position: relative; isolation: isolate; overflow: hidden; color: var(--ink-n); background: #24201C; padding: clamp(96px, 13vw, 150px) clamp(10px, 1.6vw, 18px) 18px; }
-:root[data-theme="dark"] .room { box-shadow: 0 0 0 1px var(--line); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .room { box-shadow: 0 0 0 1px var(--line); } }
-.room .backdrop { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
-.stations { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; align-items: start; }
-.station { --lamp: #4A443D; --glow: 0; transition: --lamp 2.6s ease, --glow 2.6s ease; }
-.station.is-filed { --lamp: #F4D7A1; --glow: 1; }
-.station.is-setting { --lamp: #EFC98C; --glow: .7; }
-.station.is-late { --lamp: #9DA6AE; --glow: .28; }   /* due and not filed: a low, cool light; lamps warm, they never flash */
-.st-link { position: relative; isolation: isolate; display: grid; grid-template-rows: 122px auto auto; gap: 8px; color: inherit; text-decoration: none; padding: 6px 4px 8px; border-radius: 2px; }
-.st-link:hover .plaque b { text-decoration: underline; text-underline-offset: 3px; }
-.st-link:focus-visible { outline: 2px solid var(--ink-n); outline-offset: 2px; }
-.plaque { display: grid; justify-items: center; align-content: end; gap: 3px; text-align: center; }
-/* Wells works in an office: a glass partition behind her desk, which warms when she is setting the edition */
-.office .st-link::before { content: ""; position: absolute; z-index: -1; left: 2%; right: 2%; top: 0; height: 205px; border: 1.5px solid rgba(238, 232, 224, .26); border-bottom: 0;
-  border-radius: 999px 999px 0 0; background: radial-gradient(70% 60% at 50% 72%, rgba(255, 230, 188, calc(var(--glow) * .16)), rgba(238, 232, 224, .03)); transition: background 2.6s ease; }
-.plaque .mini, .plaque img { width: 48px; height: 62px; border-radius: 999px 999px 0 0; overflow: hidden; display: flex; justify-content: center; object-fit: cover;
-  filter: grayscale(calc(1 - var(--glow) * .85)) brightness(calc(.62 + var(--glow) * .38)); transition: filter 2.6s ease; }
-/* Adriana's own photo is a wide gallery shot: the plaque shows her face, and a real photo is never dimmed (the lamp carries her state) */
-.plaque .photo { position: relative; width: 48px; height: 62px; border-radius: 999px 999px 0 0; overflow: hidden; background: #3A332C; }
-.plaque .photo img { position: absolute; width: 400%; max-width: none; height: auto; left: -135%; top: -79%; border-radius: 0; filter: none; }
-.plaque b { font: 500 19px/1.1 var(--display); color: color-mix(in oklab, var(--c, #FFFFFF) 26%, #FFFFFF); }
-.plaque .beat { font-size: 11.5px; line-height: 1.3; color: var(--muted-n); }
-.desk-art { position: relative; display: block; }
-.desk-svg { display: block; width: 100%; height: auto; overflow: visible; }
-.desk-svg .top { fill: #75685A; }
-.desk-svg .front { fill: #4D433A; }
-.desk-svg .arm { fill: none; stroke: #8E8070; stroke-width: 2.4; stroke-linecap: round; }
-.desk-svg .shade { fill: #8E8070; }
-.desk-svg .bulb { fill: var(--lamp); }
-.desk-svg .obj { opacity: calc(.62 + var(--glow) * .38); transition: opacity 2.6s ease; }
-.desk-svg .cone { fill: url(#nr-cone); opacity: var(--glow); }
-.desk-svg .pool { fill: url(#nr-pool); opacity: var(--glow); }
-.pile { position: absolute; left: 9%; bottom: 26%; width: 40%; display: flex; flex-direction: column-reverse; gap: 1px; }
-.pile i { display: block; height: 2.5px; background: #F3EEE6; border-radius: 1px; box-shadow: 0 0 0 .5px rgba(0, 0, 0, .18); }
-.pile i:nth-child(3n) { transform: translateX(3%); }
-.pile i:nth-child(3n + 1) { transform: translateX(-2%); }
-.pile i.new { animation: settle 1.8s cubic-bezier(.22, .61, .36, 1) both; }
-@keyframes settle { from { opacity: 0; translate: -60% -34px; rotate: -7deg; } }
-.trays { position: absolute; left: 6%; bottom: 27%; display: grid; gap: 2px; font-size: 10.5px; line-height: 1.2; }
-.tray { background: #EFE8DD; color: #2A2724; padding: 2px 5px; border-radius: 1px; }
-.st-status { display: grid; gap: 2px; font-size: 12.5px; line-height: 1.35; text-align: center; min-height: 3.4em; }
-.st-status .when { font: 500 10.5px/1.3 var(--body); letter-spacing: .16em; text-transform: uppercase; color: var(--muted-n); }
-.st-status .what { white-space: pre-line; }
-.st-status .wire { color: #F0C48F; }
-.front { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; align-items: end; margin-top: 16px; }
-.counter { background: #EFE8DD; color: #2A2724; padding: 12px 14px; display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 12px 18px; align-items: center; box-shadow: inset 0 -3px 0 #CDBFAE; }
-.paper { display: grid; gap: 4px; background: #FBF8F3; padding: 12px 14px; box-shadow: 0 1px 0 rgba(0, 0, 0, .08), 0 10px 18px -12px rgba(0, 0, 0, .45); }
-.paper .hl { font: 500 17px/1.3 var(--display); }
-.counter .label { color: #6B645D; }   /* the counter stays paper-light in dark mode, so its labels keep the light theme's grey */
-.paper a { justify-self: start; font-weight: 500; font-size: 11.5px; letter-spacing: .14em; text-transform: uppercase; color: inherit; }
-.notice { margin: 0; font-size: 13px; line-height: 1.5; }
-.notice b { display: block; font: 500 10.5px/1.3 var(--body); letter-spacing: .2em; text-transform: uppercase; color: #8E5426; }
-.door summary { cursor: pointer; list-style: none; display: grid; gap: 4px; align-content: end; width: 118px; min-height: 140px; padding: 12px 10px; border-radius: 59px 59px 0 0;
-  background: #3A332C; border: 1px solid #5E5449; color: var(--ink-n); font: 500 16px/1.2 var(--display); text-align: center; }
-.door summary .label { color: var(--muted-n); }
-.door summary::-webkit-details-marker { display: none; }
-.door[open] summary { background: #4D433A; }
-.door summary:focus-visible { outline: 2px solid var(--ink-n); outline-offset: 2px; }
-.door-text { position: absolute; left: clamp(10px, 1.6vw, 18px); right: clamp(10px, 1.6vw, 18px); bottom: 18px; z-index: 2; max-width: 64ch; background: #FBF8F3; color: #2A2724; padding: 18px 20px;
-  box-shadow: 0 24px 44px -20px rgba(0, 0, 0, .7); font-size: 14.5px; }
-.door-text p { margin: 0 0 10px; }
-.door-text p:last-child { margin: 0; }
-.door-text a { color: inherit; }
-.scrub { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto auto; gap: 10px 14px; align-items: center; padding: 14px 0 16px; border-bottom: 1px solid var(--line); }
-.scrub select { font: 500 13.5px var(--body); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 0; padding: 7px 8px; max-width: 100%; min-width: 0; }
-.scrub-track { display: grid; gap: 2px; min-width: 0; }
-.scrub input[type=range] { width: 100%; accent-color: var(--ink); margin: 0; }
-.ticks { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); font: 500 10px var(--body); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
-#scrub-out { font-size: 13.5px; color: var(--muted); min-width: 15ch; }
-@media (prefers-reduced-motion: reduce) { .station, .plaque .mini, .plaque img { transition: none; } .pile i.new { animation: none; } }
-@media (max-width: 960px) {
-  .stations { grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 14px; }
-}
-@media (max-width: 640px) {
-  .room { padding-top: 64px; }
-  .stations { grid-template-columns: minmax(0, 1fr); gap: 4px; }
-  .st-link { grid-template-columns: 74px 104px minmax(0, 1fr); grid-template-rows: auto; align-items: center; gap: 10px; text-align: left; padding: 6px 2px; }
-  .office .st-link::before { height: auto; bottom: 0; border-radius: 37px 37px 0 0; right: auto; width: 74px; }
-  .st-status { text-align: left; min-height: 0; }
-  .front { grid-template-columns: minmax(0, 1fr); }
-  .door summary { width: auto; min-height: 0; border-radius: 2px; text-align: left; }
-  .counter { grid-template-columns: minmax(0, 1fr); }
-  .scrub { grid-template-columns: minmax(0, 1fr) auto; }
-  .scrub label, .scrub-track { grid-column: 1 / -1; }
-}
 /* portraits come alive: eyes open, a smile, a turn of the head. Layers are named in agents/avatars/portraits.py.
    --on wakes her (eyes and brows), --smile adds the smile; each agent turns her head her own way. */
 .pf { --tilt: -3deg; --brow: -1.2px; --lx: 0px; --ly: 0px; }
@@ -318,7 +225,7 @@ html.explore .hall-art::before { left: 44%; }   /* in the open, right of the tit
 .pf .pf-smile { opacity: var(--smile, 0); transition: opacity .25s ease calc(var(--delay, 0s) + var(--smile, 0) * .12s); }
 .pf .pf-rest { opacity: calc(1 - var(--smile, 0)); transition: opacity .25s ease calc(var(--delay, 0s) + (1 - var(--smile, 0)) * .12s); }
 .pf .pf-blush { opacity: calc(var(--smile, 0) * .28); transition: opacity .6s ease var(--delay, 0s); }
-:is(.sheet-head, .desk-head, .slot, .day, .byline, .top5 li, .station):is(:hover, :focus-within) .pf { --on: 1; --smile: 1; }
+:is(.sheet-head, .desk-head, .slot, .day, .byline, .top5 li):is(:hover, :focus-within) .pf { --on: 1; --smile: 1; }
 /* and her emblem, carved above her niche, moves her way */
 .pf .pf-emblem { transform-box: fill-box; transform-origin: center; }
 :is(.sheet-head, .desk-head):hover .pf-trota .pf-emblem { animation: pf-spin 9s linear infinite; }

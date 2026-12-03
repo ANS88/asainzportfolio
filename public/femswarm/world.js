@@ -1090,16 +1090,16 @@ function backdrop(scene, T, shadows) {
 
 /* ---------- the plaque by the entrance: how the hall is made ---------- */
 const PLAQUE = { x: -3.9, z: 3.2 };
-/* ---------- the menu, kept in the hall: the bound editions in a glazed press (All editions), the newsroom's longcase
-   clock (Newsroom), and the register on its writing stand (Subscribe). The book on the table is This issue and the
-   doorway is the Evidence Map. Each has a hit box; choosing one walks the camera up to it, then goes there. ---------- */
+/* ---------- the menu, kept in the hall: the bound editions in a glazed press (All editions) and the register on its
+   writing stand (Subscribe). The book on the table is This issue and the doorway is the Evidence Map. Each has a hit
+   box; choosing one walks the camera up to it, then goes there. A longcase clock keeps Pacific time behind Trota's
+   end of the table; since the newsroom closed (Dec 2026) it is furniture, not part of the menu. ---------- */
 const SUBSCRIBE = "https://womenshealthcomputed.substack.com";
-/* The newsroom's clock and the register's writing stand are behind the table's two ends, facing down the hall: each between the pilaster
+/* The clock and the register's writing stand are behind the table's two ends, facing down the hall: each between the pilaster
    at the wall (from z -1.07) and the sideboard (to z -1.61), and clear of the end chair. */
 const CLOCK_AT = { x: -4.22, z: -1.36, turn: 0.12 }, STAND_AT = { x: 4.2, z: -1.36, turn: -0.12 };
 const STATION = {
   archive: { url: "/femswarm/editions", at: [-(CASE_X - 0.27), 0.7, 1.25], yaw: Math.PI / 2, r: 2.0, pitch: 0.16, tip: "All editions: open the case, or point at a volume" },
-  clock: { url: "/femswarm/newsroom", at: [CLOCK_AT.x, 1.45, CLOCK_AT.z], yaw: CLOCK_AT.turn + 0.2, r: 2.4, pitch: 0.04, tip: "The newsroom: the week, told by the clock" },
   register: { url: SUBSCRIBE, at: [STAND_AT.x, 1.05, STAND_AT.z], yaw: STAND_AT.turn - 0.18, r: 1.35, pitch: 0.55, away: true, tip: "Subscribe: sign the register for Women's Health, Computed" },
 };
 function stations(scene, shadows, view, fonts) {
@@ -1222,7 +1222,7 @@ function stations(scene, shadows, view, fonts) {
     },
   };
 
-  /* Newsroom: a longcase clock showing the hour in the newsroom (Pacific time), its pendulum swinging behind glass */
+  /* a longcase clock showing the hour in Pacific time, the agents' time, its pendulum swinging behind glass */
   const clock = new THREE.Group();
   clock.position.set(CLOCK_AT.x, 0, CLOCK_AT.z); clock.rotation.y = CLOCK_AT.turn;
   scene.add(clock);
@@ -1245,7 +1245,7 @@ function stations(scene, shadows, view, fonts) {
       const a = i * Math.PI / 6; g.save(); g.translate(c + Math.sin(a) * (c - 80), c - Math.cos(a) * (c - 80)); g.rotate(a); g.fillText(s, 0, 0); g.restore();
     });
     for (let i = 0; i < 60; i++) { const a = i * Math.PI / 30, r0 = c - 40, r1 = i % 5 ? c - 50 : c - 58; g.lineWidth = i % 5 ? 2 : 4; g.beginPath(); g.moveTo(c + Math.sin(a) * r0, c - Math.cos(a) * r0); g.lineTo(c + Math.sin(a) * r1, c - Math.cos(a) * r1); g.stroke(); }
-    g.font = '600 22px "Instrument Sans", system-ui, sans-serif'; spaced(g, 6); g.fillText("THE NEWSROOM", c, c + 78); spaced(g, 0);
+    g.font = '600 22px "Instrument Sans", system-ui, sans-serif'; spaced(g, 6); g.fillText("PACIFIC TIME", c, c + 78); spaced(g, 0);
   });
   mesh(new THREE.CircleGeometry(0.2, 64), std(0xFFFFFF, { map: dial, roughness: 0.5 }), 0, 1.78, 0.172, clock);
   mesh(new THREE.TorusGeometry(0.2, 0.012, 10, 64), brass, 0, 1.78, 0.174, clock);
@@ -1264,7 +1264,6 @@ function stations(scene, shadows, view, fonts) {
     hourHand.rotation.z = -((p.hour % 12) + m / 60) / 12 * Math.PI * 2;
   };
   setHands();
-  hitBox("clock", 0.75, 2.5, 0.6, 0, 1.2, 0, clock);
 
   /* Subscribe: a writing stand with the register open on it, and a quill in its inkwell */
   const stand = new THREE.Group();
