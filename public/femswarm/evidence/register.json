@@ -4934,16 +4934,16 @@
    ]
   },
   {
-   "find": "news:c48bbb41b2eb209d",
+   "find": "news:8ba5503581e30313",
    "entry": "yes",
-   "name": "Flo Health virtual perimenopause care",
-   "category": "Digital tool (non-AI)",
-   "condition": "Perimenopause",
-   "area": "Menopause & midlife",
-   "tech": "Virtual care service",
-   "use": "Virtual perimenopause care, launched alongside the acquisition of Elektra",
+   "name": "Flo Health telehealth (Elektra acquisition)",
+   "category": "Service",
+   "condition": "Not stated",
+   "area": "Cross-condition",
+   "tech": "Telehealth",
+   "use": "Virtual care",
    "level": 0,
-   "stage": "Launch and acquisition news",
+   "stage": "Acquisition news",
    "external": "n/a",
    "population": "Not stated",
    "peer": "n/a",
@@ -4951,14 +4951,14 @@
    "result": "",
    "regulatory": "Not stated",
    "verification": "Machine-tagged",
-   "tagged_by": "lamarr",
+   "tagged_by": "walker",
    "note": "",
    "product": "Flo Health",
-   "url": "https://news.google.com/rss/articles/CBMilgFBVV95cUxOdnQxYzl3YXZsYm1xWlloVkJNaEpQU2k1ZWozR2NzUmZodHoxSXRQU2JkTF9neWJ3bktVN1ZoLTVrOGhVTXBOeHFjRFp2V01mRXRIcWhJTEU4VUpxc1dKT0liZ3NKY1IzUnYxbEdfOU9JdVczLTNXMDZFNWwybTI2UERRamlZYjM0RUhyZ3A1LXVGdGpTUUE?oc=5",
-   "title": "Flo Health Acquires Elektra, Launches Virtual Perimenopause Care",
-   "scout": "lamarr",
-   "date_found": "2026-12-03",
-   "source": "Femtech Insider",
+   "url": "https://news.google.com/rss/articles/CBMiugFBVV95cUxON3J2TnRwUUJxbXZEREc4dk8xQ1ZUSUdnVUItYy1YY0VOS3ZJMkF0WXFBZXhYZXFFMm1sMV9uX3VNeDFyTmt5bzdwMjlyY0M0QXRQaDc3UHBTSldIQ0FBRWNhUEdfc3pFY2ZZTDF0U0JIaERxY3pKcVFndjVhMnFnMFNsVkFraThuT25KOGFnTlVzOTd4TDBObHQxelA0dUh3RE5Kc3YzdEtwUlZnZGN1M2cyalpCRkw4TEE?oc=5",
+   "title": "Period, pregnancy tracker Flo Health pushes into telehealth with Elektra acquisition",
+   "scout": "walker",
+   "date_found": "2026-12-04",
+   "source": "Healthcare Dive",
    "flags": "news",
    "sources": [
     {
@@ -4984,6 +4984,54 @@
      "scout": "lamarr",
      "date_found": "2026-12-03",
      "source": "techcrunch.com"
+    },
+    {
+     "id": "news:8ba5503581e30313",
+     "url": "https://news.google.com/rss/articles/CBMiugFBVV95cUxON3J2TnRwUUJxbXZEREc4dk8xQ1ZUSUdnVUItYy1YY0VOS3ZJMkF0WXFBZXhYZXFFMm1sMV9uX3VNeDFyTmt5bzdwMjlyY0M0QXRQaDc3UHBTSldIQ0FBRWNhUEdfc3pFY2ZZTDF0U0JIaERxY3pKcVFndjVhMnFnMFNsVkFraThuT25KOGFnTlVzOTd4TDBObHQxelA0dUh3RE5Kc3YzdEtwUlZnZGN1M2cyalpCRkw4TEE?oc=5",
+     "title": "Period, pregnancy tracker Flo Health pushes into telehealth with Elektra acquisition",
+     "scout": "walker",
+     "date_found": "2026-12-04",
+     "source": "Healthcare Dive"
+    },
+    {
+     "id": "news:738461976ed25e18",
+     "url": "https://news.google.com/rss/articles/CBMiywFBVV95cUxOMFJKNUd0VDFndWVLcE11aUxxNlk1OXZldnM0QVVRdlZhNVQyMnNQVnVaRUFwNlc3OEU0cXpQb21kaGU3b1c5NTRVZjY4QkczUHRMQld5U0loOE1GR3A5SEJxdHlJZGVoSmFDMHI3bm5MNUZSenZVV1ZvdjNrRDdoNnlveTlLdDhuNTFSdkVvSzlBRVN5VnBpcmpXaGtmZDNENkRsX1lLc0YybkxIZFhBc1YwTVkwYV9ieEpXS0NRalNfS2VfSUZxOWY2cw?oc=5",
+     "title": "Flo Health Acquires Elektra Health as the Company Expands into Telemedicine",
+     "scout": "walker",
+     "date_found": "2026-12-04",
+     "source": "PR Newswire"
+    },
+    {
+     "id": "news:04da16295efd42d9",
+     "url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxPb21HVDVyM09wc2lEVk5WLTJTNzVvSEZtMTAtVVNuWm1hTVA4cjJiNTVfUVRVS3paLUNPWnFOR21hZEw3djFKclpFRXNfZmJLbE53azlXUU9wZC1oY0dJNTJFZjd1YjFpcWV6S1dWb1VrcnRWcUZyZnpzQjJWQWJtSHlUMWVsY296NkdHYXg1WWtDZVpVUnpzelJUVl9LN21oVVZMLW1CYXVYZVU?oc=5",
+     "title": "Flo Health acquires Elektra to expand into telemedicine",
+     "scout": "walker",
+     "date_found": "2026-12-04",
+     "source": "FemTech World"
+    },
+    {
+     "id": "news:43779d0949c9501a",
+     "url": "https://news.google.com/rss/articles/CBMivAFBVV95cUxNQUxRV3FsOGF0OV9BMjhiMHNPaENVN0VkLV81NXNCNzZIMW5FMGtNTmtLZ0J5YXI1TEJHY3IzX1Y4VjhLbGNZcnVBajY4V09KVFA1RG9GS05oSUswQk1JVjRIdU1LM2phZHgtRmNEVl9yWnFJT2paRks5d19fLVdjYm4zV0NCay1QRGJ5ZDNwVVdTdkppSmc2MlhnU1ZmMDlzb3U3UUhyYVJ5UXhGZUFQdVRQekV5WW5ZSmlaRg?oc=5",
+     "title": "Flo plans to launch a clinic and acquire Elektra Health platform, TechCrunch",
+     "scout": "walker",
+     "date_found": "2026-12-04",
+     "source": "UA.NEWS"
+    },
+    {
+     "id": "news:36c2f0aa8f89ab38",
+     "url": "https://news.google.com/rss/articles/CBMijwFBVV95cUxNMEZFSGJicWtROUZBVHpheVdiT0pTaWxGeXZWZzRvWHI3SzVCM05iXzVQT0ZNbl9JMHpJWF9mTkZKLW5SNE8tcU9xYW5seU95TUczR2cyQTIxclVMemduNlBkYmpGRzRWN3gxWHJ6dURsaE1ZVnM3cXlpcDlIcVp2TkttcVJxdVBRU3ZhSVo1SQ?oc=5",
+     "title": "Flo Launches Telemedicine Service Flo Clinic",
+     "scout": "walker",
+     "date_found": "2026-12-04",
+     "source": "Wisevoter"
+    },
+    {
+     "id": "news:7ca0c309c67be327",
+     "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxPZlB2UDE5YnBoWVh3R0NnRnlvd2w5cHZTOGNGeXZwMTNXc1dyaC1rSTV5dncyTUlQLTJRMXFYTFk3X1FRaGZXcFZ5ZzN0N3FOaG83WHlNZVJCMGNYTzdRWFJZT0tCOUtvYTdaRmx6MHBrdDFVa2k2eElFQmxCelpWQw?oc=5",
+     "title": "Flo expands into telehealth with Flo Clinic, Elektra Health acquisition",
+     "scout": "walker",
+     "date_found": "2026-12-04",
+     "source": "Mezha.net"
     }
    ]
   },
@@ -10890,6 +10938,44 @@
      "scout": "lamarr",
      "date_found": "2026-12-03",
      "source": "FemTech World"
+    }
+   ]
+  },
+  {
+   "find": "news:aacb75a3ac9dc389",
+   "entry": "yes",
+   "name": "Elektra Health",
+   "category": "Service",
+   "condition": "Not stated",
+   "area": "Cross-condition",
+   "tech": "Not stated",
+   "use": "Not stated",
+   "level": 0,
+   "stage": "Acquisition and partnership news",
+   "external": "n/a",
+   "population": "Not stated",
+   "peer": "n/a",
+   "ux": "",
+   "result": "",
+   "regulatory": "Not stated",
+   "verification": "Machine-tagged",
+   "tagged_by": "walker",
+   "note": "",
+   "product": "Elektra Health",
+   "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxOTmRlZXN2OXFLZms2UEVkUTlIUktCcFZmeUNQTzZYenpGZ28zWlN6T05jeGhKczJMUEFOVGluOFhRSmdMaU5nNWlRSU5pak9VUy1scmxuR1MxM2xRb1Y1emkxUk9DcndiMFU2NlJqekJ6MEF0SnNVa2JUQUZ4aUtXQU96QkNUZTlndmRUVkNEMThZdFZ5ZWFheQ?oc=5",
+   "title": "Flo Health Acquires Elektra Health, Partners with Hello Alpha",
+   "scout": "walker",
+   "date_found": "2026-12-04",
+   "source": "MedCity News",
+   "flags": "news",
+   "sources": [
+    {
+     "id": "news:aacb75a3ac9dc389",
+     "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxOTmRlZXN2OXFLZms2UEVkUTlIUktCcFZmeUNQTzZYenpGZ28zWlN6T05jeGhKczJMUEFOVGluOFhRSmdMaU5nNWlRSU5pak9VUy1scmxuR1MxM2xRb1Y1emkxUk9DcndiMFU2NlJqekJ6MEF0SnNVa2JUQUZ4aUtXQU96QkNUZTlndmRUVkNEMThZdFZ5ZWFheQ?oc=5",
+     "title": "Flo Health Acquires Elektra Health, Partners with Hello Alpha",
+     "scout": "walker",
+     "date_found": "2026-12-04",
+     "source": "MedCity News"
     }
    ]
   }
