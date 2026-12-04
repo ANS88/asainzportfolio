@@ -760,30 +760,65 @@ footer { margin-top: 40px; font-size: 12.5px; color: var(--muted); max-width: 80
 .ev-levels b { font-weight: 600; }
 @media (max-width: 760px) { .ev-method { grid-template-columns: 1fr; } }
 
-/* ---------- the Evidence Map network (/femswarm/evidence/network) ---------- */
-.network .page-head .label a { color: inherit; }
+/* ---------- the Evidence Map (/femswarm/evidence): one big sheet of paper over the hall, up to 90% of the screen
+   (Dec 2026, Adriana: straight to the network and the table), the network or the table in it, a toggle between them.
+   How the map works follows on a second sheet below. ---------- */
+.evidence.emap { --top: max(5svh, 60px); gap: var(--space-5); }
 .evidence > * { min-width: 0; }
-.nw-controls { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; }
-.nw-controls input[type=search] { font: inherit; font-size: 14px; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 2px; padding: 9px 11px; flex: 1 1 260px; min-width: 0; }
-.nw-stage { position: relative; border-block: 1px solid var(--ink); }
-.nw-canvas { min-width: 0; touch-action: none; }
+.emap-sheet { width: 90vw; margin-inline: calc(50% - 45vw); margin-top: calc(var(--top) - var(--space-5)); height: min(90svh, calc(100svh - var(--top) - 12px)); min-height: 460px;
+  display: flex; flex-direction: column; gap: 10px; padding: 14px 18px 16px !important; }
+.emap-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px 24px; padding-bottom: 10px; border-bottom: 1px solid var(--ink); }
+.emap-title { display: grid; gap: 2px; min-width: 0; }
+.emap-title .label { font-size: 9.5px; }
+.emap-title h1 { font: 400 clamp(26px, 3vw, 38px)/1 var(--display); margin: 2px 0 0; letter-spacing: -.01em; }
+.emap-stat { margin: 0; font-size: 13.5px; color: var(--muted); }
+.emap-stat b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.emap-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.emap-tools[hidden], .emap-views[hidden] { display: none; }
+.emap-views { display: inline-flex; border: 1px solid var(--ink); }
+.emap-views button { appearance: none; border: 0; background: transparent; padding: 8px 16px; font: 500 11.5px/1 var(--body); letter-spacing: .14em; text-transform: uppercase; cursor: pointer; color: var(--ink); }
+.emap-views button + button { border-left: 1px solid var(--ink); }
+.emap-views button[aria-pressed="true"] { background: var(--ink); color: var(--paper-top); }
+.emap-tools input[type=search] { font: inherit; font-size: 14px; color: var(--ink); background: rgba(255, 255, 255, .55); border: 1px solid var(--line); border-radius: 2px; padding: 8px 10px; width: 250px; max-width: 100%; }
+.emap-reset, .emap-filter button { appearance: none; border: 0; background: none; padding: 4px 0; font: 500 11.5px/1 var(--body); letter-spacing: .14em; text-transform: uppercase; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; color: var(--ink); }
+.emap-filter { flex-basis: 100%; margin: 0; font: italic 400 16px/1.3 var(--display); display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: baseline; }
+.emap-filter[hidden] { display: none; }
+.emap-body { position: relative; flex: 1; min-height: 0; }
+.emap-net, .emap-table { position: absolute; inset: 0; }
+.emap-net[hidden], .emap-table[hidden] { display: none; }
+.nw-canvas { position: absolute; inset: 0; touch-action: none; }
 .nw-canvas svg { display: block; cursor: grab; }
-.nw-key { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.4fr); gap: var(--space-2) var(--space-5); align-items: start; padding-block: var(--space-4); font: 500 10px/1.5 var(--body); letter-spacing: .12em; text-transform: uppercase; color: var(--ink); border-bottom: 1px solid var(--line); }
-.nw-key .label { grid-column: 1 / -1; }
-.nw-key .label { border-bottom: 1px solid var(--ink); padding-bottom: 4px; }
-.nw-key p { margin: 0; }
+/* along the foot of the network: the key (opening upward) and the areas, each a way to show only it */
+.nw-foot { position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; display: flex; align-items: center; gap: 6px 18px; padding: 6px 10px;
+  background: color-mix(in oklab, var(--paper-top) 90%, transparent); border-top: 1px solid var(--line); }
+.nw-key { position: relative; flex: none; }
+.nw-key summary { cursor: pointer; font: 500 10.5px/1.4 var(--body); letter-spacing: .16em; text-transform: uppercase; padding: 4px 0; }
+.nw-key-text { position: absolute; left: -10px; bottom: calc(100% + 10px); width: min(380px, 84vw); padding: 10px 14px 12px; font-size: 13px;
+  background: var(--paper-top); border: 1px solid var(--line); box-shadow: 0 14px 30px -18px rgba(80, 62, 36, .45); }
+.nw-key p { margin: 0 0 6px; color: var(--muted); }
+.nw-key p:last-child { margin: 0; }
 .nw-key svg { width: 12px; height: 12px; vertical-align: -2px; }
 .nw-key .ring { fill: var(--ground); stroke: var(--ink); stroke-width: 1.6; }
-.nw-areas { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px var(--space-4); }
+.nw-areas { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 2px 16px; min-width: 0; }
 .nw-area { font: italic 400 15px/1.3 var(--display); letter-spacing: 0; text-transform: none; background: none; border: 0; padding: 2px 0; color: var(--ink); cursor: pointer; display: flex; gap: 8px; align-items: center; text-align: left; }
 .nw-area i { width: 10px; height: 10px; border-radius: 50%; background: var(--ink-a); flex: none; }
 .nw-area[aria-pressed="true"] { text-decoration: underline; text-underline-offset: 3px; }
-.nw-panel { position: absolute; right: 0; bottom: var(--space-4); width: min(340px, 100%); background: var(--surface); backdrop-filter: blur(6px); border: 1px solid var(--line); border-radius: 2px; padding: var(--space-4); display: grid; gap: var(--space-2); font-size: 14px; z-index: 2; }
+/* the chosen entry: its card, on a slip of the same paper at the sheet's right (along the bottom, on a phone) */
+.nw-panel { position: absolute; top: 0; right: 0; z-index: 2; width: min(400px, 40%); max-height: 100%; overflow: auto; overscroll-behavior: contain;
+  display: grid; gap: 10px; align-content: start; padding: 16px 18px 18px; font-size: 14px;
+  background: linear-gradient(176deg, var(--paper-top), var(--paper-mid)); border: 1px solid var(--line); box-shadow: 0 18px 40px -24px rgba(80, 62, 36, .45); }
+.nw-panel[hidden] { display: none; }
 .nw-panel p { margin: 0; }
-.nw-panel a { color: inherit; font-weight: 500; }
-.nw-panel .ev-dl { grid-template-columns: 1fr; gap: 2px; margin: 0; }
+.nw-panel .find.ev { background: none; border: 0; padding: 0; }
+.nw-panel .ev-dl { grid-template-columns: 1fr; gap: 2px; }
 .nw-panel .ev-dl dd { margin-bottom: 6px; }
-.nw-h { font: 500 22px/1.2 var(--display); margin: 0; text-wrap: balance; }
+.nw-x { position: absolute; top: 6px; right: 8px; width: 32px; height: 32px; border: 0; border-radius: 50%; background: transparent; font: 400 28px/1 var(--display); color: var(--ink); cursor: pointer; }
+.nw-x:hover, .nw-x:focus-visible { background: rgba(var(--fox), .14); }
+.nw-panel > .label { padding-right: 30px; }
+.nw-near { display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; padding-top: 8px; border-top: 1px solid var(--line); }
+.nw-near .label { flex-basis: 100%; }
+.nw-near button { appearance: none; border: 1px solid var(--line); background: rgba(255, 255, 255, .5); padding: 3px 9px; font: italic 400 14.5px/1.3 var(--display); color: var(--ink); cursor: pointer; }
+.nw-near button:hover { border-color: var(--ink); }
 .nw-link { stroke: var(--muted); stroke-opacity: .32; }
 .nw-link.lit { stroke: var(--ink); stroke-opacity: .9; }
 .nw-link.dim { stroke-opacity: .06; }
@@ -792,22 +827,36 @@ footer { margin-top: 40px; font-size: 12.5px; color: var(--muted); max-width: 80
 .nw-node.hide, .nw-link.hide { display: none; }
 .nw-node:focus { outline: none; }
 .nw-node:focus-visible circle, .nw-node.hot circle { stroke: var(--ink) !important; stroke-width: 2.5 !important; }
-.nw-label { font-family: var(--display); font-style: italic; fill: var(--ink); paint-order: stroke; stroke: var(--ground); stroke-width: 3px; stroke-linejoin: round; pointer-events: none; }
+.nw-label { font-family: var(--display); font-style: italic; fill: var(--ink); paint-order: stroke; stroke: var(--paper-mid); stroke-width: 3px; stroke-linejoin: round; pointer-events: none; }
 .nw-label.off { display: none; }
 @media (prefers-reduced-motion: reduce) { .nw-node { transition: none; } }
 @media (max-width: 760px) {
-  .nw-key { grid-template-columns: 1fr; }
-  .nw-areas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .nw-panel { position: static; width: auto; margin-bottom: var(--space-3); }
+  .emap-sheet { padding: 12px 12px 12px !important; }
+  .emap-tools input[type=search] { flex: 1 1 160px; width: auto; }
+  .nw-panel { top: auto; left: 0; bottom: 0; width: auto; max-height: 62%; }
+  .nw-areas { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .nw-area { font-size: 14px; white-space: nowrap; }
+  .emap-title .label { display: none; }
+  .emap-tools { gap: 8px 10px; }
+  .emap-tools input[type=search] { flex: 1 1 110px; }
 }
-.nw-table { overflow-x: auto; }
-.nw-table table { border-collapse: collapse; font-size: 13.5px; min-width: 720px; width: 100%; }
-.nw-table th, .nw-table td { border-bottom: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
-.nw-table thead th { font: 500 10px/1.4 var(--body); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
-.nw-table tbody th { font-weight: 500; }
-.nw-table td b { font: 500 18px/1 var(--display); margin-right: 6px; font-variant-numeric: tabular-nums; }
-.nw-table td .quiet { font-size: 12px; }
-.nw-table td.nil { color: var(--line); }
+/* the same entries as a table: technology by condition area, how many and the best evidence among them */
+.emap-table { overflow: auto; overscroll-behavior: contain; }
+.emap-matrix { border-collapse: separate; border-spacing: 0; font-size: 13.5px; min-width: 820px; width: 100%; }
+.emap-matrix caption { caption-side: top; text-align: left; color: var(--muted); font-size: 13.5px; padding: 2px 0 10px; }
+.emap-matrix th, .emap-matrix td { border-bottom: 1px solid var(--line); padding: 10px 12px; text-align: left; vertical-align: top; }
+.emap-matrix thead th { position: sticky; top: 0; z-index: 1; background: var(--paper-top); font: 500 10px/1.4 var(--body); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); border-bottom-color: var(--ink); }
+.emap-matrix tbody th, .emap-matrix tfoot th { font: italic 400 16px/1.25 var(--display); position: sticky; left: 0; background: var(--paper-top); min-width: 130px; }
+.emap-matrix thead th:first-child { left: 0; z-index: 2; }
+.emap-matrix tfoot th, .emap-matrix tfoot td { border-top: 1px solid var(--ink); border-bottom: 0; }
+.emap-matrix td b { font: 500 22px/1 var(--display); margin-right: 6px; font-variant-numeric: tabular-nums; }
+.emap-matrix td .quiet { font-size: 12px; }
+.emap-matrix td { white-space: nowrap; }
+.emap-matrix td.nil { color: var(--line); }
+.emap-matrix td:last-child, .emap-matrix th:last-child { background: rgba(var(--fox), .05); }
+.emap-matrix td button { appearance: none; border: 0; background: none; padding: 0; margin: 0; font: inherit; color: inherit; cursor: pointer; text-align: left; display: inline-flex; align-items: baseline; }
+.emap-matrix td button:hover b, .emap-matrix td button:focus-visible b { text-decoration: underline; text-underline-offset: 4px; }
+.emap-more { display: grid; gap: var(--space-5); }
 
 /* ---------- where the tools stall: the evidence ladder (evidence_map.ladder) ---------- */
 .ladder-wrap { overflow-x: auto; margin-top: var(--space-4); }
@@ -993,8 +1042,20 @@ html.explore .walk-beats { position: absolute; inset: 0; margin: 0; pointer-even
 html.explore .walk-beats::after { display: none; }
 html.explore .beat { display: none; position: absolute; min-height: 0; padding: 0; }
 html.explore .beat.on { display: flex; }
-html.explore .beat:not(.arrive) { top: 28px; right: 24px; bottom: 132px; align-items: center; }   /* her card at the middle of the right side */
+/* her card at the middle of the right side, as long as its words: the whole of it shows, down to "Visit her room", with
+   nothing to scroll (Dec 2026, Adriana). It may come down as far as the bar (--bar, measured by wireExplore), since the
+   hint above the bar fades while a card is open. */
+html.explore .beat:not(.arrive) { top: 14px; right: 24px; bottom: calc(var(--bar, 64px) + 12px); align-items: center; }
+html.explore .beat:not(.arrive) .beat-card { width: min(470px, 100%); }
+html.explore .beat-card > .label:first-child { padding-right: 30px; }   /* clear of the close mark */
+html:not(.explore) .beat:not(.arrive) .beat-card { max-height: none; }   /* in the scrolling walk too: the page scrolls, the card never does */
 html.explore .beat .beat-card, html.explore main > section.panelled { opacity: 1; transform: none; max-height: 100%; overflow: auto; }
+@media (min-width: 761px) and (max-height: 760px) {   /* a short screen: the same card, set a little closer */
+  html.explore .beat:not(.arrive) .beat-card { padding: 20px 24px 18px; gap: 9px; }
+  html.explore .beat:not(.arrive) .beat-card h2 { font-size: 30px; }
+  html.explore .beat:not(.arrive) .dispatch { font-size: 17px; line-height: 1.42; }
+  html.explore .beat:not(.arrive) .beat-finds li { padding: 6px 9px; }
+}
 html.explore .beat.arrive { left: 32px; top: 28px; align-items: flex-start; }
 html.explore main > section:not(.walk) { display: none; position: fixed; z-index: 4; top: 28px; right: 24px; bottom: 132px; width: min(680px, calc(100vw - 48px));
   overflow: auto; padding: 28px; background: color-mix(in oklab, var(--surface) 94%, var(--ground)); border: 1px solid var(--line);
@@ -1033,8 +1094,10 @@ html.explore .hall-art > canvas { touch-action: none; }   /* every gesture belon
   .hud.free .hud-hint { display: none; }
   .hud-things { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; width: 100%; padding-bottom: 2px; }
   .hud-things button { flex: none; }
-  html.explore .beat:not(.arrive), html.explore main > section:not(.walk) { top: auto; left: 8px; right: 8px; bottom: 96px; width: auto; max-height: 46svh; }
-  html.explore .beat.on:not(.arrive) .beat-card { width: 100%; max-height: 46svh; }
+  html.explore main > section:not(.walk) { top: auto; left: 8px; right: 8px; bottom: 96px; width: auto; max-height: 46svh; }
+  /* her card stands on the bar, as tall as its words; the hall shifts her up into the space above it (cardShift in world.js) */
+  html.explore .beat:not(.arrive) { top: 8px; left: 8px; right: 8px; bottom: calc(var(--bar, 60px) + 8px); width: auto; align-items: flex-end; }
+  html.explore .beat.on:not(.arrive) .beat-card { width: 100%; max-height: 100%; }
   html.explore .beat.arrive { left: 8px; right: 8px; top: auto; bottom: 96px; }
 }
 
@@ -1167,6 +1230,14 @@ html.explore.free .beat.arrive .beat-card::before, html.explore.free .beat.arriv
 @media (max-width: 760px) {   /* on a phone the printed rule sits closer to the edge, and the card's first line clears it */
   .beat-card { padding-top: 24px; --rule: linear-gradient(var(--ac, var(--ink)), var(--ac, var(--ink))) 16px 10px / calc(100% - 32px) 3px no-repeat; }
   .beat.arrive .beat-card { --rule: linear-gradient(transparent, transparent); }
+}
+@media (max-width: 760px) and (max-height: 720px) {   /* a small phone: her card set closer, so all of it still shows */
+  html.explore .beat:not(.arrive) .beat-card { padding: 20px 14px 12px; gap: 6px; }
+  html.explore .beat:not(.arrive) .beat-card h2 { font-size: 25px; }
+  html.explore .beat:not(.arrive) .beat-card h2 .mark { width: 24px; height: 24px; }
+  html.explore .beat:not(.arrive) .dispatch { font-size: 15.5px; line-height: 1.4; }
+  html.explore .beat:not(.arrive) .beat-finds ol { gap: 5px; margin-top: 4px; }
+  html.explore .beat:not(.arrive) .beat-finds li { padding: 5px 8px; font-size: 13px; line-height: 1.35; }
 }
 </style>
 <script>(() => { try { if (document.createElement("canvas").getContext("webgl2")) document.documentElement.classList.add("gl"); } catch (e) {} })();</script>

@@ -826,18 +826,238 @@ function faceGeometry() {
   return g;
 }
 
+// the torso's line (turned on a lathe in `bust`), shared with what must lie clear of it
+const TORSO_PROF = [[0.001, 0.47], [0.3, 0.47], [0.4, 0.5], [0.445, 0.56], [0.465, 0.61], [0.47, Y(200) - 0.05], [0.465, Y(186)], [0.44, Y(176)], [0.39, Y(166)], [0.32, Y(158)], [0.24, Y(152)], [0.15, Y(148.5)], [0.075, Y(146.8)], [0.001, Y(146)]];
+const torsoLine = () => new THREE.SplineCurve(TORSO_PROF.map(([r, y]) => new THREE.Vector2(r, y))).getPoints(40);
+const torsoSquare = (c2, y) => 1 + 0.12 * Math.pow(c2, 4) * (y > Y(160) ? 1 : 0.4);   // squarer at the shoulders (c2: |sin| of the turn)
+// the robe's side line, from the shoulder line to the hem (`robeGeometry`)
+const ROBE_SIDE = [[0.43, 0.72], [0.462, 0.66], [0.472, 0.62], [0.462, 0.5], [0.44, 0.3], [0.41, 0.05], [0.395, -0.3], [0.386, -0.55],
+  [0.385, FOOT + 0.1], [0.389, FOOT + 0.04], [0.378, FOOT + 0.01], [0.35, FOOT]];
+const robeLine = () => new THREE.SplineCurve(ROBE_SIDE.map(([r, y]) => new THREE.Vector2(r, y))).getPoints(88).map(v => [v.x, Math.max(FOOT, v.y)]);
+
+/* What hangs from her head and lies on her shoulders (Dec 2026, Adriana: Trota's veil was cut off by her body as she
+   walked): one sheet, with a little thickness, from her head down to a hem on her shoulders and back. Its top turns
+   with her head and its hem stays on her shoulders; between them it twists by degrees, each row turning `w` of the way
+   her head does (1 where it lies on her head, 0 where it lies on her body), so it never shrinks as it twists. It is
+   built clear of everything it could meet: pushed out, row by row, until its inside is clear of her torso and the
+   robe's top (by REACH, how far they come out at each height and turn) and of what her head carries (ellipsoids), in
+   every pose her head takes (turned either way as far as she looks, up and down, tilted), then smoothed, never in. */
+let REACH = null;
+function reach() {   // how far her torso and the robe's top come out from her middle line: [turn][height], seated (the widest)
+  if (REACH) return REACH;
+  const NT = 360, Y0 = 0.47, DY = 0.004, NY = Math.ceil((1.05 - Y0) / DY) + 1, far = new Float32Array(NT * NY);
+  const mark = (line, shape) => {
+    for (let i = 0; i < line.length - 1; i++) {
+      const [r0, y0] = line[i], [r1, y1] = line[i + 1];
+      const b0 = Math.ceil((Math.min(y0, y1) - Y0) / DY), b1 = Math.floor((Math.max(y0, y1) - Y0) / DY);
+      for (let b = Math.max(0, b0); b <= Math.min(NY - 1, b1); b++) {
+        const y = Y0 + b * DY, r = Math.abs(y1 - y0) < 1e-9 ? Math.max(r0, r1) : r0 + (r1 - r0) * (y - y0) / (y1 - y0);
+        for (let j = 0; j < 720; j++) {
+          const ph = j / 720 * Math.PI * 2, [x, z] = shape(r * Math.sin(ph), r * Math.cos(ph), y);
+          const t = Math.floor(((Math.atan2(x, z) + Math.PI * 2) % (Math.PI * 2)) / (Math.PI * 2) * NT) % NT, o = t * NY + b;
+          far[o] = Math.max(far[o], Math.hypot(x, z));
+        }
+      }
+    }
+  };
+  mark(torsoLine().map(v => [v.x, Math.max(0.47, v.y)]), (x, z, y) => { const c2 = Math.abs(x) / (Math.hypot(x, z) || 1); return [x * torsoSquare(c2, y), z * (z > 0 ? 0.6 : 0.48)]; });
+  mark(robeLine().filter(([, y]) => y >= 0.4), (x, z) => { const r = Math.hypot(x, z) || 1, sn = x / r; return [x * (1 + 0.048 * sn ** 4), z * (z > 0 ? 0.6 : 0.48)]; });
+  const at = (th, y) => {   // the farthest reach near this turn and height (the neighbouring bins too: never short)
+    const b = Math.round((y - Y0) / DY);
+    if (b < -1 || b > NY) return 0;
+    const t = Math.floor((((th % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2)) / (Math.PI * 2) * NT);
+    let m = 0;
+    for (let dt = -1; dt <= 1; dt++) for (let db = -1; db <= 1; db++) { const bb = THREE.MathUtils.clamp(b + db, 0, NY - 1); m = Math.max(m, far[((t + dt + NT) % NT) * NY + bb]); }
+    return m;
+  };
+  return (REACH = at);
+}
+// her head's motion about the neck, as the frame loop sets it (the neck tilts, then the head nods and turns), taken `w`
+// of the way: a 3x4 matrix in a flat array
+const PIVOT_Y = Y(150);
+function headMotion(w, tilt, nod, yaw, out = new Float64Array(12)) {
+  const a = w * tilt, b = w * nod, c = w * yaw, ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b), cc = Math.cos(c), sc = Math.sin(c);
+  // Rz(a) * Rx(b) * Ry(c)
+  const m00 = ca * cc - sa * sb * sc, m01 = -sa * cb, m02 = ca * sc + sa * sb * cc;
+  const m10 = sa * cc + ca * sb * sc, m11 = ca * cb, m12 = sa * sc - ca * sb * cc;
+  const m20 = -cb * sc, m21 = sb, m22 = cb * cc;
+  out[0] = m00; out[1] = m01; out[2] = m02; out[3] = -m01 * PIVOT_Y;
+  out[4] = m10; out[5] = m11; out[6] = m12; out[7] = PIVOT_Y - m11 * PIVOT_Y;
+  out[8] = m20; out[9] = m21; out[10] = m22; out[11] = -m21 * PIVOT_Y;
+  return out;
+}
+const POSES = [];
+[-0.75, -0.4, 0, 0.4, 0.75].forEach(yaw => [-0.32, 0, 0.28].forEach(nod => [-0.1, 0, 0.1].forEach(tilt => POSES.push([tilt, nod, yaw]))));
+function sheet({ grid, w, push, heads, gap = 0.012, thick, mat }) {
+  // grid[r][c]: [x, y, z] the inside of the sheet as drawn; w[r]: how far row r turns with her head; push[r]: whether
+  // row r may be pushed out (the rows on her head are drawn clear already); heads: ellipsoids her head carries, at rest
+  const R = grid.length, N = grid[0].length, far = reach();
+  const th = grid.map(row => row.map(([x, , z]) => Math.atan2(x, z)));
+  const rho = grid.map(row => row.map(([x, , z]) => Math.hypot(x, z)));
+  const inv = POSES.map(() => new Float64Array(12));
+  POSES.forEach(([t, n, yw], i) => {   // the head's own motion, and its inverse (a rotation: the transpose)
+    const m = headMotion(1, t, n, yw), q = inv[i];
+    q[0] = m[0]; q[1] = m[4]; q[2] = m[8]; q[4] = m[1]; q[5] = m[5]; q[6] = m[9]; q[8] = m[2]; q[9] = m[6]; q[10] = m[10];
+    q[3] = -(q[0] * m[3] + q[1] * m[7] + q[2] * m[11]); q[7] = -(q[4] * m[3] + q[5] * m[7] + q[6] * m[11]); q[11] = -(q[8] * m[3] + q[9] * m[7] + q[10] * m[11]);
+  });
+  const ap = (m, x, y, z) => [m[0] * x + m[1] * y + m[2] * z + m[3], m[4] * x + m[5] * y + m[6] * z + m[7], m[8] * x + m[9] * y + m[10] * z + m[11]];
+  const rowM = [];   // each row's share of every pose, worked out once
+  const clear = (r, x, y, z) => {   // is this point of row r clear of everything, in every pose?
+    const Mr = rowM[r] || (rowM[r] = POSES.map(([t, n, yw]) => headMotion(w[r], t, n, yw)));
+    for (let i = 0; i < POSES.length; i++) {
+      const [px, py, pz] = ap(Mr[i], x, y, z);
+      if (Math.hypot(px, pz) < far(Math.atan2(px, pz), py) + gap) return false;
+      const [hx, hy, hz] = ap(inv[i], px, py, pz);
+      for (const e of heads) {
+        const dx = (hx - e.c[0]) / (e.r[0] + gap), dy = (hy - e.c[1]) / (e.r[1] + gap), dz = (hz - e.c[2]) / (e.r[2] + gap);
+        if (dx * dx + dy * dy + dz * dz < 1) return false;
+      }
+    }
+    return true;
+  };
+  const need = rho.map(row => row.slice());
+  for (let r = 0; r < R; r++) {
+    if (!push[r]) continue;
+    for (let c = 0; c < N; c++) {
+      const y = grid[r][c][1];
+      for (let k = 0; k < 60 && !clear(r, need[r][c] * Math.sin(th[r][c]), y, need[r][c] * Math.cos(th[r][c])); k++) need[r][c] += 0.004;
+    }
+  }
+  // how far each point had to go, smoothed, never less: the most of each point's neighbours, then their mean (never less
+  // than the point's own); the sheet's own shape (its waves) is kept
+  let out = need.map((row, r) => row.map((v, c) => v - rho[r][c]));
+  for (let pass = 0; pass < 2; pass++) {
+    const mx = out.map((row, r) => row.map((v, c) => { if (!push[r]) return v; let m = v; for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) { const rr = r + dr, cc = c + dc; if (rr >= 0 && rr < R && cc >= 0 && cc < N && push[rr]) m = Math.max(m, out[rr][cc]); } return m; }));
+    out = mx.map((row, r) => row.map((v, c) => { if (!push[r]) return v; let s = 0, k = 0; for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) { const rr = r + dr, cc = c + dc; if (rr >= 0 && rr < R && cc >= 0 && cc < N && push[rr]) { s += mx[rr][cc]; k++; } } return s / k; }));
+  }
+  const inner = grid.map((row, r) => row.map(([x, y, z], c) => { const q = rho[r][c] + out[r][c]; return push[r] ? [q * Math.sin(th[r][c]), y, q * Math.cos(th[r][c])] : [x, y, z]; }));
+  for (let r = 0; r < R; r++) if (push[r]) for (let c = 0; c < N; c++) {   // and anything the smoothing left short, out again
+    const p = inner[r][c];
+    for (let k = 0; k < 30 && !clear(r, ...p); k++) { const f = (Math.hypot(p[0], p[2]) + 0.003) / Math.hypot(p[0], p[2]); p[0] *= f; p[2] *= f; }
+  }
+  // the outside, `thick` out along the surface's own normal
+  const V = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+  const nrm = inner.map((row, r) => row.map((p, c) => {
+    const du = V(row[Math.min(N - 1, c + 1)], row[Math.max(0, c - 1)]), dv = V(inner[Math.min(R - 1, r + 1)][c], inner[Math.max(0, r - 1)][c]);
+    let n = [du[1] * dv[2] - du[2] * dv[1], du[2] * dv[0] - du[0] * dv[2], du[0] * dv[1] - du[1] * dv[0]];
+    const out = [p[0], p[1] - Math.min(p[1], PIVOT_Y + HEAD.at), p[2]];   // away from her middle line, and up over her head
+    if (n[0] * out[0] + n[1] * out[1] + n[2] * out[2] < 0) n = n.map(v => -v);
+    const l = Math.hypot(...n) || 1;
+    return n.map(v => v / l);
+  }));
+  const outer = inner.map((row, r) => row.map((p, c) => p.map((v, i) => v + nrm[r][c][i] * thick(r))));
+  // one mesh: outside, inside, and the edges between them (the two front edges, the hem, the top), each face turned out
+  const pos = [], wt = [], idx = [];
+  const vert = (p, r) => { pos.push(...p); wt.push(w[r]); return pos.length / 3 - 1; };
+  const quad = (a, b, c, d, want) => {   // a b / c d, facing `want`
+    const P = i => pos.slice(i * 3, i * 3 + 3), e1 = V(P(b), P(a)), e2 = V(P(c), P(a));
+    const n = [e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]];
+    if (n[0] * want[0] + n[1] * want[1] + n[2] * want[2] >= 0) idx.push(a, b, c, b, d, c); else idx.push(a, c, b, b, c, d);
+  };
+  const O = outer.map((row, r) => row.map(p => vert(p, r))), I = inner.map((row, r) => row.map(p => vert(p, r)));
+  for (let r = 0; r < R - 1; r++) for (let c = 0; c < N - 1; c++) {
+    quad(O[r][c], O[r][c + 1], O[r + 1][c], O[r + 1][c + 1], nrm[r][c]);
+    quad(I[r][c], I[r][c + 1], I[r + 1][c], I[r + 1][c + 1], nrm[r][c].map(v => -v));
+  }
+  const edge = (cells, want) => {   // cells: [r, c] along an edge; a strip from outside to inside, with its own corners
+    const E = cells.map(([r, c]) => [vert(outer[r][c], r), vert(inner[r][c], r)]);
+    for (let i = 0; i < E.length - 1; i++) quad(E[i][0], E[i + 1][0], E[i][1], E[i + 1][1], want(cells[i]));
+  };
+  const along = (r, c, dr, dc) => V(inner[THREE.MathUtils.clamp(r + dr, 0, R - 1)][THREE.MathUtils.clamp(c + dc, 0, N - 1)], inner[r][c]);
+  edge([...Array(R).keys()].map(r => [r, 0]), ([r, c]) => along(r, c, 0, -1).map((v, i) => -along(r, c, 0, 1)[i]));
+  edge([...Array(R).keys()].map(r => [r, N - 1]), ([r, c]) => along(r, c, 0, 1).map((v, i) => -along(r, c, 0, -1)[i]));
+  edge([...Array(N).keys()].map(c => [R - 1, c]), ([r, c]) => along(r, c, -1, 0).map(v => -v));
+  edge([...Array(N).keys()].map(c => [0, c]), ([r, c]) => along(r, c, 1, 0).map(v => -v));
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  geo.setIndex(idx);
+  geo.computeVertexNormals();
+  geo.computeBoundingSphere(); geo.boundingSphere.radius += 0.12;   // as it turns with her head
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.userData.part = "sheet";
+  // turning with her head: each row's own share of the motion, applied to where it rests
+  const rest = Float32Array.from(pos), restN = Float32Array.from(geo.attributes.normal.array);
+  const ws = [...new Set(wt)], which = Uint8Array.from(wt.map(v => ws.indexOf(v))), mats = ws.map(() => new Float64Array(12));
+  let last = null;
+  const pose = (tilt, nod, yaw) => {
+    if (last && Math.abs(last[0] - tilt) < 0.0015 && Math.abs(last[1] - nod) < 0.0015 && Math.abs(last[2] - yaw) < 0.0015) return false;
+    last = [tilt, nod, yaw];
+    ws.forEach((v, i) => headMotion(v, tilt, nod, yaw, mats[i]));
+    const P = geo.attributes.position.array, Nn = geo.attributes.normal.array;
+    for (let i = 0, n = which.length; i < n; i++) {
+      const m = mats[which[i]], o = i * 3, x = rest[o], y = rest[o + 1], z = rest[o + 2], a = restN[o], b = restN[o + 1], c = restN[o + 2];
+      P[o] = m[0] * x + m[1] * y + m[2] * z + m[3]; P[o + 1] = m[4] * x + m[5] * y + m[6] * z + m[7]; P[o + 2] = m[8] * x + m[9] * y + m[10] * z + m[11];
+      Nn[o] = m[0] * a + m[1] * b + m[2] * c; Nn[o + 1] = m[4] * a + m[5] * b + m[6] * c; Nn[o + 2] = m[8] * a + m[9] * b + m[10] * c;
+    }
+    geo.attributes.position.needsUpdate = true; geo.attributes.normal.needsUpdate = true;
+    return true;
+  };
+  return { mesh, pose };
+}
+const smooth = (a, b, x) => { const t = THREE.MathUtils.clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const HEAD_Y = () => PIVOT_Y + HEAD.at;   // the head's centre, at rest
+// Trota's veil: over her head (round her wimple, open in front of it), falling from her head over her shoulders and down
+// her back, its front edges coming forward a little over her shoulders, its hem lower behind
+function veilSheet(mat) {
+  const hc = HEAD_Y() + 0.01, ex = HEAD.rx * 1.3, ey = HEAD.ry * 1.3, ez = HEAD.rz * 1.28, PSI = Math.PI * 0.56, N = 56, RH = 16, RD = 30;
+  const grid = [], w = [], push = [];
+  const open = v => 1.15 - 0.22 * v;   // half the opening in front, from her head (1.15) to the hem
+  for (let r = 0; r < RH; r++) {   // over her head: the hood
+    const ps = 0.03 + (PSI - 0.03) * r / (RH - 1), o = open(0), row = [];
+    for (let c = 0; c < N; c++) { const t = o + (Math.PI * 2 - 2 * o) * c / (N - 1); row.push([ex * Math.sin(ps) * Math.sin(t), hc + ey * Math.cos(ps), ez * Math.sin(ps) * Math.cos(t)]); }
+    grid.push(row); w.push(1); push.push(false);
+  }
+  const y0 = hc + ey * Math.cos(PSI), a0 = ex * Math.sin(PSI), b0 = ez * Math.sin(PSI);
+  for (let r = 1; r <= RD; r++) {   // and down over her shoulders
+    const v = r / RD, o = open(v), row = [];
+    for (let c = 0; c < N; c++) {
+      const t = o + (Math.PI * 2 - 2 * o) * c / (N - 1), back = (1 - Math.cos(t)) / 2;   // 0 in front, 1 behind
+      // its hem lower behind, curving up toward its front edges (above the table's top, as she sits close to it)
+      const e = smooth(0.5, 0.25, back), hem = (0.69 - 0.11 * back) * (1 - e) + 0.81 * e, y = y0 + (hem - y0) * v, f = Math.pow(v, 0.6);   // drawn a little inside her: pushed out, it lies on her shoulders
+      const a = a0 + (0.42 - a0) * f, b = b0 + (0.3 - b0) * f, rr = 1 / Math.hypot(Math.sin(t) / a, Math.cos(t) / b);
+      row.push([rr * Math.sin(t), y, rr * Math.cos(t)]);
+    }
+    grid.push(row); w.push(+smooth(0.98, 1.17, y0 + (0.62 - y0) * v).toFixed(3)); push.push(true);
+  }
+  const hc0 = HEAD_Y();
+  return sheet({ grid, w, push, mat, thick: () => 0.007,
+    heads: [{ c: [0, hc0 - 0.02, 0], r: [HEAD.rx * 1.14, HEAD.ry * 1.22, HEAD.rz * 1.14] }] });   // her wimple, and her head inside it
+}
+// Lamarr's long hair: from under her cap, behind her ears, down her back below her shoulders and forward over them,
+// in waves
+function hairSheet(mat) {
+  const hc = HEAD_Y(), N = 52, RS = 40, top = hc + 0.1;
+  const grid = [], w = [], push = [];
+  for (let r = 0; r < RS; r++) {
+    const v = r / (RS - 1), row = [];
+    const o = v < 0.42 ? 1.78 : 1.78 - (1.78 - 0.78) * smooth(0.42, 1, v);   // behind her ears, then forward over her shoulders
+    for (let c = 0; c < N; c++) {
+      const t = o + (Math.PI * 2 - 2 * o) * c / (N - 1), back = (1 - Math.cos(t)) / 2;
+      // over her shoulders onto her chest (above the table's top, as she sits at it), lower behind, in locks
+      const hem = 0.85 - 0.16 * back + 0.018 * Math.sin(t * 11) + 0.01 * Math.sin(t * 5), y = top + (hem - top) * v;
+      const f = Math.pow(v, 0.7), a = 0.17 + (0.4 - 0.17) * f, b = 0.225 + (0.26 - 0.225) * f;
+      const wave = 0.016 * v * (0.5 + 0.5 * Math.sin(t * 9 + v * 5)), rr = 1 / Math.hypot(Math.sin(t) / a, Math.cos(t) / b) + wave;
+      row.push([rr * Math.sin(t), y, rr * Math.cos(t)]);
+    }
+    grid.push(row); w.push(+smooth(1.0, 1.22, top + (0.75 - top) * v).toFixed(3)); push.push(true);
+  }
+  return sheet({ grid, w, push, mat, gap: 0.01, thick: r => 0.004 + 0.01 * Math.min(1, r / 6, (RS - 1 - r) / 8),   // thin at the top, under her cap, and at its ends
+    heads: [{ c: [0, hc, 0], r: [HEAD.rx * 1.02, HEAD.ry, HEAD.rz * 1.1] },   // her head (as far out as it comes behind)
+      ...[-1, 1].flatMap(s => [{ c: [s * HEAD.rx * 0.97, hc - 0.03, -0.012], r: [0.03, 0.04, 0.032] },   // her ears
+        { c: [s * 31.6 * U, hc - 14 * U, 0.02], r: [0.016, 0.016, 0.016] }, { c: [s * 31.8 * U, hc - 22 * U, 0.015], r: [0.02, 0.02, 0.02] }])] });   // and earrings
+}
+
 function bust(k, c, faceTex) {
   const skin = clay(c.skin), hair = glaze(c.hair), cloth = fabric(c.cloth), trim = fabric(c.trim), accent = glaze(c.accent);
   // the torso: the portrait's shoulder line, smoothed and turned on a lathe, then shaped: square shoulders, a chest,
   // and a flatter back, in one surface
   // (below the shoulder line, Y(200), it rounds in smoothly to her seat: always inside her robe, which crosses this
   // surface at a shallow angle just under the shoulder line, so the two read as one)
-  const prof = [[0.001, 0.47], [0.3, 0.47], [0.4, 0.5], [0.445, 0.56], [0.465, 0.61], [0.47, Y(200) - 0.05], [0.465, Y(186)], [0.44, Y(176)], [0.39, Y(166)], [0.32, Y(158)], [0.24, Y(152)], [0.15, Y(148.5)], [0.075, Y(146.8)], [0.001, Y(146)]];
-  const curve = new THREE.SplineCurve(prof.map(([r, y]) => new THREE.Vector2(r, y)));
-  const torso = new THREE.LatheGeometry(curve.getPoints(40), 72), tp = torso.attributes.position;
+  const prof = TORSO_PROF;
+  const torso = new THREE.LatheGeometry(torsoLine(), 72), tp = torso.attributes.position;
   for (let i = 0; i < tp.count; i++) {
     const x = tp.getX(i), y = tp.getY(i), z = tp.getZ(i), r = Math.hypot(x, z) || 1, c2 = Math.abs(x) / r;
-    const sq = 1 + 0.12 * Math.pow(c2, 4) * (y > Y(160) ? 1 : 0.4);   // squarer at the shoulders
+    const sq = torsoSquare(c2, y);   // squarer at the shoulders
     tp.setXYZ(i, x * sq, Math.max(0.47, y), z * (z > 0 ? 0.6 : 0.48));   // never below her seat's top (the curve can dip)
   }
   torso.computeVertexNormals();
@@ -863,11 +1083,6 @@ function bust(k, c, faceTex) {
     put(new THREE.Mesh(new THREE.ConeGeometry(0.085, 0.2, 3), clay(c.deep)), 0, Y(160), front(Y(160)) - 0.02).rotation.set(Math.PI, 0, 0);
     for (let i = -2; i <= 2; i++) put(ellipsoid(0.017, 0.017, 0.017, trim, 12), i * 0.034, Y(147) - Math.abs(i) * -0.006 - 0.012, 0.07 - Math.abs(i) * 0.012);
   }
-  if (k === "trota") {   // the veil falls over her shoulders
-    const drape = put(new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.47, Y(112) - Y(190), 40, 1, true, 0.95, Math.PI * 2 - 1.9), new THREE.MeshStandardMaterial({ color: c.hair, roughness: 0.9, side: THREE.DoubleSide })),
-      0, (Y(112) + Y(190)) / 2, -0.01);
-    drape.scale.z = 0.62;
-  }
   // the head, on a pivot at the neck: tilt in `neck`, turn in `turn`
   const neck = new THREE.Group(), turn = new THREE.Group();
   neck.position.set(0, Y(150), 0);
@@ -881,23 +1096,26 @@ function bust(k, c, faceTex) {
   const faceMesh = new THREE.Mesh(faceGeometry(), headMat);
   faceMesh.renderOrder = 2;
   head.add(faceMesh);
-  const cap = (theta, tilt, s = 1.12, side = 0) => {   // hair over the crown: a cap of the sphere, tipped back so the hairline sits high in front
-    const m = new THREE.Mesh(new THREE.SphereGeometry(1, 56, 32, 0, Math.PI * 2, 0, theta), hair);
-    m.scale.set(HEAD.rx * s, HEAD.ry * s, HEAD.rz * s * 1.02); m.rotation.set(-tilt, 0, side); m.position.y = 0.006; head.add(m); return m;
+  // hair over the crown: a cap tipped back so the hairline sits high in front, made from the head's own surface a little
+  // way out from it (s), so the head never shows through it, however the head is shaped behind
+  const cap = (theta, tilt, s = 1.12, side = 0) => {
+    const g = new THREE.SphereGeometry(1, 56, 32, 0, Math.PI * 2, 0, theta), gp = g.attributes.position;
+    const R = new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(-tilt, 0, side)), v = new THREE.Vector3();
+    for (let i = 0; i < gp.count; i++) { v.fromBufferAttribute(gp, i).applyMatrix4(R); const [x, y, z] = sculptHead(v.x, v.y, v.z); gp.setXYZ(i, x * s, y * s, z * s * 1.02); }
+    g.computeVertexNormals();
+    const m = new THREE.Mesh(g, hair); m.position.y = 0.006; head.add(m); return m;
   };
   const ball = (px, py, r, z, mat = hair) => { const m = ellipsoid(r * U, r * U, r * U, mat, 20); m.position.set((px - 100) * U, (94 - py) * U, z); head.add(m); return m; };
   const surfaceZ = (px, py, f = 1) => { const u = (px - 100) / 31, v = (py - 94) / 37; return Math.sqrt(Math.max(0, 1 - u * u - v * v)) * HEAD.rz * f; };
   const puff = (sx, sy, sz, x, y, z) => { const m = ellipsoid(sx, sy, sz, hair, 28); m.position.set(x, y, z); head.add(m); return m; };
   if (k === "gilbreth") { cap(1.2, 0.42); ball(128, 62, 16, -0.07); [-1, 1].forEach(s => puff(0.06, 0.09, 0.1, s * 0.165, 0.1, -0.03)); }
   if (k === "elion") {
-    cap(1.0, 0.5, 1.03);
+    cap(1.1, 0.62, 1.04);   // down to the nape behind; the curls make the hairline in front
     [[74, 72, 14], [88, 60, 15], [104, 57, 15], [120, 63, 14], [130, 78, 12], [69, 88, 10], [131, 93, 9], [96, 66, 12],
      [84, 74, 11], [116, 74, 11], [100, 52, 13], [80, 56, 12], [122, 52, 12]].forEach(([px, py, r]) => ball(px, py, r * 0.95, surfaceZ(px, py, 0.55) - 0.01));
   }
   if (k === "lamarr") {
-    cap(1.25, 0.3, 1.07, 0.12);
-    const back = ellipsoid(0.24, 0.32, 0.15, hair); back.position.set(0, -0.12, -0.09); head.add(back);   // long waves behind the shoulders
-    [-1, 1].forEach(s => { const w = puff(0.06, 0.2, 0.07, s * 0.19, -0.2, 0.03); w.rotation.z = s * 0.12; });   // and falling forward over them
+    cap(1.25, 0.3, 1.12, 0.12);   // her long waves fall from under it, behind her ears, over her shoulders (a sheet, below)
     [-1, 1].forEach(sd => { ball(100 + sd * 31.5, 108, 2.2, 0.02, accent); ball(100 + sd * 31.8, 116, 3, 0.015, accent); });
   }
   if (k === "walker") { cap(1.5, 0.3, 1.1); [-1, 1].forEach(s => puff(0.07, 0.11, 0.12, s * 0.17, 0.08, -0.03)); const up = ellipsoid(36 * U, 16 * U * 1.2, 0.15, hair); up.position.set(0, (94 - 46) * U, -0.02); head.add(up); ball(100, 30, 12, -0.03); }
@@ -912,8 +1130,12 @@ function bust(k, c, faceTex) {
       m.scale.set(sx, sy, sz); m.position.y = y; head.add(m); return m;
     };
     shell(HEAD.rx * 1.14, HEAD.ry * 1.22, HEAD.rz * 1.14, 1.75, Math.PI * 0.86, new THREE.MeshStandardMaterial({ color: c.trim, roughness: 0.85, side: THREE.DoubleSide }), -0.02);
-    shell(HEAD.rx * 1.3, HEAD.ry * 1.3, HEAD.rz * 1.28, 2.3, Math.PI * 0.62, new THREE.MeshStandardMaterial({ color: c.hair, roughness: 0.9, side: THREE.DoubleSide }), 0.01);
   }
+  // what hangs from her head and lies on her shoulders: Trota's veil (over her head, open round her wimple), Lamarr's long
+  // hair (from under her cap, behind her ears); see `sheet`
+  const hang = k === "trota" ? veilSheet(new THREE.MeshStandardMaterial({ color: c.hair, roughness: 0.9 }))
+    : k === "lamarr" ? hairSheet(hair) : null;
+  if (hang) extra.push(hang.mesh);
   // below the bust, one robe from her waist to the floor (robeGeometry), seated or standing, with her shoes stepping out
   // from under its hem: she never shows legs, and she sits down and stands up in one continuous shape
   const robe = new THREE.Mesh(robeGeometry(), cloth);
@@ -922,7 +1144,7 @@ function bust(k, c, faceTex) {
   const shoe = glaze(0x3A2E26);
   const feet = [-1, 1].map(s => { const f = ellipsoid(0.055, 0.04, 0.11, shoe); f.position.set(s * 0.1, ROBE_FEET.sit[0], ROBE_FEET.sit[1]); extra.push(f); return f; });
   neckMesh.userData.part = "neck";
-  return { bodyMesh, neck, turn, headMat, extra, robe, feet };
+  return { bodyMesh, neck, turn, headMat, extra, robe, feet, hang };
 }
 
 /* Her robe (Dec 2026, Adriana: no legs when she sits, so that sitting down and standing up is one shape): a long robe
@@ -937,9 +1159,7 @@ const ROBE_FEET = { sit: [0.04, 0.56], stand: [FOOT + 0.04, 0.16] };   // her sh
 let ROBE_GEO = null;
 function robeGeometry() {
   if (ROBE_GEO) return ROBE_GEO;
-  const side = [[0.43, 0.72], [0.462, 0.66], [0.472, 0.62], [0.462, 0.5], [0.44, 0.3], [0.41, 0.05], [0.395, -0.3], [0.386, -0.55],
-    [0.385, FOOT + 0.1], [0.389, FOOT + 0.04], [0.378, FOOT + 0.01], [0.35, FOOT]];
-  const rows = new THREE.SplineCurve(side.map(([r, y]) => new THREE.Vector2(r, y))).getPoints(88).map(v => [v.x, Math.max(FOOT, v.y)]);
+  const rows = robeLine();
   rows.push([0.24, FOOT], [0.12, FOOT], [0.001, FOOT]);   // the underside of the hem, closed
   const J = 72, n = rows.length, stand = [], sit = [];
   const WAIST = 0.47, LEN = WAIST - FOOT;
@@ -2052,7 +2272,7 @@ async function build() {
     fig.userData.k = k;   // pointing at any part of her names her
     fig.position.set(x, 0, FIG_Z);
     fig.rotation.order = "YXZ";   // she turns (y) first; a walking sway (z) is then about her own front-to-back line
-    const { bodyMesh, neck, turn, headMat, extra, robe, feet } = bust(k, a.layers.sculpt, rest);
+    const { bodyMesh, neck, turn, headMat, extra, robe, feet, hang } = bust(k, a.layers.sculpt, rest);
     fig.add(bodyMesh, neck, ...extra);
     fig.traverse(o => { if (o.isMesh && !o.material.transparent) { o.castShadow = shadows; o.receiveShadow = shadows; } });
     scene.add(fig);
@@ -2092,7 +2312,7 @@ async function build() {
       return s;
     }) : [];
     obj.userData.k = k;
-    A[k] = { k, x, fig, chair, panel, seat, robe, feet, step: 0, neck, turn, headMat, obj, body: bodyMesh, seed: ORDER.indexOf(k) * 1.3, blink: 0, nextBlink: 2 + ORDER.indexOf(k),
+    A[k] = { k, x, fig, chair, panel, seat, robe, feet, hang, step: 0, neck, turn, headMat, obj, body: bodyMesh, seed: ORDER.indexOf(k) * 1.3, blink: 0, nextBlink: 2 + ORDER.indexOf(k),
       tex: { rest, listen, awake, blink }, face: "rest", tilt: 0, tiltTo: 0, yaw: 0, yawTo: 0, nod: 0, nodTo: 0,
       fade: 1, wine, lift: 0, liftTo: 0, bubble, say: 0, sayTo: 0, thread, motes, curve, glow: 0, due: [],
       pos: { x, z: FIG_Z }, base: 0, away: false, objHome: { x: obj.position.x, z: obj.position.z, ry: obj.rotation.y } };   // where she sits, and which way she faces
@@ -2646,9 +2866,19 @@ async function build() {
     return K[K.length - 1][1];
   }
   const doorAt = () => (H.beats || []).indexOf("door");
+  // on a phone her card stands on the bar, as tall as its words (Dec 2026, Adriana: all of it shows, down to "Visit her
+  // room"), so the view is shifted up, as a lens is shifted: the camera stays where it is, and she sits in the middle of
+  // the room left above her card. In pixels; the card's own place, not where its turn-in animation has it
+  const BELOW = matchMedia("(max-width: 760px)");   // the page's phone layout: a card opens below what it is about
+  function cardShift(k) {
+    const beat = document.getElementById(`walk-${k}`), card = beat && beat.querySelector(".beat-card");
+    if (!card || !card.offsetHeight) return 0;
+    const top = beat.getBoundingClientRect().top + card.offsetTop, Hh = innerHeight;
+    return Math.max(0, Hh / 2 - Math.max(56, top * 0.5));
+  }
   // exploring: each thing has its own view; the panel sits on the right (below, on a phone)
   const poseFor = b => {
-    if (A[b]) return POSE.agent(A[b].x);
+    if (A[b]) return BELOW.matches ? { x: A[b].x, y: 1.2, z: FIG_Z + 0.02, r: 2.8, shift: cardShift(b) } : POSE.agent(A[b].x);
     if (b === "edition") return readingPose();   // looking down on the sheet as it lies open
     if (b === "door") return POSE.door();
     if (b === "how") return narrow() ? { x: PLAQUE.x + 0.4, y: 1.0, z: PLAQUE.z, r: 3.2 } : { x: PLAQUE.x + 1.2, y: 1.5, z: PLAQUE.z - 0.3, r: 3.4 };
@@ -2924,6 +3154,40 @@ async function build() {
   H.unshelveIssue = n => { const i = menu.shelf.vols.findIndex(v => v.n === n); if (i < 0) return false; unshelve(`vol:${i}`); return true; };
   H.visit = visit;
   H.faces = () => Object.fromEntries(ORDER.map(k => [k, A[k].face]));   // which face each shows, for tests
+  // for tests: how far anything her head carries goes into what stays still (her torso, the robe's top, her collar,
+  // pearls, brooch), in each of the poses her head takes; and how far into her veil or hair it goes. In metres, the worst
+  H.headCheck = k => {
+    const a = A[k], far = reach(), v = new THREE.Vector3(), out = [];
+    const still = a.fig.children.filter(o => o.isMesh && o !== a.body && o !== a.robe && !a.feet.includes(o) && o.userData.part !== "neck" && o.userData.part !== "sheet");
+    const keep = [a.neck.rotation.z, a.turn.rotation.x, a.turn.rotation.y];
+    POSES.forEach(([t, n, yw]) => {
+      a.neck.rotation.z = t; a.turn.rotation.x = n; a.turn.rotation.y = yw;
+      a.fig.updateMatrixWorld(true);
+      let worst = 0, what = "";
+      a.neck.traverse(o => {
+        if (!o.isMesh) return;
+        const P = o.geometry.attributes.position;
+        for (let i = 0; i < P.count; i += 2) {
+          v.fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld); a.fig.worldToLocal(v);
+          const d = far(Math.atan2(v.x, v.z), v.y) - Math.hypot(v.x, v.z);
+          if (v.y < 1.03 && d > worst) { worst = d; what = "torso"; }
+          still.forEach(m => {   // inside a still part's box, shrunk a little (a coarse test: these are small, rounded parts)
+            const q = m.worldToLocal(v.clone().applyMatrix4(a.fig.matrixWorld)), bb = m.geometry.boundingBox || (m.geometry.computeBoundingBox(), m.geometry.boundingBox);
+            const inset = Math.min(bb.max.x - q.x, q.x - bb.min.x, bb.max.y - q.y, q.y - bb.min.y, bb.max.z - q.z, q.z - bb.min.z) * Math.min(m.scale.x, m.scale.y, m.scale.z);
+            if (inset > worst) { worst = inset; what = m.geometry.type; }
+          });
+        }
+      });
+      out.push([t, n, yw, +worst.toFixed(4), what]);
+    });
+    [a.neck.rotation.z, a.turn.rotation.x, a.turn.rotation.y] = keep;
+    a.fig.updateMatrixWorld(true);
+    return out.filter(r => r[3] > 0.002);
+  };
+  H.screenOf = k => {   // where her face is on the screen, in pixels, for tests (is she in view above her card?)
+    const v = A[k].turn.localToWorld(new THREE.Vector3(0, HEAD.at, 0)).project(camera);
+    return { x: Math.round((v.x + 1) / 2 * art.clientWidth), y: Math.round((1 - v.y) / 2 * art.clientHeight), shift: Math.round(C.shift || 0), to: Math.round(to.shift || 0) };
+  };
   // for tests: her whole walk to her study, stepped at a steady rate without drawing, as where she and the camera are
   // for tests: points on her robe (its seated and standing shapes blended as they are now) and her bust, in the hall
   const figPoints = (a, every = 3) => {
@@ -2933,6 +3197,7 @@ async function build() {
     for (let i = 0; i < P.count; i += every) { v.set(P.getX(i) + (M.getX(i) - P.getX(i)) * w, P.getY(i) + (M.getY(i) - P.getY(i)) * w, P.getZ(i) + (M.getZ(i) - P.getZ(i)) * w).applyMatrix4(a.robe.matrixWorld); add(); }
     const B = a.body.geometry.attributes.position;
     for (let i = 0; i < B.count; i += every * 2) { v.fromBufferAttribute(B, i).applyMatrix4(a.body.matrixWorld); add(); }
+    if (a.hang) { const S_ = a.hang.mesh.geometry.attributes.position; for (let i = 0; i < S_.count; i += every) { v.fromBufferAttribute(S_, i).applyMatrix4(a.hang.mesh.matrixWorld); add(); } }
     return out;
   };
   H.figPoints = (k, turn) => {   // with `turn`, as she is turned that far toward the visitor (seated, at most 0.15)
@@ -2961,7 +3226,11 @@ async function build() {
   };
   H.wayOf = k => wayFor(k).S.map(q => [+q.x.toFixed(3), +q.z.toFixed(3)]);
   H.tripState = () => (TRIP ? { k: TRIP.k, phase: TRIP.phase, s: +TRIP.s.toFixed(2), follow: !!TRIP.cam } : null);
-  H.holdTrip = on => { S.holdTrip = !!on; wake(); };   // for tests: hold her where she is, to look at a moment of the walk
+  H.holdTrip = (on, cam) => {   // with `cam` ({x, y, z, r, yaw, p}), look at her from there while she is held
+    S.holdTrip = !!on;
+    if (on && cam && TRIP) TRIP.cam = cam;
+    wake();
+  };   // for tests: hold her where she is, to look at a moment of the walk
   H.unshelve = i => unshelve(`vol:${i}`);   // for links to one issue's volume, and for testing
   // a view by numbers (the point looked at, the distance, the turn and the tilt), for links to a view and for testing
   H.look = v => { if (!FREE()) return; enterFree(); Object.assign(F, { x: v.x, y: v.y, z: v.z, r: v.r }); keepIn(); drag.yaw = v.yaw || 0; drag.pitch = (v.pitch || 0) - BASE.pitch; wake(); };
@@ -3063,7 +3332,7 @@ async function build() {
     const lean = F.on ? 0.02 : 0.07;   // the view follows the pointer a little; less once the reader is steering
     const driftT = calm || F.on ? 0 : Math.sin(time * 0.09) * 0.05 * Math.min(1, (now - ptr.last) / 6000);
     const rate = calm ? 30 : FREE() ? 6 : 3.2;
-    to.t = 0; to.w = 0;   // a view can carry its own tilt (t) and turn (w), added to the reader's
+    to.t = 0; to.w = 0; to.shift = 0;   // a view can carry its own tilt (t) and turn (w), added to the reader's, and a lens shift
     if (S.opening) { /* walking up to the edition */ }
     else if (FREE()) Object.assign(to, F.on ? { x: F.x, y: F.y, z: F.z, r: F.r } : poseFor(S.beat));
     else if (WALK) Object.assign(to, poseAt(S.p));
@@ -3082,8 +3351,11 @@ async function build() {
       if (FREE() && inTable(camera.position.x, camera.position.y, camera.position.z)) camera.position.y = TABLE_Y + 0.12;
     }
     camera.lookAt(C.x, C.y, C.z);
+    C.shift = damp(C.shift || 0, to.shift || 0, rate, dt);   // the view shifted up, in pixels (cardShift)
+    if (Math.abs(C.shift) > 0.5) camera.setViewOffset(art.clientWidth, art.clientHeight, 0, C.shift, art.clientWidth, art.clientHeight);
+    else if (camera.view && camera.view.enabled) camera.clearViewOffset();
     // agents
-    let moving = ["r", "x", "y", "z"].some(p => Math.abs(C[p] - to[p]) > 0.001) || Math.abs(C.yaw - (to.w || 0) - drag.yaw - lookX * lean - driftT) > 0.0005
+    let moving = ["r", "x", "y", "z"].some(p => Math.abs(C[p] - to[p]) > 0.001) || Math.abs((C.shift || 0) - (to.shift || 0)) > 0.5 || Math.abs(C.yaw - (to.w || 0) - drag.yaw - lookX * lean - driftT) > 0.0005
       || Math.abs(C.pitch - BASE.pitch - (to.t || 0) - drag.pitch + lookY * 0.025) > 0.0005 || !!R.steps || !!TRIP;
     ORDER.forEach(k => {
       const a = A[k];
@@ -3110,6 +3382,7 @@ async function build() {
         else if (time > a.nextBlink) { a.blink = 0.13; a.nextBlink = time + 2.5 + H.hash01(`${k}${Math.floor(time)}`) * 4; u.a.value = u.b.value = a.face === "awake" ? a.tex.blink : a.tex.rest; u.t.value = 1; }
       }
       a.turn.rotation.y = a.yaw; a.turn.rotation.x = a.nod;
+      if (a.hang) a.hang.pose(a.neck.rotation.z, a.nod, a.yaw);   // her veil or her hair turns with her head
       // the paper figure leans a little toward the camera, like a cut-out turned to the audience
       if (!a.walk) a.fig.rotation.y = a.base + THREE.MathUtils.clamp(wrap(Math.atan2(camera.position.x - a.pos.x, camera.position.z - a.pos.z) - a.base) * 0.3, -0.15, 0.15);   // never so far that her shoulders reach the table   // a sculpture turned a little toward the visitor
       a.wine.pivot.position.y = a.lift * 0.09;
@@ -3222,7 +3495,7 @@ async function build() {
   canvas.addEventListener("webglcontextlost", e => { e.preventDefault(); clearInterval(S.chat); canvas.remove(); keys.remove(); document.documentElement.classList.remove("gl"); H.handBack(); });
   // before the first frame: merge the still things, and compile the shaders without freezing the page
   try {
-    ORDER.forEach(k => { bakeLocal(A[k].fig, new Set([A[k].body, ...A[k].feet])); bakeLocal(A[k].seat, new Set([A[k].chair, A[k].panel])); });
+    ORDER.forEach(k => { bakeLocal(A[k].fig, new Set([A[k].body, ...A[k].feet, ...(A[k].hang ? [A[k].hang.mesh] : [])])); bakeLocal(A[k].seat, new Set([A[k].chair, A[k].panel])); });
     bake(scene, [...pickables, ...ORDER.flatMap(k => [A[k].seat, A[k].wine.g, A[k].bubble, ...A[k].motes]), B.group, B.halo, ...hangings, ...menu.live, ...furnished.live, ...doors.live, ...(STUDY ? [STUDY.group] : [])]);
     if (STUDY) bakeLocal(STUDY.group.children[0], new Set());   // the study's own still parts, merged among themselves
   } catch (e) { console.warn("femswarm hall: not baked", e); }
