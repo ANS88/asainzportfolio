@@ -413,190 +413,355 @@ function table(scene, T, shadows) {
 }
 
 const lathe = (pts, mat, seg = 28) => new THREE.Mesh(new THREE.LatheGeometry(pts.map(([x, y]) => new THREE.Vector2(x, y)), seg), mat);
-const glassMat = () => new THREE.MeshLambertMaterial({ color: 0xFFFFFF, transparent: true, opacity: 0.3, depthWrite: false, side: THREE.DoubleSide });
+// glass that catches the light: clear, with a clearcoat that takes the room's reflections, so its outline reads (Dec 2026,
+// Adriana: polish the things on the table)
+// It grows more opaque and brighter toward its outline, as glass does where it is seen edge on, so a clear glass reads
+// by its rim and sides without clouding what is in it.
+const crystal = (o = {}) => {
+  const m = new THREE.MeshPhysicalMaterial({ color: 0xFFFFFF, roughness: 0.04, metalness: 0, transparent: true, opacity: 0.08,
+    clearcoat: 1, clearcoatRoughness: 0.04, envMapIntensity: 1, depthWrite: false, side: THREE.DoubleSide, ...o });
+  m.onBeforeCompile = sh => {
+    sh.fragmentShader = sh.fragmentShader.replace("#include <opaque_fragment>", `#include <opaque_fragment>
+      float edgeOn = pow(1.0 - clamp(abs(dot(geometryNormal, geometryViewDir)), 0.0, 1.0), 2.2);
+      gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(1.0), edgeOn * 0.3);
+      gl_FragColor.a = clamp(gl_FragColor.a + edgeOn * 0.5, 0.0, 0.85);`);
+  };
+  m.customProgramCacheKey = () => "crystal";
+  return m;
+};
+// a soft round light, for the spark that runs along Gilbreth's wire
+let SPARK = null;
+const sparkTexture = () => SPARK || (SPARK = canvasTexture(64, 64, (c, w, h) => {
+  const r = c.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2);
+  r.addColorStop(0, "rgba(255,255,255,1)"); r.addColorStop(0.25, "rgba(255,236,200,.8)"); r.addColorStop(1, "rgba(255,220,160,0)");
+  c.fillStyle = r; c.fillRect(0, 0, w, h);
+}));
+// a liquid: glossy, its surface flat
+const liquid = (c, o = {}) => new THREE.MeshPhysicalMaterial({ color: c, roughness: 0.16, clearcoat: 0.5, clearcoatRoughness: 0.12, envMapIntensity: 0.5, ...o });
 
 function wineGlass(wine) {
   const g = new THREE.Group(), pivot = new THREE.Group();
-  const clear = glassMat();
-  pivot.add(lathe([[0, 0], [0.034, 0], [0.034, 0.004], [0.005, 0.008], [0.004, 0.09], [0.026, 0.104], [0.037, 0.14], [0.035, 0.178]], clear));
-  pivot.add(lathe([[0, 0.1], [0.025, 0.106], [0.033, 0.13], [0, 0.13]], new THREE.MeshLambertMaterial({ color: wine })));
+  // a fine tulip glass: a thin foot, a slender stem with a small knop, a bowl that narrows a little toward its rim
+  pivot.add(lathe([[0, 0], [0.031, 0], [0.032, 0.002], [0.026, 0.004], [0.007, 0.007], [0.0034, 0.014], [0.003, 0.05], [0.0046, 0.056], [0.003, 0.062],
+    [0.0032, 0.086], [0.009, 0.093], [0.022, 0.103], [0.031, 0.118], [0.0345, 0.135], [0.0335, 0.155], [0.0305, 0.17]], crystal(), 48));
+  // the wine, in her colour, deepened: up to the bowl's widest part, clear of the glass all round
+  pivot.add(lathe([[0, 0.091], [0.008, 0.0935], [0.021, 0.1035], [0.0295, 0.118], [0.032, 0.128], [0, 0.128]],
+    liquid(new THREE.Color(wine).lerp(new THREE.Color(0x2A0C18), 0.45).multiplyScalar(0.5)), 48));
   g.add(pivot);
   return { g, pivot };
 }
 
 // the object on her desk, as her persona file says (Desk:), modelled with care: materials that read as leather,
 // paper, brass, glass, and wood, and a little life where the object has some (a light running along Gilbreth's wire,
-// Lamarr's roll turning, bubbles in Elion's flask). g.userData.tick(time) moves them.
-function emblem(k, t) {
+// Lamarr's roll turning, bubbles in Elion's flask). g.userData.tick(time) moves them; g.userData.live names the meshes
+// that move, which are never merged. Everything rests on the table or on something that does.
+function emblem(k, t, fonts) {
   const g = new THREE.Group();
+  g.userData.live = [];
   const mat = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.6, metalness: 0, ...o });
-  const brass = mat(0xC4A26A, { metalness: 0.85, roughness: 0.32 });
+  const brass = mat(0xC9A66B, { metalness: 0.88, roughness: 0.3, envMapIntensity: 0.9 });
   const paper = mat(0xF4EDDF, { roughness: 0.92 });
-  const wood = mat(0x8A6A4E, { roughness: 0.55 });
   const hex = c => "#" + new THREE.Color(c).getHexString();
   const add = (m, x = 0, y = 0, z = 0) => { m.position.set(x, y, z); g.add(m); return m; };
-  // a book: boards with rounded edges, a page block, and a cover drawn on canvas
-  const book = (w, h, d, coverTex, boardColor) => {
-    const b = new THREE.Group();
-    const shape = new THREE.Shape(); const r = 0.006;
-    shape.moveTo(-w / 2 + r, -d / 2); shape.lineTo(w / 2 - r, -d / 2); shape.quadraticCurveTo(w / 2, -d / 2, w / 2, -d / 2 + r);
-    shape.lineTo(w / 2, d / 2 - r); shape.quadraticCurveTo(w / 2, d / 2, w / 2 - r, d / 2); shape.lineTo(-w / 2 + r, d / 2);
-    shape.quadraticCurveTo(-w / 2, d / 2, -w / 2, d / 2 - r); shape.lineTo(-w / 2, -d / 2 + r); shape.quadraticCurveTo(-w / 2, -d / 2, -w / 2 + r, -d / 2);
-    const board = new THREE.ExtrudeGeometry(shape, { depth: 0.006, bevelEnabled: true, bevelThickness: 0.002, bevelSize: 0.002, bevelSegments: 2 });
-    board.rotateX(Math.PI / 2);
-    const leather = mat(boardColor, { roughness: 0.7 });
-    const bottom = new THREE.Mesh(board, leather); bottom.position.y = 0.006; b.add(bottom);
-    const pages = new THREE.Mesh(new THREE.BoxGeometry(w - 0.01, h, d - 0.008), paper); pages.position.set(0.003, 0.006 + h / 2, 0); b.add(pages);
-    const top = new THREE.Mesh(board, leather); top.position.y = 0.014 + h; b.add(top);
-    const face = new THREE.Mesh(new THREE.PlaneGeometry(w - 0.012, d - 0.012), new THREE.MeshStandardMaterial({ map: coverTex, roughness: 0.7 }));
-    face.rotation.x = -Math.PI / 2; face.position.y = 0.0161 + h; b.add(face);
-    const spine = new THREE.Mesh(new THREE.CylinderGeometry(h / 2 + 0.008, h / 2 + 0.008, d + 0.004, 20, 1, false, Math.PI, Math.PI), leather);
-    spine.rotation.x = Math.PI / 2; spine.position.set(-w / 2, 0.01 + h / 2, 0); b.add(spine);
+  const rnd = (s => () => ((s = (s * 16807) % 2147483647) / 2147483647))(ORDER.indexOf(k) * 977 + 11);
+  const rounded = (w, d, r) => {   // a rectangle with rounded corners, w across and d deep, centred
+    const s = new THREE.Shape();
+    s.moveTo(-w / 2 + r, -d / 2); s.lineTo(w / 2 - r, -d / 2); s.quadraticCurveTo(w / 2, -d / 2, w / 2, -d / 2 + r);
+    s.lineTo(w / 2, d / 2 - r); s.quadraticCurveTo(w / 2, d / 2, w / 2 - r, d / 2); s.lineTo(-w / 2 + r, d / 2);
+    s.quadraticCurveTo(-w / 2, d / 2, -w / 2, d / 2 - r); s.lineTo(-w / 2, -d / 2 + r); s.quadraticCurveTo(-w / 2, -d / 2, -w / 2 + r, -d / 2);
+    return s;
+  };
+  // a slab of that shape, `th` thick with softened edges, lying with its underside at y = 0
+  const slab = (w, d, th, r, bev = 0.002) => {
+    const geo = new THREE.ExtrudeGeometry(rounded(w - 2 * bev, d - 2 * bev, Math.max(0.001, r - bev)), { depth: th - 2 * bev, bevelEnabled: true, bevelThickness: bev, bevelSize: bev, bevelSegments: 2, curveSegments: 6 });
+    geo.rotateX(-Math.PI / 2); geo.translate(0, bev, 0);   // its depth runs up from the table, the bevel inside the thickness
+    return geo;
+  };
+  // the leaves of a book seen at its edges: fine lines, a little uneven
+  const leaves = canvasTexture(64, 64, (c, w, h) => {
+    c.fillStyle = "#F2E9D7"; c.fillRect(0, 0, w, h);
+    for (let y = 0; y < h; y += 2) { c.fillStyle = `rgba(120,98,68,${0.06 + rnd() * 0.14})`; c.fillRect(0, y, w, 1); }
+  });
+  const leafMat = mat(0xFFFFFF, { map: leaves, roughness: 0.95 });
+  // a book: boards with softened edges, a page block, a rounded spine with raised bands, and a cover drawn on canvas
+  const book = (w, h, d, coverTex, boardColor, bands = 4) => {
+    const b = new THREE.Group(), leather = mat(boardColor, { roughness: 0.62 }), board = slab(w, d, 0.008, 0.006);
+    b.add(new THREE.Mesh(board, leather));                                                     // the lower board, on the table
+    const pages = new THREE.Mesh(new THREE.BoxGeometry(w - 0.01, h, d - 0.008), leafMat); pages.position.set(0.003, 0.008 + h / 2, 0); b.add(pages);
+    const top = new THREE.Mesh(board, leather); top.position.y = 0.008 + h; b.add(top);         // the upper board, on the pages
+    const face = new THREE.Mesh(new THREE.PlaneGeometry(w - 0.014, d - 0.014), mat(0xFFFFFF, { map: coverTex, roughness: 0.6 }));
+    face.rotation.x = -Math.PI / 2; face.position.y = 0.0162 + h; b.add(face);
+    const R = h / 2 + 0.008, mid = 0.008 + h / 2;
+    const spine = new THREE.Mesh(new THREE.CylinderGeometry(R, R, d, 24, 1, false, Math.PI, Math.PI), leather);
+    spine.rotation.x = Math.PI / 2; spine.position.set(-w / 2 + 0.004, mid, 0); b.add(spine);
+    for (let i = 0; i < bands; i++) {   // raised bands across the spine
+      const band = new THREE.Mesh(new THREE.TorusGeometry(R, 0.0021, 6, 18, Math.PI), leather);
+      band.rotation.z = Math.PI / 2; band.position.set(-w / 2 + 0.004, mid, (i - (bands - 1) / 2) * d / (bands + 0.6)); b.add(band);
+    }
+    b.userData.top = 0.016 + h;
     return b;
   };
-  const cover = (bg, ink, lines, emblemFn) => canvasTexture(256, 360, (c, w, h) => {
+  const cover = (bg, ink, lines, emblemFn) => lettered(256, 360, (c, w, h) => {
     c.fillStyle = bg; c.fillRect(0, 0, w, h);
-    for (let i = 0; i < 1600; i++) { c.fillStyle = `rgba(0,0,0,${Math.random() * 0.05})`; c.fillRect(Math.random() * w, Math.random() * h, 2, 2); }   // grain
+    let s = 7; const r = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+    for (let i = 0; i < 2400; i++) { c.fillStyle = `rgba(0,0,0,${r() * 0.07})`; c.fillRect(r() * w, r() * h, 2, 2); }   // the leather's grain
+    const wear = c.createRadialGradient(w / 2, h / 2, h * 0.25, w / 2, h / 2, h * 0.7);   // darker where hands have held it
+    wear.addColorStop(0, "rgba(0,0,0,0)"); wear.addColorStop(1, "rgba(0,0,0,.22)"); c.fillStyle = wear; c.fillRect(0, 0, w, h);
     c.strokeStyle = ink; c.lineWidth = 3; c.strokeRect(14, 14, w - 28, h - 28); c.lineWidth = 1.2; c.strokeRect(22, 22, w - 44, h - 44);
     c.fillStyle = ink; c.textAlign = "center";
     lines.forEach(([text, font, y]) => { c.font = font; c.fillText(text, w / 2, y); });
     if (emblemFn) emblemFn(c, w, h);
-  });
+  }, fonts);
 
-  if (k === "trota") {   // the Trotula: a leather-bound book with brass corners and a carved rosette, a second volume beneath
+  if (k === "trota") {   // the Trotula: a leather-bound book with brass corners and clasps and a tooled rosette, a second volume beneath
     const tex = cover(hex(t.t5), "#D9B98A", [["TROTULA", '600 34px "EB Garamond", Georgia, serif', 300]], (c, w) => {
       c.strokeStyle = "#D9B98A"; c.lineWidth = 3;
       c.beginPath(); c.arc(w / 2, 150, 58, 0, 6.29); c.stroke(); c.beginPath(); c.arc(w / 2, 150, 14, 0, 6.29); c.stroke();
       for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; c.beginPath(); c.moveTo(w / 2 + Math.cos(a) * 14, 150 + Math.sin(a) * 14); c.lineTo(w / 2 + Math.cos(a) * 58, 150 + Math.sin(a) * 58); c.stroke(); }
+      for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8 + Math.PI / 16; c.beginPath(); c.arc(w / 2 + Math.cos(a) * 68, 150 + Math.sin(a) * 68, 3, 0, 6.29); c.fill(); }
     });
-    const under = add(book(0.15, 0.025, 0.2, cover(hex(t.t4), "#E8D3B0", []), t.t4), 0.01, 0, 0.005); under.rotation.y = 0.18;
-    const main = add(book(0.14, 0.03, 0.19, tex, t.t5), 0, 0.034, 0); main.rotation.y = -0.12;
-    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sz]) => {   // brass corners
-      const cn = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.004, 0.018), brass);
-      cn.position.set(sx * 0.064, 0.014 + 0.03 + 0.009, sz * 0.089); main.add(cn);   // on the top board's corners
+    const under = add(book(0.15, 0.025, 0.2, cover(hex(t.t4), "#E8D3B0", []), t.t4, 3), 0.01, 0, 0.005); under.rotation.y = 0.18;
+    const H = 0.03, main = add(book(0.14, H, 0.19, tex, t.t5, 4), 0, under.userData.top, 0); main.rotation.y = -0.12;
+    const top = main.userData.top;
+    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sz]) => {   // brass corners, lying on the upper board
+      const cn = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.003, 0.02), brass); cn.position.set(sx * 0.062, top + 0.0015, sz * 0.087); main.add(cn);
+    });
+    const boss = lathe([[0, 0], [0.011, 0], [0.01, 0.002], [0.006, 0.004], [0, 0.0045]], brass, 20); boss.position.y = top; main.add(boss);
+    [-1, 1].forEach(sz => {   // two clasps over the fore-edge, from the lower board's edge to a catch on the upper
+      const strap = new THREE.Mesh(new THREE.BoxGeometry(0.003, top + 0.002, 0.013), brass); strap.position.set(0.0715, (top + 0.002) / 2, sz * 0.05); main.add(strap);
+      const catchPlate = new THREE.Mesh(new THREE.BoxGeometry(0.016, 0.002, 0.013), brass); catchPlate.position.set(0.064, top + 0.001, sz * 0.05); main.add(catchPlate);
     });
   }
-  if (k === "gilbreth") {   // a wire model of a worker's hand movements, on a wooden base; light runs along it like their light-trail photographs
-    add(new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.078, 0.018, 40), wood), 0, 0.009, 0);
-    add(new THREE.Mesh(new THREE.CylinderGeometry(0.0025, 0.0025, 0.06, 8), brass), 0, 0.048, 0);
+  if (k === "gilbreth") {   // a wire model of a worker's hand movements, as the Gilbreths bent from their light-trail photographs: one
+    // looping cycle of reach, grasp, and return in copper wire, held up on two brass rods from an ebonised plinth
+    add(new THREE.Mesh(slab(0.15, 0.09, 0.016, 0.008, 0.003), mat(0x3B2C24, { roughness: 0.35, envMapIntensity: 0.6 })));
+    const plate = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.008, 0.001), brass); plate.position.set(0, 0.008, 0.0455); g.add(plate);   // its brass plate
     const pts = [];
-    for (let i = 0; i <= 120; i++) {
-      const u = i / 120, a = u * Math.PI * 5;
-      pts.push(new THREE.Vector3(Math.cos(a) * (0.03 + 0.03 * Math.sin(u * Math.PI)), 0.08 + u * 0.13 + Math.sin(a * 2) * 0.008, Math.sin(a) * (0.025 + 0.02 * Math.sin(u * Math.PI))));
+    for (let i = 0; i < 160; i++) {
+      const u = i / 160, a = u * Math.PI * 2;
+      pts.push(new THREE.Vector3(0.046 * Math.sin(a) + 0.016 * Math.sin(3 * a + 0.5), 0.11 + 0.026 * Math.sin(3 * a + 0.9) + 0.018 * Math.cos(a), 0.026 * Math.cos(a + 0.4) + 0.012 * Math.sin(2 * a)));
     }
-    const path = new THREE.CatmullRomCurve3(pts);
-    add(new THREE.Mesh(new THREE.TubeGeometry(path, 300, 0.0022, 8, false), mat(0xB87C4F, { metalness: 0.9, roughness: 0.3 })));
-    const spark = new THREE.Sprite(new THREE.SpriteMaterial({ color: 0xFFE7B8, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
-    spark.scale.setScalar(0.028); g.add(spark);
+    const path = new THREE.CatmullRomCurve3(pts, true);
+    add(new THREE.Mesh(new THREE.TubeGeometry(path, 420, 0.0017, 8, true), mat(0xB8754A, { metalness: 0.9, roughness: 0.28 })));
+    // the rods stand under the loop's two lowest points, from the plinth's top up to the wire
+    const lows = [];
+    const ys = pts.map(p => p.y);
+    ys.forEach((y, i) => { if (y < ys[(i + 1) % ys.length] && y <= ys[(i + ys.length - 1) % ys.length]) lows.push(i); });
+    lows.sort((a, b) => ys[a] - ys[b]).slice(0, 2).forEach(i => {
+      const p = pts[i], len = p.y - 0.016;
+      const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.0016, 0.0016, len, 8), brass); rod.position.set(p.x, 0.016 + len / 2, p.z); g.add(rod);
+      const foot = lathe([[0, 0], [0.006, 0], [0.005, 0.002], [0.0022, 0.004], [0, 0.004]], brass, 16); foot.position.set(p.x, 0.016, p.z); g.add(foot);
+    });
+    const spark = new THREE.Sprite(new THREE.SpriteMaterial({ map: sparkTexture(), color: 0xFFE7B8, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+    spark.scale.setScalar(0.03); g.add(spark);
     g.userData.tick = time => { spark.position.copy(path.getPointAt((time * 0.12) % 1)); };
   }
-  if (k === "elion") {   // a flask of the purine compounds, stoppered, bubbles rising; a test tube in a little wooden stand
-    const glass = new THREE.MeshPhysicalMaterial({ color: 0xFFFFFF, roughness: 0.06, metalness: 0, transparent: true, opacity: 0.28, clearcoat: 1, depthWrite: false, side: THREE.DoubleSide });
-    const flaskPts = [[0, 0], [0.06, 0], [0.064, 0.006], [0.062, 0.016], [0.024, 0.11], [0.017, 0.13], [0.017, 0.165], [0.021, 0.17]];
-    g.add(lathe(flaskPts, glass, 48));
-    const liquid = lathe([[0, 0.003], [0.058, 0.003], [0.06, 0.014], [0.045, 0.045], [0, 0.045]], new THREE.MeshPhysicalMaterial({ color: t.t4, roughness: 0.2, transparent: true, opacity: 0.85, clearcoat: 0.6 }), 48);
-    g.add(liquid);
-    add(new THREE.Mesh(new THREE.CylinderGeometry(0.019, 0.015, 0.025, 24), mat(0x6B5A4A, { roughness: 0.8 })), 0, 0.175, 0);
+  if (k === "elion") {   // a flask of 6-MP, stoppered with cork and labelled in her hand, bubbles rising; two test tubes in a little rack
+    const glass = crystal({ opacity: 0.26 });
+    g.add(lathe([[0, 0], [0.06, 0], [0.064, 0.006], [0.062, 0.016], [0.024, 0.11], [0.017, 0.13], [0.017, 0.163], [0.0205, 0.166], [0.0205, 0.17], [0.017, 0.171]], glass, 48));
+    g.add(lathe([[0, 0.003], [0.057, 0.003], [0.059, 0.014], [0.045, 0.045], [0, 0.045]], liquid(t.t4, { transparent: true, opacity: 0.88 }), 48));
+    add(lathe([[0, 0], [0.0148, 0], [0.0168, 0.018], [0.0195, 0.03], [0.0185, 0.032], [0, 0.032]], mat(0xB08A5E, { roughness: 0.92 }), 24), 0, 0.15, 0);   // the cork, pressed into the neck
+    // the label, on the flask's sloping side, facing the room
+    const tag = lettered(256, 128, (c, w, h) => {
+      c.fillStyle = "#F6F0E2"; c.fillRect(0, 0, w, h); c.strokeStyle = "#8A7A66"; c.lineWidth = 3; c.strokeRect(6, 6, w - 12, h - 12);
+      c.fillStyle = "#2E3A3A"; c.textAlign = "center"; c.font = 'italic 500 58px "EB Garamond", Georgia, serif'; c.fillText("6-MP", w / 2, 78);
+      c.font = '500 18px "Instrument Sans", system-ui, sans-serif'; c.fillText("G. B. ELION", w / 2, 108);
+    }, fonts);
+    const rAt = y => 0.062 - (y - 0.016) * (0.038 / 0.094) + 0.0007;
+    const label = new THREE.Mesh(new THREE.LatheGeometry([new THREE.Vector2(rAt(0.034), 0.034), new THREE.Vector2(rAt(0.064), 0.064)], 24, -0.62, 1.24), mat(0xFFFFFF, { map: tag, roughness: 0.85 }));
+    g.add(label);
     const bubbles = [0, 1, 2, 3].map(i => add(new THREE.Mesh(new THREE.SphereGeometry(0.004 + i * 0.001, 12, 10), glass), 0, 0.01, 0));
     g.userData.tick = time => bubbles.forEach((b, i) => {
       const u = (time * 0.35 + i * 0.27) % 1;
       b.position.set(Math.sin(i * 2.1 + u * 4) * 0.012, 0.01 + u * 0.03, Math.cos(i * 1.3) * 0.01);
       b.visible = u < 0.95;
     });
-    const stand = add(new THREE.Group(), 0.09, 0, 0.03);
-    const block = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.012, 0.03), wood); block.position.y = 0.006; stand.add(block);
-    const tube = lathe([[0, 0.012], [0.008, 0.014], [0.009, 0.02], [0.009, 0.11]], glass, 24); stand.add(tube);
-    stand.add(lathe([[0, 0.014], [0.0075, 0.016], [0.0078, 0.05], [0, 0.05]], mat(t.t3, { roughness: 0.3 }), 24));
-  }
-  if (k === "lamarr") {   // a player-piano roll, part unrolled: 88 notes, punched in paper
-    const holes = canvasTexture(512, 256, (c, w, h) => {
-      c.fillStyle = "#F3EBDA"; c.fillRect(0, 0, w, h);
-      c.fillStyle = "#3A3036";
-      for (let row = 0; row < 88; row++) for (let col = 0; col < 40; col++) {
-        if (Math.sin(row * 12.9898 + col * 78.233) * 43758.5453 % 1 > 0.82) c.fillRect(col * (w / 40) + 2, row * (h / 88), w / 40 - 4 > 0 ? 5 + (row % 3) * 2 : 5, 1.8);
-      }
-      c.strokeStyle = "rgba(90,70,60,.4)"; c.strokeRect(1, 1, w - 2, h - 2);
+    // the rack: a base, two end posts, and a rail in front of and behind the tubes; each tube stands on the base
+    const rack = add(new THREE.Group(), 0.097, 0, 0.034), wood = mat(0x8A6A4E, { roughness: 0.5 });
+    const piece = (w, h, d, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), wood); m.position.set(x, y, z); rack.add(m); };
+    piece(0.054, 0.008, 0.03, 0, 0.004, 0);
+    [-1, 1].forEach(s => { piece(0.005, 0.052, 0.022, s * 0.0245, 0.034, 0); piece(0.054, 0.005, 0.004, 0, 0.0565, s * 0.0115); });
+    [[-0.0115, t.t4, 0.05], [0.0115, t.t2, 0.072]].forEach(([x, c, fill]) => {
+      const tube = lathe([[0, 0.008], [0.004, 0.0086], [0.0065, 0.0105], [0.0075, 0.014], [0.0075, 0.108], [0.0083, 0.1095]], glass, 24); tube.position.x = x; rack.add(tube);
+      const inTube = lathe([[0, 0.0092], [0.0035, 0.0098], [0.0058, 0.0112], [0.0067, 0.014], [0.0067, fill], [0, fill]], liquid(c), 20); inTube.position.x = x; rack.add(inTube);
     });
-    holes.wrapS = THREE.RepeatWrapping;
-    const roll = add(new THREE.Group(), 0, 0.034, 0);   // resting on its end caps
-    const paperRoll = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.15, 40), new THREE.MeshStandardMaterial({ map: holes, roughness: 0.85 }));
-    paperRoll.rotation.z = Math.PI / 2; roll.add(paperRoll);
-    [-1, 1].forEach(sd => { const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.034, 0.008, 40), mat(t.t5, { roughness: 0.4 })); cap.rotation.z = Math.PI / 2; cap.position.x = sd * 0.079; roll.add(cap);
-      const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.014, 16), brass); pin.rotation.z = Math.PI / 2; pin.position.x = sd * 0.09; roll.add(pin); });
-    const tail = new THREE.Mesh(new THREE.PlaneGeometry(0.15, 0.12), new THREE.MeshStandardMaterial({ map: holes, roughness: 0.85, side: THREE.DoubleSide }));
-    tail.rotation.x = -Math.PI / 2 + 0.06; tail.position.set(0, 0.002, 0.075); g.add(tail);
-    g.userData.tick = time => { holes.offset.x = (time * 0.01) % 1; paperRoll.rotation.x = time * 0.2; };
   }
-  if (k === "walker") {   // a savings passbook from the St. Luke Penny Savings Bank, open, and a few coins
-    const left = canvasTexture(256, 340, (c, w, h) => {
+  if (k === "lamarr") {   // a player-piano roll on its spool, its leader drawn out across the table: 88 lanes of notes, punched in paper
+    let s = 41; const r = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+    const punch = (c, w, h) => {   // lanes across the paper, time along it; chords and runs, as music falls
+      c.fillStyle = "#F2EAD8"; c.fillRect(0, 0, w, h);
+      c.fillStyle = "rgba(90,70,50,.18)"; c.fillRect(0, 0, 3, h); c.fillRect(w - 3, 0, 3, h);
+      c.fillStyle = "#3A3036";
+      for (let y = 6; y < h - 6; y += 7 + r() * 10) {
+        const notes = 1 + Math.floor(r() * 4), root = 14 + Math.floor(r() * 56);
+        for (let n = 0; n < notes; n++) {
+          const lane = root + [0, 4, 7, 12][n] + (r() < 0.2 ? 1 : 0), len = 3 + r() * 18;
+          c.fillRect(6 + lane * ((w - 12) / 88), y, Math.max(1.6, (w - 12) / 88 - 0.6), len);
+        }
+      }
+    };
+    const tailTex = canvasTexture(256, 512, punch), rollTex = canvasTexture(256, 512, punch);
+    tailTex.wrapT = THREE.RepeatWrapping;
+    rollTex.center.set(0.5, 0.5); rollTex.rotation = Math.PI / 2;   // on the spool the lanes run round it
+    const R = 0.026, Y = 0.0325;   // the paper wound on the spool; the spool rests on its two flanges
+    const roll = add(new THREE.Group(), 0, Y, 0);
+    const paperRoll = new THREE.Mesh(new THREE.CylinderGeometry(R, R, 0.15, 48, 1, true), mat(0xFFFFFF, { map: rollTex, roughness: 0.85, side: THREE.DoubleSide }));
+    paperRoll.rotation.z = Math.PI / 2; roll.add(paperRoll);
+    g.userData.live.push(paperRoll);
+    const flangeMat = mat(t.t5, { roughness: 0.35, envMapIntensity: 0.6 });
+    [-1, 1].forEach(sd => {
+      const flange = lathe([[0, -0.003], [0.032, -0.003], [0.0325, -0.0015], [0.0325, 0.0015], [0.032, 0.003], [0, 0.003]], flangeMat, 48);
+      flange.rotation.z = Math.PI / 2; flange.position.x = sd * 0.078; roll.add(flange);
+      const hub = lathe([[0, 0], [0.008, 0], [0.0085, 0.004], [0.006, 0.009], [0, 0.01]], brass, 20);
+      hub.rotation.z = -sd * Math.PI / 2; hub.position.x = sd * 0.081; roll.add(hub);
+    });
+    // the leader: from under the spool, where the paper leaves it, down onto the table and on, cut to a point with a tab
+    const LEN = 0.15, tail = new THREE.PlaneGeometry(0.15, LEN, 1, 24);
+    tail.rotateX(-Math.PI / 2); tail.translate(0, 0, LEN / 2);
+    const tp = tail.attributes.position;
+    for (let i = 0; i < tp.count; i++) { const z = tp.getZ(i), q = Math.min(1, z / 0.05), lift = 1 - q * q * (3 - 2 * q); tp.setY(i, 0.0008 + (Y - R - 0.0008) * lift); }
+    tail.computeVertexNormals();
+    const cut = canvasTexture(64, 256, (c, w, h) => {   // the point at its end: white is paper, black is cut away
+      c.fillStyle = "#FFF"; c.fillRect(0, 0, w, h); c.fillStyle = "#000";
+      c.beginPath(); c.moveTo(0, h); c.lineTo(0, h * 0.86); c.lineTo(w * 0.4, h); c.fill();
+      c.beginPath(); c.moveTo(w, h); c.lineTo(w, h * 0.86); c.lineTo(w * 0.6, h); c.fill();
+    });
+    cut.colorSpace = THREE.NoColorSpace; cut.flipY = true;
+    const tailMesh = new THREE.Mesh(tail, mat(0xFFFFFF, { map: tailTex, alphaMap: cut, alphaTest: 0.5, roughness: 0.85, side: THREE.DoubleSide }));
+    g.add(tailMesh); g.userData.live.push(tailMesh);
+    const eyelet = new THREE.Mesh(new THREE.TorusGeometry(0.0035, 0.0012, 8, 20), brass);   // the tab's brass eyelet, near the point
+    eyelet.rotation.x = -Math.PI / 2; eyelet.position.set(0, 0.002, LEN - 0.03); g.add(eyelet);
+    g.userData.tick = time => { const turn = time * 0.06; paperRoll.rotation.x = -turn; tailTex.offset.y = (turn * R / LEN) % 1; };
+  }
+  if (k === "walker") {   // a savings passbook from the St. Luke Penny Savings Bank, lying open, and a few coins in stacks
+    const left = lettered(256, 340, (c, w, h) => {
       c.fillStyle = "#FBF6EA"; c.fillRect(0, 0, w, h);
       c.fillStyle = "#4A3A2A"; c.textAlign = "center";
       c.font = '600 20px "EB Garamond", Georgia, serif'; c.fillText("ST. LUKE PENNY", w / 2, 60); c.fillText("SAVINGS BANK", w / 2, 86);
       c.font = '500 13px "Instrument Sans", system-ui, sans-serif'; c.fillText("RICHMOND, VIRGINIA", w / 2, 112);
       c.strokeStyle = "rgba(74,58,42,.5)"; c.beginPath(); c.moveTo(40, 130); c.lineTo(w - 40, 130); c.stroke();
       c.font = 'italic 400 18px "EB Garamond", Georgia, serif'; c.fillText("Depositor's Book", w / 2, 170);
-    });
-    const right = canvasTexture(256, 340, (c, w, h) => {
+    }, fonts);
+    const right = lettered(256, 340, (c, w, h) => {
       c.fillStyle = "#FBF6EA"; c.fillRect(0, 0, w, h);
       c.strokeStyle = "rgba(74,58,42,.45)"; c.lineWidth = 1.2;
       for (let y = 46; y < h - 20; y += 22) { c.beginPath(); c.moveTo(16, y); c.lineTo(w - 16, y); c.stroke(); }
       [70, 150, 200].forEach(x => { c.beginPath(); c.moveTo(x, 30); c.lineTo(x, h - 20); c.stroke(); });
       c.fillStyle = "rgba(60,50,90,.75)"; c.font = 'italic 400 15px "EB Garamond", Georgia, serif';
       for (let i = 0; i < 9; i++) c.fillText(["10", "25", "5", "50", "15", "20", "5", "30", "10"][i] + "c", 160, 64 + i * 22);   // pennies and nickels, saved
-    });
-    const coverMat = mat(t.t5, { roughness: 0.75 });
+    }, fonts);
+    const coverMat = mat(t.t5, { roughness: 0.6 }), W2 = 0.072, D2 = 0.1;
+    // each half: its board on the table, the leaves on it rising from the outer edge toward the spine and dipping into it
+    const rise = x => 0.0045 + 0.006 * Math.pow(Math.sin(Math.PI * Math.min(1, x / W2)), 0.55) * (1 - 0.55 * x / W2);   // x: out from the spine
     [-1, 1].forEach(sd => {
-      const board = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.004, 0.105), coverMat); board.position.set(sd * 0.039, 0.004, 0); board.rotation.z = sd * -0.05; g.add(board);
-      const page = new THREE.Mesh(new THREE.PlaneGeometry(0.07, 0.1), new THREE.MeshStandardMaterial({ map: sd < 0 ? left : right, roughness: 0.9 }));
-      page.rotation.set(-Math.PI / 2, 0, 0); page.rotation.y = sd * -0.05; page.position.set(sd * 0.037, 0.0075 + Math.abs(sd) * 0.0015, 0); g.add(page);
+      const board = new THREE.Mesh(slab(W2 + 0.006, D2 + 0.008, 0.003, 0.004, 0.001), coverMat); board.position.x = sd * (W2 + 0.006) / 2; g.add(board);
+      const prof = new THREE.Shape(); prof.moveTo(sd * 0.0008, 0.003);
+      for (let i = 0; i <= 24; i++) { const x = 0.0008 + (W2 - 0.0016) * i / 24; prof.lineTo(sd * x, rise(x) - 0.0005); }
+      prof.lineTo(sd * (W2 - 0.0008), 0.003);
+      const block = new THREE.ExtrudeGeometry(prof, { depth: D2 - 0.004, bevelEnabled: false, curveSegments: 24 }); block.translate(0, 0, -(D2 - 0.004) / 2);
+      g.add(new THREE.Mesh(block, leafMat));
+      const page = new THREE.PlaneGeometry(W2 - 0.002, D2 - 0.004, 24, 1); page.rotateX(-Math.PI / 2);
+      const pp = page.attributes.position;
+      for (let i = 0; i < pp.count; i++) { const x = pp.getX(i) + (W2 - 0.002) / 2 + 0.001; pp.setX(i, sd * x); pp.setY(i, rise(x) - 0.0002); }
+      if (sd < 0) { const uv = page.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setX(i, 1 - uv.getX(i)); }
+      page.computeVertexNormals();
+      g.add(new THREE.Mesh(page, mat(0xFFFFFF, { map: sd < 0 ? left : right, roughness: 0.9, side: THREE.DoubleSide })));
     });
-    const coin = mat(0xB98E5A, { metalness: 0.9, roughness: 0.35 });
-    [[0.11, 0, 0.02, 4], [0.135, 0, -0.025, 2]].forEach(([x, , z, n]) => { for (let i = 0; i < n; i++) add(new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.004, 32), coin), x + (i % 2) * 0.002, 0.002 + i * 0.0042, z); });
+    // coins with a raised rim, stacked: each on the one below
+    const coinGeo = new THREE.LatheGeometry([[0, 0], [0.0135, 0], [0.014, 0.0007], [0.014, 0.0033], [0.0135, 0.004], [0.0122, 0.0036], [0, 0.0034]].map(([x, y]) => new THREE.Vector2(x, y)), 36);
+    const copper = mat(0xB0704A, { metalness: 0.9, roughness: 0.34 }), nickel = mat(0xC2BDB2, { metalness: 0.9, roughness: 0.3 });
+    [[0.112, 0.022, 4], [0.136, -0.024, 2]].forEach(([x, z, n], j) => {
+      for (let i = 0; i < n; i++) { const c = new THREE.Mesh(coinGeo, j && i === n - 1 ? nickel : copper); c.position.set(x + (rnd() - 0.5) * 0.002, i * 0.004, z + (rnd() - 0.5) * 0.002); g.add(c); }
+    });
   }
-  if (k === "wells") {   // The Red Record (1895), and a quill in a glass inkwell
-    const tex = cover("#8E2F2A", "#F1DEC8", [["THE", '500 22px "EB Garamond", Georgia, serif', 110], ["RED RECORD", '600 34px "EB Garamond", Georgia, serif', 150],
-      ["1895", '500 18px "Instrument Sans", system-ui, sans-serif', 300]], (c, w) => { c.fillStyle = "#F1DEC8"; c.fillRect(w / 2 - 40, 178, 80, 2); });
-    const rec = add(book(0.12, 0.012, 0.17, tex, 0x8E2F2A), 0, 0, 0); rec.rotation.y = 0.15;
-    const ink = new THREE.Group(); ink.position.set(0.1, 0, -0.02); g.add(ink);
-    ink.add(lathe([[0, 0], [0.026, 0], [0.028, 0.006], [0.026, 0.03], [0.012, 0.038], [0.012, 0.045]], new THREE.MeshPhysicalMaterial({ color: 0xFFFFFF, transparent: true, opacity: 0.35, roughness: 0.05, clearcoat: 1, depthWrite: false }), 40));
-    ink.add(lathe([[0, 0.002], [0.024, 0.002], [0.024, 0.02], [0, 0.02]], mat(0x16141A, { roughness: 0.15 }), 40));
-    const vane = new THREE.Shape(); vane.moveTo(0, 0); vane.quadraticCurveTo(0.022, 0.08, 0.004, 0.2); vane.quadraticCurveTo(-0.012, 0.09, 0, 0);
-    const feather = new THREE.Mesh(new THREE.ShapeGeometry(vane, 24), new THREE.MeshStandardMaterial({ color: 0xF4EFE6, roughness: 0.8, side: THREE.DoubleSide }));
-    const quill = new THREE.Group(); quill.add(feather);
-    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.0012, 0.002, 0.22, 8), mat(0xE6DCC8)); shaft.position.y = 0.09; quill.add(shaft);
-    quill.position.set(0, 0.02, 0); quill.rotation.set(0.1, 0.4, -0.35); ink.add(quill);
+  if (k === "wells") {   // The Red Record (1895), and a quill standing in a square glass inkwell with a brass collar
+    const tex = cover("#6E2622", "#E2C690", [["THE", '500 22px "EB Garamond", Georgia, serif', 110], ["RED RECORD", '600 34px "EB Garamond", Georgia, serif', 150],
+      ["1895", '500 18px "Instrument Sans", system-ui, sans-serif', 300]], (c, w) => { c.fillStyle = "#E2C690"; c.fillRect(w / 2 - 40, 178, 80, 2); });
+    const rec = add(book(0.12, 0.014, 0.17, tex, 0x6E2622, 3), 0, 0, 0); rec.rotation.y = 0.15;
+    const ink = new THREE.Group(); ink.position.set(0.106, 0, -0.022); g.add(ink);
+    const body = new THREE.Mesh(slab(0.046, 0.046, 0.036, 0.007, 0.003), crystal({ opacity: 0.3 })); ink.add(body);
+    const well = new THREE.Mesh(new THREE.BoxGeometry(0.036, 0.016, 0.036), liquid(0x15131A)); well.position.y = 0.012; ink.add(well);
+    const collar = lathe([[0.0105, 0], [0.0135, 0], [0.0138, 0.007], [0.0122, 0.0085], [0.0105, 0.0085]], brass, 28); collar.position.y = 0.036; ink.add(collar);
+    const hinge = new THREE.Group(); hinge.position.set(0, 0.0445, -0.0138); hinge.rotation.x = -1.95; ink.add(hinge);   // the lid, open on its hinge at the back
+    const lid = lathe([[0, 0], [0.0145, 0], [0.0145, 0.0015], [0.008, 0.003], [0.003, 0.006], [0, 0.0065]], brass, 28); lid.position.z = 0.0145; hinge.add(lid);
+    // the quill: a feather drawn with its barbs (cut out where there is none), bent a little along its length, its bare
+    // shaft down through the collar into the ink
+    const vane = canvasTexture(128, 512, (c, w, h) => {
+      c.clearRect(0, 0, w, h);
+      const width = v => (v < 0.28 ? 0 : Math.sin(Math.PI * Math.min(1, (v - 0.28) / 0.72) ** 0.8) * (0.42 - 0.14 * v));
+      for (let y = 0; y < h; y += 1.5) {
+        const v = 1 - y / h, half = width(v) * w;
+        if (!half) continue;
+        c.strokeStyle = `rgba(${236 + rnd() * 14},${230 + rnd() * 14},${218 + rnd() * 14},1)`; c.lineWidth = 1.2;
+        [-1, 1].forEach(sd => { c.beginPath(); c.moveTo(w / 2, y); c.quadraticCurveTo(w / 2 + sd * half * 0.6, y - 6, w / 2 + sd * half * (sd < 0 ? 0.8 : 1), y - 14); c.stroke(); });
+      }
+      c.strokeStyle = "#E6DCC6"; c.lineWidth = 3; c.beginPath(); c.moveTo(w / 2, h); c.lineTo(w / 2, 6); c.stroke();   // the shaft
+    });
+    const feather = new THREE.PlaneGeometry(0.05, 0.2, 1, 10);
+    const fp = feather.attributes.position;
+    for (let i = 0; i < fp.count; i++) { const v = (fp.getY(i) + 0.1) / 0.2; fp.setZ(i, -0.014 * v * v); }
+    feather.translate(0, 0.1, 0); feather.computeVertexNormals();
+    const quill = new THREE.Group();
+    quill.add(new THREE.Mesh(feather, mat(0xFFFFFF, { map: vane, alphaTest: 0.4, roughness: 0.8, side: THREE.DoubleSide })));
+    quill.position.set(0, 0.014, 0); quill.rotation.set(0.12, 0.6, -0.3); ink.add(quill);   // leaning away from the lid and the book
   }
   return g;
 }
 
 function center(scene, T) {
   const flames = [];
-  [-0.6, 0.6].forEach(x => {   // either side of the scroll, clear of its sheet (to 0.4) and its knobs (to 0.47)
+  const brass = new THREE.MeshStandardMaterial({ color: 0xC9A66B, metalness: 0.85, roughness: 0.3, envMapIntensity: 0.8 });
+  const wax = new THREE.MeshStandardMaterial({ color: 0xF6EFE2, roughness: 0.55, emissive: 0x4A3214, emissiveIntensity: 0.22 });
+  [-0.6, 0.6].forEach((x, n) => {   // either side of the scroll, clear of its sheet (to 0.4) and its knobs (to 0.48)
     const g = new THREE.Group();
     g.position.set(x, TABLE_Y, -0.12);
-    const brass = new THREE.MeshLambertMaterial({ color: 0xD9CFC2 });
-    g.add(lathe([[0, 0], [0.05, 0], [0.05, 0.01], [0.012, 0.03], [0.012, 0.11], [0.03, 0.12], [0, 0.125]], brass));
-    const candle = new THREE.Mesh(new THREE.CylinderGeometry(0.017, 0.017, 0.16, 16), new THREE.MeshLambertMaterial({ color: 0xFFFDF8 }));
-    candle.position.y = 0.2;
-    g.add(candle);
+    // turned brass: a stepped foot, a knop, a slender stem, a drip pan, and the socket the candle stands in
+    g.add(lathe([[0, 0], [0.054, 0], [0.056, 0.004], [0.052, 0.009], [0.04, 0.016], [0.026, 0.024], [0.017, 0.034], [0.021, 0.041], [0.015, 0.048],
+      [0.0105, 0.062], [0.0095, 0.09], [0.015, 0.096], [0.0105, 0.102], [0.012, 0.108], [0.034, 0.112], [0.037, 0.116], [0.019, 0.118], [0.0175, 0.122],
+      [0.0175, 0.125], [0, 0.125]], brass, 40));
+    // the candle, its top melted into a shallow cup, the wick standing in it, a drip run down its side
+    g.add(lathe([[0, 0.12], [0.0165, 0.12], [0.0167, 0.262], [0.0162, 0.273], [0.0135, 0.278], [0.0045, 0.2745], [0, 0.2755]], wax, 32));
+    const wick = new THREE.Mesh(new THREE.CylinderGeometry(0.0011, 0.0013, 0.014, 6), new THREE.MeshStandardMaterial({ color: 0x2A2018, roughness: 0.9 }));
+    wick.position.y = 0.2805; g.add(wick);
+    const a = n ? 2.2 : 0.7, drip = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 10), wax);
+    drip.scale.set(0.0042, 0.021, 0.0042); drip.position.set(Math.sin(a) * 0.0158, 0.252, Math.cos(a) * 0.0158); g.add(drip);
     flames.push(flame(g, new THREE.Vector3(0, 0.305, 0), T, 0.5));
     scene.add(g);
   });
+  // a glass carafe of wine, beyond the open sheet's edge and clear of Elion's glass
   const carafe = new THREE.Group();
-  carafe.position.set(-0.66, TABLE_Y, 0.42);   // beyond the open sheet's edge, and clear of Elion's glass
-  carafe.add(lathe([[0, 0], [0.07, 0], [0.085, 0.06], [0.08, 0.12], [0.03, 0.2], [0.025, 0.27]], glassMat()));
-  carafe.add(lathe([[0, 0.004], [0.068, 0.004], [0.082, 0.06], [0.07, 0.1], [0, 0.1]], new THREE.MeshLambertMaterial({ color: 0x7A4F57 })));
+  carafe.position.set(-0.66, TABLE_Y, 0.42);
+  carafe.add(lathe([[0, 0], [0.058, 0], [0.06, 0.003], [0.056, 0.006], [0.07, 0.03], [0.078, 0.065], [0.074, 0.1], [0.058, 0.135], [0.032, 0.17],
+    [0.022, 0.2], [0.02, 0.245], [0.024, 0.262], [0.029, 0.27], [0.027, 0.274]], crystal({ opacity: 0.05 }), 56));
+  carafe.add(lathe([[0, 0.006], [0.054, 0.008], [0.066, 0.03], [0.074, 0.065], [0.0725, 0.085], [0, 0.085]], liquid(0x3E1424), 56));
   scene.add(carafe);
   // (the edition itself is the scroll in the middle of the table: `scroll`, below)
-  // a small bunch of grapes: six on the table, each touching its neighbours, two resting in the hollows between three
-  // of them, and one on top of those two
-  const grape = new THREE.MeshLambertMaterial({ color: 0x8D6A72 });
-  [[-0.0205, 0.02, -0.0205], [0.0205, 0.02, -0.0205], [-0.0205, 0.02, 0.0205], [0.0205, 0.02, 0.0205], [-0.061, 0.02, 0], [0.061, 0.02, 0],
-    [-0.0356, 0.0509, 0], [0.0356, 0.0509, 0], [0, 0.0692, 0]].forEach(([x, y, z]) => {
-    const b = new THREE.Mesh(new THREE.SphereGeometry(0.02, 12, 10), grape);
-    b.position.set(0.64 + x, TABLE_Y + y, 0.42 + z);
-    scene.add(b);
-  });
+  // a bunch of grapes on a pewter plate: each grape laid down in turn where it comes to rest, on the plate or on the
+  // grapes already there, so none floats and none passes into another; its stem out of the bunch's wide end
+  const fruit = new THREE.Group();
+  fruit.position.set(0.64, TABLE_Y, 0.42); fruit.rotation.y = 0.5;
+  fruit.add(lathe([[0, 0], [0.07, 0], [0.072, 0.003], [0.068, 0.005], [0.084, 0.009], [0.108, 0.016], [0.112, 0.019], [0.109, 0.0205], [0.082, 0.0125],
+    [0.06, 0.0085], [0, 0.0085]], new THREE.MeshStandardMaterial({ color: 0xA9A49B, metalness: 0.7, roughness: 0.42, envMapIntensity: 0.7 }), 48));
+  const floor = r => r < 0.06 ? 0.0085 : r < 0.082 ? 0.0085 + (r - 0.06) / 0.022 * 0.004 : 0.0125 + (r - 0.082) / 0.027 * 0.008;
+  const Rg = 0.0108, laid = [];
+  const drop = (x, z) => {
+    let y = floor(Math.hypot(x, z) + Rg * 0.6) + Rg;
+    laid.forEach(([px, py, pz]) => { const d = Math.hypot(x - px, z - pz); if (d < 2 * Rg) y = Math.max(y, py + Math.sqrt(4 * Rg * Rg - d * d)); });
+    laid.push([x, y, z]);
+  };
+  for (let layer = 0; layer < 4; layer++) for (let row = 0; row < 7 - layer; row++) {   // a bunch lying on its side: wide at the stem, tapering to its tip
+    const a = -0.044 + row * 0.0158 + layer * 0.008, wide = 0.068 * Math.pow(1 - (row + layer) / 8, 0.8) * (1 - layer * 0.18);
+    const n = Math.max(1, Math.round(wide / (2 * Rg)) + 1);
+    for (let j = 0; j < n; j++) drop(a + ((j + layer) % 2) * 0.004, (j - (n - 1) / 2) * 2.02 * Rg + (layer % 2) * Rg * 0.5);
+  }
+  const grape = new THREE.MeshPhysicalMaterial({ color: 0x3E1A31, roughness: 0.38, sheen: 0.55, sheenColor: new THREE.Color(0x8C86A3), sheenRoughness: 0.55, clearcoat: 0.35, clearcoatRoughness: 0.4 });
+  const ball = new THREE.SphereGeometry(Rg, 18, 14);
+  laid.forEach(([x, y, z]) => { const b = new THREE.Mesh(ball, grape); b.position.set(x, y, z); fruit.add(b); });
+  const crown = laid.filter(([x]) => x < -0.02).sort((p, q) => q[1] - p[1])[0];   // the highest grape at the wide end, where the stem goes in
+  const stem = new THREE.CatmullRomCurve3([[crown[0], crown[1] + Rg * 0.7, crown[2]], [crown[0] - 0.018, crown[1] + Rg + 0.004, crown[2] + 0.002],
+    [crown[0] - 0.036, crown[1] + Rg + 0.002, crown[2] + 0.008], [crown[0] - 0.048, crown[1] + Rg - 0.004, crown[2] + 0.016]].map(p => new THREE.Vector3(...p)));
+  fruit.add(new THREE.Mesh(new THREE.TubeGeometry(stem, 24, 0.0019, 8, false), new THREE.MeshStandardMaterial({ color: 0x6B5A3A, roughness: 0.8 })));
+  scene.add(fruit);
   return flames;
 }
 
@@ -690,10 +855,14 @@ function scroll(scene, T, view, fonts) {
   front.castShadow = back.castShadow = true; front.receiveShadow = true;
   group.add(front, back);
   // the rod it is wound on, with turned knobs; a red ribbon and a paper tag while it is still rolled
-  const oak = new THREE.MeshStandardMaterial({ color: 0x8A6847, roughness: 0.45, envMapIntensity: 0.5 });
+  const oak = new THREE.MeshStandardMaterial({ color: 0x5A3C28, roughness: 0.62, envMapIntensity: 0.3 });
   const rod = new THREE.Group(); group.add(rod);
-  const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.0075, 0.0075, W + 0.09, 16), oak); bar.rotation.z = Math.PI / 2; rod.add(bar);
-  [-1, 1].forEach(sd => { const knob = new THREE.Mesh(new THREE.SphereGeometry(0.017, 20, 14), oak); knob.position.x = sd * (W / 2 + 0.05); knob.scale.x = 0.8; rod.add(knob); });
+  const ROD_R = 0.0075;
+  const bar = new THREE.Mesh(new THREE.CylinderGeometry(ROD_R, ROD_R, W + 0.09, 16), oak); bar.rotation.z = Math.PI / 2; rod.add(bar);
+  // a turned finial at each end, no wider than the rod stands above the table when the sheet lies open (CORE), so it never
+  // goes into the cloth
+  const KNOB = [[0, 0], [0.0095, 0], [0.0105, 0.003], [0.0085, 0.006], [0.012, 0.012], [0.0135, 0.018], [0.0115, 0.024], [0.006, 0.029], [0.002, 0.031], [0, 0.0312]];
+  [-1, 1].forEach(sd => { const knob = lathe(KNOB, oak, 24); knob.rotation.z = -sd * Math.PI / 2; knob.position.x = sd * (W / 2 + 0.045); rod.add(knob); });
   const R0 = Math.sqrt(CORE * CORE + L * TH / Math.PI);
   const tie = new THREE.Group(); group.add(tie);
   const ribbon = new THREE.MeshStandardMaterial({ color: 0x8E2F2A, roughness: 0.35, envMapIntensity: 0.6 });
@@ -733,7 +902,7 @@ function scroll(scene, T, view, fonts) {
   set(0);
   // where the open sheet lies, corner by corner from the masthead's left (for pinning the readable broadsheet onto it)
   const corners = [[-W / 2, Z0], [W / 2, Z0], [W / 2, Z0 + L], [-W / 2, Z0 + L]].map(([x, z]) => new THREE.Vector3(x, Y0 + 0.0005, z));
-  return { group, halo, set, corners, aspect: W / L, size: { W, L, Z0 }, lift: 0, liftTo: 0, open: 0, openTo: 0, shown: 0 };
+  return { group, halo, set, corners, rod, rodR: ROD_R, aspect: W / L, size: { W, L, Z0 }, lift: 0, liftTo: 0, open: 0, openTo: 0, shown: 0 };
 }
 
 /* ---------- the doorway, which works as a screen ---------- */
@@ -2442,12 +2611,15 @@ async function build() {
     scene.add(fig);
     // on the table: her papers (they glow with how much she found), her object, her glass
     const n = k === "wells" ? (view.digest ? 8 : 0) : view.counts[k];
-    const papers = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.29), new THREE.MeshBasicMaterial({ map: T.page }));
-    papers.rotation.set(-Math.PI / 2, 0, d * 0.08);
-    papers.position.set(x + 0.04 * d, TABLE_Y + 0.004, 0.18);   // clear of her desk object
+    const papers = new THREE.Group();   // a few sheets, the top one written on, the ones under it a little askew
+    papers.position.set(x + 0.04 * d, TABLE_Y, 0.18);   // clear of her desk object
+    [[0.0026, 0.05, 0.007, -0.004], [0.0034, -0.035, -0.005, 0.003], [0.0042, 0, 0, 0]].forEach(([y, turn, dx, dz], i) => {
+      const sheet = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.29), new THREE.MeshLambertMaterial(i === 2 ? { map: T.page } : { color: 0xF3EEE6 }));
+      sheet.rotation.set(-Math.PI / 2, 0, d * 0.08 + turn); sheet.position.set(dx, y, dz); papers.add(sheet);
+    });
     const pad = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.6), new THREE.MeshBasicMaterial({ map: T.glow, color: 0xFFF6E8, transparent: true, opacity: Math.min(0.5, 0.08 + n / 24), depthWrite: false, blending: THREE.AdditiveBlending }));
     pad.rotation.x = -Math.PI / 2; pad.position.set(papers.position.x, TABLE_Y + 0.003, 0.18);
-    const obj = emblem(k, t);
+    const obj = emblem(k, t, fonts);
     obj.userData.owner = k;
     obj.position.set(x + 0.4 * d, TABLE_Y, 0.08);
     obj.rotation.y = -d * 0.35;   // turned a little toward the middle of the table
@@ -3108,11 +3280,29 @@ async function build() {
     const [a, c, e, b, d, f, g, hh] = v.map((x, i) => x / M[i][i]);
     return `matrix3d(${[a, b, 0, g, c, d, 0, hh, 0, 0, 1, 0, e, f, 0, 1].map(n => +n.toFixed(8)).join(",")})`;
   }
-  const corner = new THREE.Vector3();
+  const corner = new THREE.Vector3(), eye = new THREE.Vector3();
+  // how far along the open sheet (0 at the masthead, 1 at its foot) the rod's outline begins, seen from the camera: the
+  // two lines from the eye that touch the rod (a cylinder along the sheet's width) meet the paper's plane, and the nearer
+  // of the two, toward the masthead, is where the paper disappears under it
+  function rodCut() {
+    camera.getWorldPosition(eye); B.group.worldToLocal(eye);
+    const { y: yc, z: zc } = B.rod.position, r = B.rodR, yp = B.corners[0].y, { L, Z0 } = B.size;
+    const dy = eye.y - yc, dz = eye.z - zc, D = Math.hypot(dy, dz);
+    if (D <= r * 1.01) return 1;
+    const base = Math.atan2(dy, dz), a = Math.acos(r / D);
+    let z = zc;
+    for (const sd of [-1, 1]) {
+      const th = base + sd * a, ty = yc + r * Math.sin(th), tz = zc + r * Math.cos(th);
+      if (eye.y - ty <= 1e-6) continue;   // a line that rises past the rod never meets the paper
+      const t = (eye.y - yp) / (eye.y - ty);
+      z = Math.min(z, eye.z + (tz - eye.z) * t);
+    }
+    return THREE.MathUtils.clamp((z - Z0) / L, 0, 1);
+  }
   function pinSheet(on) {   // returns true while the print is still settling, so the frame keeps drawing
     if (!SHEET) return false;
     if (!on) {
-      if (SHEET.classList.contains("on-sheet")) { SHEET.classList.remove("on-sheet"); delete SHEET.dataset.w; }
+      if (SHEET.classList.contains("on-sheet")) { SHEET.classList.remove("on-sheet"); delete SHEET.dataset.w; delete SHEET.dataset.under; }
       return false;
     }
     camera.updateMatrixWorld();
@@ -3129,6 +3319,11 @@ async function build() {
       SHEET.style.width = `${w}px`; SHEET.style.height = `${SHEET.dataset.h}px`;
     }
     SHEET.style.transform = homography(+SHEET.dataset.w, +SHEET.dataset.h, q);
+    // the paper goes in under the rod at its foot, so the print stops where the rod's outline begins, seen from here (Dec
+    // 2026, Adriana: the print lay over the rod). Its last lines scroll clear of it.
+    const h = +SHEET.dataset.h, under = Math.max(0, Math.ceil(h * (1 - rodCut()) + 1));
+    SHEET.style.clipPath = `inset(0 0 ${under}px 0)`;
+    if (!SHEET.dataset.under || under > +SHEET.dataset.under + 2) { SHEET.dataset.under = under + 6; SHEET.style.setProperty("--under", `${under + 6}px`); }
     const fresh = !SHEET.classList.contains("on-sheet");
     SHEET.classList.add("on-sheet");
     return fresh;
@@ -3282,6 +3477,9 @@ async function build() {
     if (!s) return;
     if (k === "archive" && FREE() && H.select) { H.select("archive"); return; }   // exploring: walk up to the open case
     if (s.away && !opened) window.open(s.url, "_blank", "noopener");
+    if (!s.away && !document.querySelector(`link[rel=prefetch][href="${s.url}"]`)) {   // fetched while she walks, so it opens at once
+      const l = document.createElement("link"); l.rel = "prefetch"; l.href = s.url; document.head.append(l);
+    }
     const yaw = s.yaw + Math.PI * 2 * Math.round((C.yaw - s.yaw) / (Math.PI * 2));   // turn the short way
     if (FREE()) {
       if (S.beat && S.beat !== "arrive") { S.keep = true; H.select(null); }   // put away any open card first
@@ -3683,7 +3881,7 @@ async function build() {
   // (html.carry, set by the page's head script), so the hall never goes away between pages (Dec 2026, Adriana: a
   // glitch every time a volume was taken out: the hall went, the page came up on plain stone, then the hall came back)
   const keepFrame = () => {
-    if (!canvas.classList.contains("ready") || still() || !canvas.clientWidth) return;
+    if (!canvas.classList.contains("ready") || matchMedia("(prefers-reduced-motion: reduce)").matches || !canvas.clientWidth) return;
     if (composer) composer.render(0); else renderer.render(scene, camera);   // drawn and read in the same moment
     const w = Math.min(canvas.clientWidth, 1600), h = Math.round(w * canvas.clientHeight / canvas.clientWidth), c = document.createElement("canvas");
     c.width = w; c.height = h; c.getContext("2d").drawImage(canvas, 0, 0, w, h);
@@ -3696,7 +3894,8 @@ async function build() {
   canvas.addEventListener("webglcontextlost", e => { e.preventDefault(); clearInterval(S.chat); canvas.remove(); keys.remove(); document.documentElement.classList.remove("gl"); H.handBack(); });
   // before the first frame: merge the still things, and compile the shaders without freezing the page
   try {
-    ORDER.forEach(k => { bakeLocal(A[k].fig, new Set([A[k].body, ...A[k].feet, ...(A[k].hang ? [A[k].hang.mesh] : [])])); bakeLocal(A[k].seat, new Set([A[k].chair, A[k].panel])); });
+    ORDER.forEach(k => { bakeLocal(A[k].fig, new Set([A[k].body, ...A[k].feet, ...(A[k].hang ? [A[k].hang.mesh] : [])])); bakeLocal(A[k].seat, new Set([A[k].chair, A[k].panel]));
+      bakeLocal(A[k].obj, new Set(A[k].obj.userData.live)); });   // her desk object's still parts, merged among themselves
     bake(scene, [...pickables, ...ORDER.flatMap(k => [A[k].seat, A[k].wine.g, A[k].bubble, ...A[k].motes]), B.group, B.halo, ...hangings, ...menu.live, ...furnished.live, ...doors.live, ...(STUDY ? [STUDY.group] : [])]);
     if (STUDY) bakeLocal(STUDY.group.children[0], new Set());   // the study's own still parts, merged among themselves
   } catch (e) { console.warn("femswarm hall: not baked", e); }

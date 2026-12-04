@@ -1158,7 +1158,7 @@ html.explore #latest .ctas { justify-content: center; margin-top: 14px; }
    unrolled on the table). The hall pins this print onto the open sheet (pinSheet in ui/world.js: its size, and a matrix3d
    that lays its corners on the sheet's), and shows it there (.on-sheet); leaving, it fades back into the sheet, which then
    rolls up. Plain paper the colour of the sheet, with no torn edge, tilt, or slide, since it is the sheet. */
-html.explore main > section#latest { inset: 0 auto auto 0; margin: 0; max-height: none; transform-origin: 0 0; padding: 22px 24px 20px; border: 0; box-shadow: none;
+html.explore main > section#latest { inset: 0 auto auto 0; margin: 0; max-height: none; transform-origin: 0 0; padding: 22px 24px calc(20px + var(--under, 0px)); border: 0; box-shadow: none;
   -webkit-mask: none; mask: none; background: var(--grain), linear-gradient(#FBFAF7, #F4F1EB); background-size: 180px, auto;
   opacity: 0; pointer-events: none; transition: opacity .3s ease; animation: none !important; }
 html.explore main > section#latest.on-sheet { opacity: 1; pointer-events: auto; }
@@ -1245,7 +1245,7 @@ html.explore.free .beat.arrive .beat-card::before, html.explore.free .beat.arriv
   html.explore .beat:not(.arrive) .beat-finds li { padding: 5px 8px; font-size: 13px; line-height: 1.35; }
 }
 </style>
-<script>(() => { try { const gl = !!document.createElement("canvas").getContext("webgl2"), d = document.documentElement; if (gl) d.classList.add("gl"); const f = JSON.parse(sessionStorage.getItem("femswarm-frame") || "null"); sessionStorage.removeItem("femswarm-frame"); if (gl && f && Date.now() - f.t < 20000 && Math.abs(f.w - innerWidth) < 4 && Math.abs(f.h - innerHeight) < 90 && !matchMedia("(prefers-reduced-motion: reduce)").matches) { d.classList.add("carry"); d.style.setProperty("--carry", `url("${f.src}")`); } } catch (e) {} })();</script>
+<script>(() => { try { const gl = !!document.createElement("canvas").getContext("webgl2"), d = document.documentElement; if (gl) d.classList.add("gl"); const f = JSON.parse(sessionStorage.getItem("femswarm-frame") || "null"); sessionStorage.removeItem("femswarm-frame"); if (gl && f && Date.now() - f.t < 20000 && Math.abs(f.w - innerWidth) < 4 && Math.abs(f.h - innerHeight) < 90 && !matchMedia("(prefers-reduced-motion: reduce)").matches) { d.classList.add("carry"); d.style.setProperty("--carry", `url("${f.src}")`); window.femswarmCarry = f; } } catch (e) {} })();</script>
 <script type="importmap">{"imports": {"three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
 <body class="in-world">
@@ -1256,7 +1256,8 @@ window.femswarmHall = (() => {
   const W = JSON.parse(document.getElementById("world-data").textContent);
   const hash01 = s => { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); }
     h ^= h >>> 16; h = Math.imul(h, 0x85ebca6b); h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35); h ^= h >>> 16; return (h >>> 0) / 4294967296; };
-  const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const hold = document.getElementById("hall-art").dataset.hall === "still";   // behind the Evidence Map: a still picture
+  const still = () => hold || matchMedia("(prefers-reduced-motion: reduce)").matches;
   return { agents: W.agents, rooms: W.rooms, hash01, still, view: () => W.view, caption() {}, enterCaption() {},
     handOff() { document.documentElement.classList.add("world-on"); }, handBack() { document.documentElement.classList.remove("world-on"); } };
 })();
