@@ -1397,6 +1397,8 @@ const CLOCK_AT = { x: -3.94, z: -3.1, turn: 0.12 }, STAND_AT = { x: -4.2, z: 4.9
 const STATION = {
   archive: { url: "/femswarm/editions", at: [-(CASE_X - 0.27), 0.7, 1.25], yaw: Math.PI / 2, r: 2.0, pitch: 0.16, tip: "All weeks: open the case, or point at a volume" },
   register: { url: SUBSCRIBE, at: [STAND_AT.x, 1.05, STAND_AT.z], yaw: STAND_AT.turn - 0.18, r: 1.35, pitch: 0.55, away: true, tip: "Subscribe: sign the register for Women's Health, Computed" },
+  // the doorway leads straight to the Evidence Map (Dec 2026, Adriana: no card about the map on the way)
+  door: { url: "/femswarm/evidence", at: [0, 2.4, Z1 + 0.4], yaw: 0, r: 2.8, pitch: 0.04, tip: "The doorway: the Evidence Map" },
 };
 function stations(scene, shadows, view, fonts) {
   const std = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.55, ...o });
@@ -3131,7 +3133,7 @@ async function build() {
     if (s.away) return;
     setTimeout(() => {
       if (k === "archive" && PLACE && H.navigate) H.navigate(s.url); else location.href = s.url;
-    }, still() ? 0 : k === "archive" ? 1150 : 950);
+    }, still() ? 0 : k === "archive" ? 1150 : k === "door" ? 1300 : 950);
   }
   // one volume: off the shelf, lifted and turned to show its cover, then its issue opens
   const volTip = k => { const v = String(k).startsWith("vol:") && menu.shelf.vols[+k.slice(4)]; return v ? `Week ${v.n}${v.dates ? `: ${v.dates}` : ""}` : ""; };
