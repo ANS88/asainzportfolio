@@ -64,7 +64,7 @@ const SEATED = { x: NAVE + 4.4, z: -0.9 };   // where she sits in her study, fac
 /* Standing, to walk to her study (Dec 2026, Adriana: she stands up and walks the reader there), an agent is STAND of
    her seated size, her hips at 0.95: lifted by LIFT, so that her gown's hem (FOOT, in her own measure) meets the floor.
    Behind the chairs runs an aisle (AISLE) between their backs and the arcade, where the sideboard used to stand. */
-const STAND = 0.8, LIFT = 0.95 - 0.47 * STAND, FOOT = -LIFT / STAND, AISLE = -1.87, STAND_W = 0.93;   // STAND_W: standing, her shoulders a little narrower
+const STAND = 0.8, LIFT = 0.95 - 0.47 * STAND, FOOT = -LIFT / STAND, AISLE = -1.87, STAND_W = 1;   // STAND_W: standing, her bodice as wide as seated (it was slimmer before her arms)
 // an arched opening along the foot of a wall outline: up one side, over the arch, down the other
 const notch = (sh, u, v0 = 0, half = DOOR.half, spring = DOOR.spring) => { sh.lineTo(u - half, v0); sh.lineTo(u - half, v0 + spring); sh.absarc(u, v0 + spring, half, Math.PI, 0, true); sh.lineTo(u + half, v0); };
 // a shape's uvs spread across its box, as a plane's are, so a tiled texture lies on it the same way
@@ -826,14 +826,71 @@ function faceGeometry() {
   return g;
 }
 
-// the torso's line (turned on a lathe in `bust`), shared with what must lie clear of it
-const TORSO_PROF = [[0.001, 0.47], [0.3, 0.47], [0.4, 0.5], [0.445, 0.56], [0.465, 0.61], [0.47, Y(200) - 0.05], [0.465, Y(186)], [0.44, Y(176)], [0.39, Y(166)], [0.32, Y(158)], [0.24, Y(152)], [0.15, Y(148.5)], [0.075, Y(146.8)], [0.001, Y(146)]];
-const torsoLine = () => new THREE.SplineCurve(TORSO_PROF.map(([r, y]) => new THREE.Vector2(r, y))).getPoints(40);
-const torsoSquare = (c2, y) => 1 + 0.12 * Math.pow(c2, 4) * (y > Y(160) ? 1 : 0.4);   // squarer at the shoulders (c2: |sin| of the turn)
-// the robe's side line, from the shoulder line to the hem (`robeGeometry`)
-const ROBE_SIDE = [[0.43, 0.72], [0.462, 0.66], [0.472, 0.62], [0.462, 0.5], [0.44, 0.3], [0.41, 0.05], [0.395, -0.3], [0.386, -0.55],
-  [0.385, FOOT + 0.1], [0.389, FOOT + 0.04], [0.378, FOOT + 0.01], [0.35, FOOT]];
-const robeLine = () => new THREE.SplineCurve(ROBE_SIDE.map(([r, y]) => new THREE.Vector2(r, y))).getPoints(88).map(v => [v.x, Math.max(FOOT, v.y)]);
+/* Her dress (Dec 2026, Adriana: the outfits were boxy, "add more flow"): a fitted bodice with sloping shoulders, a soft
+   chest and a waist; her arms in sleeves, hanging at her sides with her hands folded in front of her waist (on her lap,
+   under the table's top, as she sits); and a skirt from the waist that flares to a round hem in deep, soft folds that
+   run a little on the slant, sways as she walks, and trails a little behind. Each agent's cut is her own (OUTFIT). */
+// the bodice's line (turned on a lathe in `bust`), shared with what must lie clear of it; below the waist (0.67) it is
+// her hips, always inside the skirt
+const TORSO_PROF = [[0.001, 0.47], [0.255, 0.47], [0.28, 0.5], [0.282, 0.56], [0.272, 0.62], [0.258, 0.67], [0.262, 0.72], [0.28, 0.78],
+  [0.288, 0.83], [0.282, 0.87], [0.262, 0.905], [0.215, 0.935], [0.155, 0.962], [0.1, 0.988], [0.066, 1.004], [0.001, 1.014]];
+const TORSO_F = 0.66, TORSO_B = 0.52;   // the bodice's depth in front and behind, as a share of its width
+const torsoLine = () => new THREE.SplineCurve(TORSO_PROF.map(([r, y]) => new THREE.Vector2(r, y))).getPoints(48);
+const torsoSquare = c2 => 1 + 0.05 * Math.pow(c2, 4);   // a little broader across than deep (c2: |sin| of the turn)
+// a point of the lathe's surface (x = r sin, z = r cos) as the bodice is shaped: broader across, deeper in front, with
+// a soft swell across the chest
+function shapeTorso(x, y, z) {
+  const r = Math.hypot(x, z) || 1, cs = z / r, Y_ = Math.max(0.47, y);
+  let Z = z * (z > 0 ? TORSO_F : TORSO_B);
+  if (z > 0) Z += 0.026 * Math.exp(-(((Y_ - 0.81) / 0.06) ** 2)) * cs ** 3 * Math.min(1, r / 0.2);
+  return [x * torsoSquare(Math.abs(x) / r), Y_, Z];
+}
+const bodiceFront = y => {   // how far the bodice comes forward at height y, on her middle line
+  const P = torsoLine();
+  for (let i = 0; i < P.length - 1; i++) if (y >= P[i].y && y <= P[i + 1].y) return shapeTorso(0, y, P[i].x + (P[i + 1].x - P[i].x) * (y - P[i].y) / (P[i + 1].y - P[i].y))[2];
+  return 0;
+};
+// the skirt's side line, from inside the bodice at the waist to the hem
+const ROBE_SIDE = [[0.24, 0.7], [0.268, 0.665], [0.287, 0.61], [0.302, 0.55], [0.312, 0.48], [0.33, 0.3], [0.35, 0.05], [0.369, -0.3], [0.384, -0.55],
+  [0.394, FOOT + 0.1], [0.398, FOOT + 0.04], [0.39, FOOT + 0.01], [0.365, FOOT]];
+const robeLine = () => new THREE.SplineCurve(ROBE_SIDE.map(([r, y]) => new THREE.Vector2(r, y))).getPoints(96).map(v => [v.x, Math.max(FOOT, v.y)]);
+// each agent's cut: how many folds and how deep, a train behind, a bustle (Wells), the lab coat over her dress (Elion),
+// her sleeves (radii from the shoulder to the wrist), and what she wears at the waist
+const OUTFIT = {
+  trota: { folds: 9, amp: 0.085, train: 0.08, sleeve: [0.062, 0.066, 0.06, 0.055, 0.055, 0.058], waist: "girdle", chevron: true },
+  gilbreth: { folds: 8, amp: 0.065, train: 0.04, sleeve: [0.06, 0.064, 0.058, 0.052, 0.047, 0.045], waist: "band", cuffs: true },
+  elion: { folds: 7, amp: 0.055, train: 0.05, sleeve: [0.062, 0.066, 0.061, 0.055, 0.051, 0.053], coat: true },
+  lamarr: { folds: 11, amp: 0.095, train: 0.08, sleeve: [0.056, 0.058, 0.053, 0.048, 0.043, 0.041], waist: "sash" },
+  walker: { folds: 8, amp: 0.07, train: 0.06, sleeve: [0.064, 0.08, 0.064, 0.053, 0.047, 0.045], waist: "belt", cuffs: true },
+  wells: { folds: 9, amp: 0.045, train: 0.04, bustle: 0.1, sleeve: [0.068, 0.098, 0.088, 0.056, 0.046, 0.044], buttons: true, cuffs: true },
+};
+// her arms: from inside her shoulder, down her side to the elbow, then forward to her hands, folded in front of her
+// waist (on her lap, under the table's top, as she sits). Mirrored for the left (s = -1)
+const ARM = s => [[s * 0.235, 0.9, -0.005], [s * 0.305, 0.862, 0], [s * 0.35, 0.775, -0.008], [s * 0.352, 0.714, 0.02], [s * 0.27, 0.708, 0.14], [s * 0.095, 0.708, 0.212]];
+function armCurve(s) { return new THREE.CatmullRomCurve3(ARM(s).map(p => new THREE.Vector3(...p)), false, "centripetal"); }
+// a sleeve's radius along the arm (t from shoulder to wrist), from the cut's radii at the arm's points
+function sleeveRadius(curve, radii) {
+  const pts = ARM(1), L = [0];
+  for (let i = 1; i < pts.length; i++) L.push(L[i - 1] + Math.hypot(...pts[i].map((v, j) => v - pts[i - 1][j])));
+  const knots = L.map(l => l / L[L.length - 1]);
+  return t => {
+    let i = 0;
+    while (i < knots.length - 2 && t > knots[i + 1]) i++;
+    const f = THREE.MathUtils.clamp((t - knots[i]) / (knots[i + 1] - knots[i]), 0, 1), e = f * f * (3 - 2 * f);
+    return radii[i] + (radii[i + 1] - radii[i]) * e;
+  };
+}
+// points all over a sleeve's surface (for what must lie clear of it)
+function sleevePoints(s, radii, nt = 160, na = 40) {
+  const c = armCurve(s), rad = sleeveRadius(c, radii), out = [], fr = c.computeFrenetFrames(nt, false);
+  for (let i = 0; i <= nt; i++) {
+    const t = i / nt, P = c.getPointAt(t), N = fr.normals[i], B = fr.binormals[i], r = rad(t);
+    for (let j = 0; j < na; j++) { const a = j / na * Math.PI * 2, cs = Math.cos(a), sn = Math.sin(a); out.push([P.x + r * (cs * N.x + sn * B.x), P.y + r * (cs * N.y + sn * B.y), P.z + r * (cs * N.z + sn * B.z)]); }
+  }
+  const sh = ARM(s)[1];   // and the round of her shoulder
+  for (let i = 0; i < 400; i++) { const u = Math.acos(1 - 2 * (i + 0.5) / 400), v = i * 2.399963; out.push([sh[0] + radii[1] * Math.sin(u) * Math.cos(v), sh[1] + radii[1] * Math.cos(u), sh[2] + radii[1] * Math.sin(u) * Math.sin(v)]); }
+  return out;
+}
 
 /* What hangs from her head and lies on her shoulders (Dec 2026, Adriana: Trota's veil was cut off by her body as she
    walked): one sheet, with a little thickness, from her head down to a hem on her shoulders and back. Its top turns
@@ -842,9 +899,9 @@ const robeLine = () => new THREE.SplineCurve(ROBE_SIDE.map(([r, y]) => new THREE
    built clear of everything it could meet: pushed out, row by row, until its inside is clear of her torso and the
    robe's top (by REACH, how far they come out at each height and turn) and of what her head carries (ellipsoids), in
    every pose her head takes (turned either way as far as she looks, up and down, tilted), then smoothed, never in. */
-let REACH = null;
-function reach() {   // how far her torso and the robe's top come out from her middle line: [turn][height], seated (the widest)
-  if (REACH) return REACH;
+const REACH = {};
+function reach(k = "trota") {   // how far her bodice, the skirt's top, and her arms come out from her middle line: [turn][height], seated
+  if (REACH[k]) return REACH[k];
   const NT = 360, Y0 = 0.47, DY = 0.004, NY = Math.ceil((1.05 - Y0) / DY) + 1, far = new Float32Array(NT * NY);
   const mark = (line, shape) => {
     for (let i = 0; i < line.length - 1; i++) {
@@ -860,8 +917,14 @@ function reach() {   // how far her torso and the robe's top come out from her m
       }
     }
   };
-  mark(torsoLine().map(v => [v.x, Math.max(0.47, v.y)]), (x, z, y) => { const c2 = Math.abs(x) / (Math.hypot(x, z) || 1); return [x * torsoSquare(c2, y), z * (z > 0 ? 0.6 : 0.48)]; });
-  mark(robeLine().filter(([, y]) => y >= 0.4), (x, z) => { const r = Math.hypot(x, z) || 1, sn = x / r; return [x * (1 + 0.048 * sn ** 4), z * (z > 0 ? 0.6 : 0.48)]; });
+  mark(torsoLine().map(v => [v.x, Math.max(0.47, v.y)]), (x, z, y) => { const q = shapeTorso(x, y, z); return [q[0], q[2]]; });
+  const o = OUTFIT[k] || OUTFIT.trota;
+  mark(robeLine().filter(([, y]) => y >= 0.4), (x, z, y) => { const q = robeShape(o, x, y, z, 0); return [q[0], q[2]]; });
+  [-1, 1].forEach(sd => sleevePoints(sd, o.sleeve).forEach(([x, y, z]) => {   // her arms
+    const b = Math.round((y - Y0) / DY); if (b < 0 || b >= NY) return;
+    const t = Math.floor(((Math.atan2(x, z) + Math.PI * 2) % (Math.PI * 2)) / (Math.PI * 2) * NT) % NT, i = t * NY + b;
+    far[i] = Math.max(far[i], Math.hypot(x, z));
+  }));
   const at = (th, y) => {   // the farthest reach near this turn and height (the neighbouring bins too: never short)
     const b = Math.round((y - Y0) / DY);
     if (b < -1 || b > NY) return 0;
@@ -870,7 +933,7 @@ function reach() {   // how far her torso and the robe's top come out from her m
     for (let dt = -1; dt <= 1; dt++) for (let db = -1; db <= 1; db++) { const bb = THREE.MathUtils.clamp(b + db, 0, NY - 1); m = Math.max(m, far[((t + dt + NT) % NT) * NY + bb]); }
     return m;
   };
-  return (REACH = at);
+  return (REACH[k] = at);
 }
 // her head's motion about the neck, as the frame loop sets it (the neck tilts, then the head nods and turns), taken `w`
 // of the way: a 3x4 matrix in a flat array
@@ -888,10 +951,10 @@ function headMotion(w, tilt, nod, yaw, out = new Float64Array(12)) {
 }
 const POSES = [];
 [-0.75, -0.4, 0, 0.4, 0.75].forEach(yaw => [-0.32, 0, 0.28].forEach(nod => [-0.1, 0, 0.1].forEach(tilt => POSES.push([tilt, nod, yaw]))));
-function sheet({ grid, w, push, heads, gap = 0.012, thick, mat }) {
+function sheet({ grid, w, push, heads, gap = 0.012, thick, mat, k }) {
   // grid[r][c]: [x, y, z] the inside of the sheet as drawn; w[r]: how far row r turns with her head; push[r]: whether
   // row r may be pushed out (the rows on her head are drawn clear already); heads: ellipsoids her head carries, at rest
-  const R = grid.length, N = grid[0].length, far = reach();
+  const R = grid.length, N = grid[0].length, far = reach(k);
   const th = grid.map(row => row.map(([x, , z]) => Math.atan2(x, z)));
   const rho = grid.map(row => row.map(([x, , z]) => Math.hypot(x, z)));
   const inv = POSES.map(() => new Float64Array(12));
@@ -998,7 +1061,7 @@ const smooth = (a, b, x) => { const t = THREE.MathUtils.clamp((x - a) / (b - a),
 const HEAD_Y = () => PIVOT_Y + HEAD.at;   // the head's centre, at rest
 // Trota's veil: over her head (round her wimple, open in front of it), falling from her head over her shoulders and down
 // her back, its front edges coming forward a little over her shoulders, its hem lower behind
-function veilSheet(mat) {
+function veilSheet(mat, k = "trota") {
   const hc = HEAD_Y() + 0.01, ex = HEAD.rx * 1.3, ey = HEAD.ry * 1.3, ez = HEAD.rz * 1.28, PSI = Math.PI * 0.56, N = 56, RH = 16, RD = 30;
   const grid = [], w = [], push = [];
   const open = v => 1.15 - 0.22 * v;   // half the opening in front, from her head (1.15) to the hem
@@ -1012,20 +1075,21 @@ function veilSheet(mat) {
     const v = r / RD, o = open(v), row = [];
     for (let c = 0; c < N; c++) {
       const t = o + (Math.PI * 2 - 2 * o) * c / (N - 1), back = (1 - Math.cos(t)) / 2;   // 0 in front, 1 behind
-      // its hem lower behind, curving up toward its front edges (above the table's top, as she sits close to it)
-      const e = smooth(0.5, 0.25, back), hem = (0.69 - 0.11 * back) * (1 - e) + 0.81 * e, y = y0 + (hem - y0) * v, f = Math.pow(v, 0.6);   // drawn a little inside her: pushed out, it lies on her shoulders
-      const a = a0 + (0.42 - a0) * f, b = b0 + (0.3 - b0) * f, rr = 1 / Math.hypot(Math.sin(t) / a, Math.cos(t) / b);
+      // its hem low down her back, over her upper arms at her sides (above her elbows), curving up toward its front
+      // edges (above the table's top, as she sits close to it)
+      const hem = 0.81 - 0.23 * back * back, y = y0 + (hem - y0) * v, f = Math.pow(v, 0.6);   // drawn a little inside her: pushed out, it lies on her shoulders
+      const a = a0 + (0.34 - a0) * f, b = b0 + (0.27 - b0) * f, rr = 1 / Math.hypot(Math.sin(t) / a, Math.cos(t) / b);
       row.push([rr * Math.sin(t), y, rr * Math.cos(t)]);
     }
     grid.push(row); w.push(+smooth(0.98, 1.17, y0 + (0.62 - y0) * v).toFixed(3)); push.push(true);
   }
   const hc0 = HEAD_Y();
-  return sheet({ grid, w, push, mat, thick: () => 0.007,
+  return sheet({ grid, w, push, mat, k, thick: () => 0.007,
     heads: [{ c: [0, hc0 - 0.02, 0], r: [HEAD.rx * 1.14, HEAD.ry * 1.22, HEAD.rz * 1.14] }] });   // her wimple, and her head inside it
 }
 // Lamarr's long hair: from under her cap, behind her ears, down her back below her shoulders and forward over them,
 // in waves
-function hairSheet(mat) {
+function hairSheet(mat, k = "lamarr") {
   const hc = HEAD_Y(), N = 52, RS = 40, top = hc + 0.1;
   const grid = [], w = [], push = [];
   for (let r = 0; r < RS; r++) {
@@ -1035,13 +1099,13 @@ function hairSheet(mat) {
       const t = o + (Math.PI * 2 - 2 * o) * c / (N - 1), back = (1 - Math.cos(t)) / 2;
       // over her shoulders onto her chest (above the table's top, as she sits at it), lower behind, in locks
       const hem = 0.85 - 0.16 * back + 0.018 * Math.sin(t * 11) + 0.01 * Math.sin(t * 5), y = top + (hem - top) * v;
-      const f = Math.pow(v, 0.7), a = 0.17 + (0.4 - 0.17) * f, b = 0.225 + (0.26 - 0.225) * f;
+      const f = Math.pow(v, 0.7), a = 0.17 + (0.33 - 0.17) * f, b = 0.225 + (0.25 - 0.225) * f;
       const wave = 0.016 * v * (0.5 + 0.5 * Math.sin(t * 9 + v * 5)), rr = 1 / Math.hypot(Math.sin(t) / a, Math.cos(t) / b) + wave;
       row.push([rr * Math.sin(t), y, rr * Math.cos(t)]);
     }
     grid.push(row); w.push(+smooth(1.0, 1.22, top + (0.75 - top) * v).toFixed(3)); push.push(true);
   }
-  return sheet({ grid, w, push, mat, gap: 0.01, thick: r => 0.004 + 0.01 * Math.min(1, r / 6, (RS - 1 - r) / 8),   // thin at the top, under her cap, and at its ends
+  return sheet({ grid, w, push, mat, k, gap: 0.01, thick: r => 0.004 + 0.01 * Math.min(1, r / 6, (RS - 1 - r) / 8),   // thin at the top, under her cap, and at its ends
     heads: [{ c: [0, hc, 0], r: [HEAD.rx * 1.02, HEAD.ry, HEAD.rz * 1.1] },   // her head (as far out as it comes behind)
       ...[-1, 1].flatMap(s => [{ c: [s * HEAD.rx * 0.97, hc - 0.03, -0.012], r: [0.03, 0.04, 0.032] },   // her ears
         { c: [s * 31.6 * U, hc - 14 * U, 0.02], r: [0.016, 0.016, 0.016] }, { c: [s * 31.8 * U, hc - 22 * U, 0.015], r: [0.02, 0.02, 0.02] }])] });   // and earrings
@@ -1049,40 +1113,85 @@ function hairSheet(mat) {
 
 function bust(k, c, faceTex) {
   const skin = clay(c.skin), hair = glaze(c.hair), cloth = fabric(c.cloth), trim = fabric(c.trim), accent = glaze(c.accent);
-  // the torso: the portrait's shoulder line, smoothed and turned on a lathe, then shaped: square shoulders, a chest,
-  // and a flatter back, in one surface
-  // (below the shoulder line, Y(200), it rounds in smoothly to her seat: always inside her robe, which crosses this
-  // surface at a shallow angle just under the shoulder line, so the two read as one)
-  const prof = TORSO_PROF;
-  const torso = new THREE.LatheGeometry(torsoLine(), 72), tp = torso.attributes.position;
-  for (let i = 0; i < tp.count; i++) {
-    const x = tp.getX(i), y = tp.getY(i), z = tp.getZ(i), r = Math.hypot(x, z) || 1, c2 = Math.abs(x) / r;
-    const sq = torsoSquare(c2, y);   // squarer at the shoulders
-    tp.setXYZ(i, x * sq, Math.max(0.47, y), z * (z > 0 ? 0.6 : 0.48));   // never below her seat's top (the curve can dip)
-  }
+  const o = OUTFIT[k];
+  const body = dressMaterial(c, o, false), sleeveMat = fabric(c.cloth);
+  // the bodice: its line turned on a lathe, then shaped (shapeTorso): sloping shoulders, a soft chest, a waist; below
+  // the waist her hips, always inside the skirt
+  const torso = new THREE.LatheGeometry(torsoLine(), 96), tp = torso.attributes.position;
+  for (let i = 0; i < tp.count; i++) tp.setXYZ(i, ...shapeTorso(tp.getX(i), tp.getY(i), tp.getZ(i)));
   torso.computeVertexNormals();
-  const bodyMesh = new THREE.Mesh(torso, cloth);
-  const front = y => {   // how far the clothes come forward at height y
-    for (let i = 0; i < prof.length - 1; i++) {
-      const [r0, y0] = prof[i], [r1, y1] = prof[i + 1];
-      if (y >= y0 && y <= y1) return (r0 + (r1 - r0) * (y - y0) / (y1 - y0)) * 0.6;
-    }
-    return 0;
-  };
+  const bodyMesh = new THREE.Mesh(torso, body);
+  const front = bodiceFront;
   const extra = [];
   const put = (m, x, y, z) => { m.position.set(x, y, z); extra.push(m); return m; };
   const neckMesh = put(new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.074, Y(118) - Y(172), 40, 1, true), skin), 0, (Y(118) + Y(172)) / 2, -0.01);
-  // clothes: a collar, a neckline, a brooch, pearls
+  // her arms, in sleeves of her cut, with her hands folded in front of her waist
+  [-1, 1].forEach(sd => {
+    const cv = armCurve(sd), rad = sleeveRadius(cv, o.sleeve), NT = 64, NA = 28, fr = cv.computeFrenetFrames(NT, false), pos = [], idx = [];
+    for (let i = 0; i <= NT; i++) {
+      const t = i / NT, P = cv.getPointAt(t), N = fr.normals[i], B = fr.binormals[i], r = rad(t);
+      for (let j = 0; j <= NA; j++) { const q = j / NA * Math.PI * 2, cs = Math.cos(q), sn = Math.sin(q); pos.push(P.x + r * (cs * N.x + sn * B.x), P.y + r * (cs * N.y + sn * B.y), P.z + r * (cs * N.z + sn * B.z)); }
+    }
+    for (let i = 0; i < NT; i++) for (let j = 0; j < NA; j++) { const a0 = i * (NA + 1) + j, b0 = a0 + NA + 1; idx.push(a0, b0, a0 + 1, b0, b0 + 1, a0 + 1); }
+    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+    // which way the faces turn depends on the frames: turn them outward if need be
+    const nn = g.attributes.normal, mid = cv.getPointAt(0.5); if ((pos[3 * (NT / 2 * (NA + 1)) ] - mid.x) * nn.getX(NT / 2 * (NA + 1)) + (pos[3 * (NT / 2 * (NA + 1)) + 1] - mid.y) * nn.getY(NT / 2 * (NA + 1)) + (pos[3 * (NT / 2 * (NA + 1)) + 2] - mid.z) * nn.getZ(NT / 2 * (NA + 1)) < 0) { for (let q = 0; q < idx.length; q += 3) [idx[q + 1], idx[q + 2]] = [idx[q + 2], idx[q + 1]]; g.setIndex(idx); g.computeVertexNormals(); }
+    extra.push(new THREE.Mesh(g, sleeveMat));
+    const sh = ARM(sd)[1];
+    put(ellipsoid(o.sleeve[1], o.sleeve[1], o.sleeve[1], sleeveMat, 28), ...sh);   // the round of her shoulder
+    const end = cv.getPointAt(1), tan = cv.getTangentAt(1), re = rad(1);
+    put(ellipsoid(re * 0.98, re * 0.98, re * 0.98, o.cuffs ? trim : sleeveMat, 24), end.x, end.y, end.z);   // the sleeve's end (a cuff of her collar's colour)
+    // her hand, out of the sleeve toward her middle; the right resting over the left
+    const hand = ellipsoid(0.038, 0.024, 0.066, skin, 24), at = end.clone().addScaledVector(tan, 0.048);
+    hand.position.set(at.x, at.y + (sd > 0 ? 0.012 : -0.002), at.z);
+    hand.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), tan.clone().setY(0).normalize());
+    extra.push(hand);
+  });
+  // clothes: a collar, a neckline, a brooch, pearls; and at her waist, a band, a belt, a sash, or a girdle
   if (["gilbreth", "walker", "wells"].includes(k)) {
     const collar = put(new THREE.Mesh(new THREE.TorusGeometry(0.085, 0.022, 12, 40), trim), 0, Y(145), 0.005); collar.rotation.x = Math.PI / 2 - 0.25; collar.scale.set(1, 0.8, 1);
   }
   if (k === "gilbreth") { const tie = put(new THREE.Mesh(new THREE.ConeGeometry(0.025, 0.1, 4), accent), 0, Y(166), front(Y(166)) + 0.005); tie.rotation.z = Math.PI; }
-  if (k === "walker") put(ellipsoid(0.026, 0.026, 0.012, accent), 0, Y(168), front(Y(168)) + 0.012);
-  if (k === "wells") put(ellipsoid(0.033, 0.027, 0.012, accent), 0, Y(167), front(Y(167)) + 0.012);
-  if (k === "elion") {
-    put(new THREE.Mesh(new THREE.ConeGeometry(0.085, 0.2, 3), clay(c.deep)), 0, Y(160), front(Y(160)) - 0.02).rotation.set(Math.PI, 0, 0);
-    for (let i = -2; i <= 2; i++) put(ellipsoid(0.017, 0.017, 0.017, trim, 12), i * 0.034, Y(147) - Math.abs(i) * -0.006 - 0.012, 0.07 - Math.abs(i) * 0.012);
+  if (k === "walker") put(ellipsoid(0.026, 0.026, 0.012, accent), 0, Y(168), front(Y(168)) + 0.01);
+  if (k === "wells") put(ellipsoid(0.033, 0.027, 0.012, accent), 0, Y(167), front(Y(167)) + 0.01);
+  if (k === "elion") for (let i = -2; i <= 2; i++) put(ellipsoid(0.017, 0.017, 0.017, trim, 12), i * 0.034, Y(147) - Math.abs(i) * -0.006 - 0.012, 0.07 - Math.abs(i) * 0.012);
+  const ring = (y0, h, out, mat, bulge = 0) => {   // a band round her waist, lying on the bodice (or the skirt's top)
+    const P = [[0, y0], [out, y0], [out + bulge, y0 + h / 2], [out, y0 + h], [0, y0 + h]].map(([d, y]) => [d, y]);
+    const lp = torsoLine(), rAt = y => { for (let i = 0; i < lp.length - 1; i++) if (y >= lp[i].y && y <= lp[i + 1].y) return lp[i].x + (lp[i + 1].x - lp[i].x) * (y - lp[i].y) / (lp[i + 1].y - lp[i].y); return 0.26; };
+    const skirt = y => { const R = robeLine(); for (let i = 0; i < R.length - 1; i++) { const [r0, ya] = R[i], [r1, yb] = R[i + 1]; if (y <= ya && y >= yb) return r0 + (r1 - r0) * (y - ya) / (yb - ya); } return 0; };
+    const g = new THREE.LatheGeometry(P.map(([d, y]) => new THREE.Vector2(Math.max(rAt(y), skirt(y) * 0.98) + d, y)), 96), gp = g.attributes.position;
+    for (let i = 0; i < gp.count; i++) { const q = shapeTorso(gp.getX(i), gp.getY(i), gp.getZ(i)); gp.setXYZ(i, q[0], gp.getY(i), q[2] * (gp.getZ(i) > 0 ? 1.04 : 1.08)); }
+    g.computeVertexNormals();
+    return put(new THREE.Mesh(g, mat), 0, 0, 0);
+  };
+  const W0 = 0.648;   // her waist
+  if (o.waist === "band") ring(W0, 0.04, 0.012, fabric(c.deep));
+  if (o.waist === "belt") { ring(W0 + 0.004, 0.034, 0.012, glaze(c.deep)); put(new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.042, 0.012), accent), 0, W0 + 0.021, front(0.67) + 0.03); }
+  if (o.waist === "sash") {   // a soft sash, tied in a bow behind her left hip, its ends falling a little way
+    const sash = fabric(new THREE.Color(c.cloth).lerp(new THREE.Color(0xFFFFFF), 0.35).getHex());
+    ring(W0 - 0.01, 0.06, 0.012, sash, 0.006);
+    const bx = -0.2, bz = -0.17, by = W0 + 0.02;
+    [-1, 1].forEach(sd => { const l = put(ellipsoid(0.05, 0.03, 0.022, sash, 20), bx + sd * 0.045 * 0.6, by + 0.008, bz - sd * 0.045 * 0.8); l.rotation.set(0, 0.65, sd * 0.35); });
+    put(ellipsoid(0.022, 0.024, 0.02, sash, 16), bx, by, bz - 0.012);
+    [-1, 1].forEach(sd => { const t = put(new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.16, 0.008), sash), bx + sd * 0.025, by - 0.09, bz - 0.03); t.rotation.set(-0.12, 0.65, sd * 0.12); });
   }
+  if (o.waist === "girdle") {   // a cord at her hips, knotted at her right side
+    const cord = glaze(c.trim), y = 0.6;
+    const R = robeLine(); let rr = 0.3; for (let i = 0; i < R.length - 1; i++) if (y <= R[i][1] && y >= R[i + 1][1]) rr = R[i][0];
+    const g = new THREE.TorusGeometry(1, 0.012 / rr, 10, 96), gp = g.attributes.position;
+    for (let i = 0; i < gp.count; i++) { const x = gp.getX(i) * rr, z = gp.getY(i) * rr, q = robeShape(o, x, y, z, 1); gp.setXYZ(i, q[0] * 1.03, y + gp.getZ(i) * rr, q[2] * 1.05); }
+    g.computeVertexNormals();
+    put(new THREE.Mesh(g, cord), 0, 0, 0);
+    const kx = 0.3, kz = 0.07;
+    put(ellipsoid(0.02, 0.018, 0.018, cord, 14), kx, y - 0.004, kz);
+    [0, 1].forEach(i => { const e = put(new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.09, 8), cord), kx + 0.005 + i * 0.012, y - 0.05, kz + 0.01 - i * 0.015); e.rotation.z = 0.06 + i * 0.05; });
+  }
+  if (o.chevron) [-1, 1].forEach(sd => {   // the band at her neckline, as in her portrait: a chevron, point down
+    const pts = []; for (let i = 0; i <= 12; i++) { const f = i / 12, x = sd * 0.1 * f, y = 0.85 + 0.07 * f; pts.push(new THREE.Vector3(x, y, front(y) * Math.sqrt(Math.max(0, 1 - (x / 0.28) ** 2)) + 0.006)); }
+    put(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 16, 0.007, 8), trim), 0, 0, 0);
+  });
+  if (o.buttons) for (let i = 0; i < 6; i++) { const y = 0.955 - i * 0.05; put(ellipsoid(0.012, 0.012, 0.007, accent, 12), 0, y, front(y) + 0.004); }
+  if (o.coat) [0.69, 0.635].forEach(y => put(ellipsoid(0.011, 0.011, 0.006, glaze(0xD9D4CB), 12), 0, y, front(Math.max(y, 0.67)) + 0.006));
   // the head, on a pivot at the neck: tilt in `neck`, turn in `turn`
   const neck = new THREE.Group(), turn = new THREE.Group();
   neck.position.set(0, Y(150), 0);
@@ -1138,7 +1247,7 @@ function bust(k, c, faceTex) {
   if (hang) extra.push(hang.mesh);
   // below the bust, one robe from her waist to the floor (robeGeometry), seated or standing, with her shoes stepping out
   // from under its hem: she never shows legs, and she sits down and stands up in one continuous shape
-  const robe = new THREE.Mesh(robeGeometry(), cloth);
+  const robe = new THREE.Mesh(robeGeometry(k), dressMaterial(c, o, true));
   robe.morphTargetInfluences[0] = 1;   // seated
   extra.push(robe);
   const shoe = glaze(0x3A2E26);
@@ -1156,12 +1265,26 @@ function bust(k, c, faceTex) {
    top) and falls to the floor in front of the seat (clear of its front edge and of the table's legs), its back tucked
    under her on the seat. One geometry, shared by all six. */
 const ROBE_FEET = { sit: [0.04, 0.56], stand: [FOOT + 0.04, 0.16] };   // her shoes' height and how far forward, seated and standing
-let ROBE_GEO = null;
-function robeGeometry() {
-  if (ROBE_GEO) return ROBE_GEO;
+// a point of the skirt's lathe (x = r sin, z = r cos, at height y) as the agent's skirt is cut, standing: rounder
+// toward the hem, deeper in front than behind, with her train and (Wells) a bustle, in deep soft folds that run a little
+// on the slant and lift the hem a little where they fall. `lap` (seated, 0 to 1): smoothed over her lap, no train
+function robeShape(o, x, y, z, lap = 0) {
+  const r = Math.hypot(x, z) || 1e-6, sn = x / r, cs = z / r, th = Math.atan2(x, z);
+  const down = THREE.MathUtils.clamp((0.5 - y) / (0.5 - FOOT), 0, 1), ease = down * down * (3 - 2 * down);
+  const slant = th + 0.35 * down;
+  const wave = 0.72 * Math.sin(slant * o.folds + 0.6) + 0.28 * Math.sin(slant * (o.folds - 3) + 2.1);
+  const R = r * (1 + (wave * 1.3 - 0.35) * o.amp * Math.pow(down, 1.3) * (1 - 0.75 * lap));   // folds mostly in: deep valleys, soft ridges
+  const zf = 0.6 + 0.18 * ease, zb = 0.54 + 0.12 * ease + (1 - lap) * (o.train * Math.pow(down, 2.2) + (o.bustle || 0) * Math.exp(-(((y - 0.36) / 0.13) ** 2)));
+  const lift = (1 - lap) * 0.016 * (0.5 + 0.5 * wave) * THREE.MathUtils.clamp(1 - (y - FOOT) / 0.12, 0, 1) * (y > FOOT + 0.001 ? 1 : 0);
+  return [R * sn * (1 + 0.04 * sn ** 4), y + lift, R * cs * (cs > 0 ? zf : zb)];
+}
+const ROBE_GEO = {};
+function robeGeometry(k) {
+  if (ROBE_GEO[k]) return ROBE_GEO[k];
+  const o = OUTFIT[k];
   const rows = robeLine();
   rows.push([0.24, FOOT], [0.12, FOOT], [0.001, FOOT]);   // the underside of the hem, closed
-  const J = 72, n = rows.length, stand = [], sit = [];
+  const J = 120, n = rows.length, stand = [], sit = [];
   const WAIST = 0.47, LEN = WAIST - FOOT;
   // seated, the robe's centre line below the waist (u from waist to hem): which way it runs (phi: 0 down, pi/2 forward),
   // where it is, and how wide and deep it is across (sx, sz)
@@ -1175,13 +1298,12 @@ function robeGeometry() {
     return { phi: 0, sx: 0.72 + 0.02 * f, sz: 0.45 + 0.05 * f, y: WAIST * (1 - f), z: 0.48 + 0.04 * f };
   };
   rows.forEach(([r, y]) => {
-    const amp = 0.03 * THREE.MathUtils.clamp((0.35 - y) / 0.9, 0, 1), slim = 1 - (1 - STAND_W) * THREE.MathUtils.clamp((y - 0.2) / 0.44, 0, 1);
     for (let j = 0; j <= J; j++) {
-      const th = j / J * Math.PI * 2, sn = Math.sin(th), cs = Math.cos(th), pleat = 1 + amp * Math.sin(th * 9);
-      const L = r * sn * (1 + 0.048 * sn ** 4) * pleat, D = r * cs * (cs > 0 ? 0.6 : 0.48) * pleat;
-      stand.push(L * slim, y, D);
-      if (y >= WAIST) { sit.push(L, y, D); continue; }
-      const b = bend((WAIST - y) / LEN, r * 0.48 * 1.03);
+      const th = j / J * Math.PI * 2, x = r * Math.sin(th), z = r * Math.cos(th);
+      stand.push(...robeShape(o, x, y, z, 0));
+      if (y >= WAIST) { sit.push(...robeShape(o, x, y, z, 0)); continue; }
+      const u = (WAIST - y) / LEN, [L, , D] = robeShape(o, x, y, z, u < 0.47 ? 1 : 0.55);
+      const b = bend(u, r * 0.55 * 1.03);
       sit.push(L * b.sx, b.y + D * b.sz * Math.sin(b.phi), b.z + D * b.sz * Math.cos(b.phi));
     }
   });
@@ -1204,7 +1326,32 @@ function robeGeometry() {
   geo.morphAttributes.normal = [normalsOf(sit)];
   geo.computeBoundingSphere();
   geo.boundingSphere.radius += 0.6;   // seated, the robe reaches forward past the standing shape's bounds
-  return (ROBE_GEO = geo);
+  return (ROBE_GEO[k] = geo);
+}
+
+// her dress's cloth: on the skirt, a sway as she walks (the hem swings a little behind each step and trails); and for
+// Elion, her lab coat over her dress (white, open in a V at the neck and below the waist, ending below the knee),
+// decided from the dress's own standing shape so it stays put as she sits
+function dressMaterial(c, o, skirt) {
+  const m = fabric(c.cloth), u = { sway: { value: new THREE.Vector3() }, dress: { value: new THREE.Color(c.deep) } };
+  m.userData.u = u;
+  m.onBeforeCompile = sh => {
+    sh.uniforms.uSway = u.sway; sh.uniforms.uDress = u.dress;
+    sh.vertexShader = "uniform vec3 uSway;\nvarying vec3 vRest;\n" + sh.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nvRest = position;");
+    if (skirt) sh.vertexShader = sh.vertexShader.replace("#include <morphtarget_vertex>", `#include <morphtarget_vertex>
+      { float f = pow(clamp((0.45 - position.y) / ${(0.45 - FOOT).toFixed(4)}, 0.0, 1.0), 1.6);
+        transformed.x += uSway.x * f * sin(uSway.z - f * 1.3); transformed.z -= uSway.y * f; }`);
+    if (o.coat) {
+      sh.fragmentShader = "uniform vec3 uDress;\nvarying vec3 vRest;\n" + sh.fragmentShader.replace("#include <color_fragment>", `#include <color_fragment>
+      { float th = atan(vRest.x, vRest.z), d = 0.0;
+        if (vRest.y > 0.73 && vRest.z > 0.0) d = step(abs(vRest.x), 0.125 * (vRest.y - 0.73) / 0.27);
+        if (vRest.y < 0.6) d = max(d, step(abs(th), 0.15 + 0.2 * clamp((0.6 - vRest.y) / 0.9, 0.0, 1.0)));
+        if (vRest.y < -0.3) d = 1.0;
+        diffuseColor.rgb = mix(diffuseColor.rgb, uDress, d); }`);
+    }
+  };
+  m.customProgramCacheKey = () => (skirt ? "skirt" : "bodice") + (o.coat ? "+coat" : "");
+  return m;
 }
 
 /* ---------- the hall's furnishings: a rug under the table, low bookcases along both walls, iron candle stands,
@@ -2687,7 +2834,8 @@ async function build() {
     a.robe.morphTargetInfluences[0] = 1 - p;
     a.fig.scale.setScalar(sc);
     a.fig.position.y = -sc * p * FOOT;
-    a.body.scale.x = 1 - (1 - STAND_W) * p;   // standing, her shoulders a little narrower: 0.73 across, through arches 0.9 wide
+    a.body.scale.x = 1 - (1 - STAND_W) * p;
+    a.robe.material.userData.u.sway.value.set(0, 0, 0);   // her skirt still (it sways only as she walks)
     a.feet.forEach((f, i) => { f.position.y = F.sit[0] + (F.stand[0] - F.sit[0]) * p; f.position.z = F.sit[1] + (F.stand[1] - F.sit[1]) * p + (i ? -a.step : a.step); });
   }
   // the window onto the hall: where her page leaves the room in view (beside the sheet on a wide screen, above it on a
@@ -2762,6 +2910,7 @@ async function build() {
       a.fig.rotation.y = T_.yaw + 0.03 * Math.sin(ph) * amp;   // a step, a sway
       a.fig.rotation.z = 0.016 * Math.sin(ph) * amp;
       a.step = 0.08 * Math.sin(ph) * amp; a.feet.forEach((f, i) => { f.position.z = ROBE_FEET.stand[1] + (i ? -a.step : a.step); });
+      a.robe.material.userData.u.sway.value.set(0.03 * amp, 0.03 * amp, ph);   // her skirt swings behind each step, and trails
       a.pos = { x: q.x, z: q.z };
       if (!T_.open && T_.s > T_.sDoor - 2.6) {   // her door opens as she comes; her desk object is waiting on her desk
         T_.open = true; doors.set(k, true);
@@ -3165,31 +3314,25 @@ async function build() {
   H.unshelveIssue = n => { const i = menu.shelf.vols.findIndex(v => v.n === n); if (i < 0) return false; unshelve(`vol:${i}`); return true; };
   H.visit = visit;
   H.faces = () => Object.fromEntries(ORDER.map(k => [k, A[k].face]));   // which face each shows, for tests
-  // for tests: how far anything her head carries goes into what stays still (her torso, the robe's top, her collar,
-  // pearls, brooch), in each of the poses her head takes; and how far into her veil or hair it goes. In metres, the worst
+  // for tests: how far anything her head carries goes into what stays still (her bodice, her arms, the skirt's top:
+  // `reach`), in each of the poses her head takes. In metres, the worst, for the poses where it is more than 2 mm
   H.headCheck = k => {
-    const a = A[k], far = reach(), v = new THREE.Vector3(), out = [];
-    const still = a.fig.children.filter(o => o.isMesh && o !== a.body && o !== a.robe && !a.feet.includes(o) && o.userData.part !== "neck" && o.userData.part !== "sheet");
+    const a = A[k], far = reach(k), v = new THREE.Vector3(), out = [];
     const keep = [a.neck.rotation.z, a.turn.rotation.x, a.turn.rotation.y];
     POSES.forEach(([t, n, yw]) => {
       a.neck.rotation.z = t; a.turn.rotation.x = n; a.turn.rotation.y = yw;
       a.fig.updateMatrixWorld(true);
-      let worst = 0, what = "";
+      let worst = 0;
       a.neck.traverse(o => {
         if (!o.isMesh) return;
         const P = o.geometry.attributes.position;
         for (let i = 0; i < P.count; i += 2) {
           v.fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld); a.fig.worldToLocal(v);
           const d = far(Math.atan2(v.x, v.z), v.y) - Math.hypot(v.x, v.z);
-          if (v.y < 1.03 && d > worst) { worst = d; what = "torso"; }
-          still.forEach(m => {   // inside a still part's box, shrunk a little (a coarse test: these are small, rounded parts)
-            const q = m.worldToLocal(v.clone().applyMatrix4(a.fig.matrixWorld)), bb = m.geometry.boundingBox || (m.geometry.computeBoundingBox(), m.geometry.boundingBox);
-            const inset = Math.min(bb.max.x - q.x, q.x - bb.min.x, bb.max.y - q.y, q.y - bb.min.y, bb.max.z - q.z, q.z - bb.min.z) * Math.min(m.scale.x, m.scale.y, m.scale.z);
-            if (inset > worst) { worst = inset; what = m.geometry.type; }
-          });
+          if (v.y < 1.03 && d > worst) worst = d;
         }
       });
-      out.push([t, n, yw, +worst.toFixed(4), what]);
+      out.push([t, n, yw, +worst.toFixed(4)]);
     });
     [a.neck.rotation.z, a.turn.rotation.x, a.turn.rotation.y] = keep;
     a.fig.updateMatrixWorld(true);
@@ -3208,7 +3351,22 @@ async function build() {
     for (let i = 0; i < P.count; i += every) { v.set(P.getX(i) + (M.getX(i) - P.getX(i)) * w, P.getY(i) + (M.getY(i) - P.getY(i)) * w, P.getZ(i) + (M.getZ(i) - P.getZ(i)) * w).applyMatrix4(a.robe.matrixWorld); add(); }
     const B = a.body.geometry.attributes.position;
     for (let i = 0; i < B.count; i += every * 2) { v.fromBufferAttribute(B, i).applyMatrix4(a.body.matrixWorld); add(); }
+    a.fig.children.forEach(o => {   // her arms, and what she wears (not her head, which turns)
+      if (!o.isMesh || o === a.body || o === a.robe || a.feet.includes(o) || (a.hang && o === a.hang.mesh) || o.userData.part === "neck") return;
+      const Q = o.geometry.attributes.position;
+      for (let i = 0; i < Q.count; i += every) { v.fromBufferAttribute(Q, i).applyMatrix4(o.matrixWorld); add(); }
+    });
     if (a.hang) { const S_ = a.hang.mesh.geometry.attributes.position; for (let i = 0; i < S_.count; i += every) { v.fromBufferAttribute(S_, i).applyMatrix4(a.hang.mesh.matrixWorld); add(); } }
+    return out;
+  };
+  H.figLocal = (k, up) => {   // for tests: her points in her own measure, standing (up) or seated, facing her own +z
+    const a = A[k];
+    if (!a) return null;
+    const was = 1 - a.robe.morphTargetInfluences[0];
+    stance(a, up ? 1 : 0); a.fig.updateMatrixWorld(true);
+    const inv = a.fig.matrixWorld.clone().invert(), v = new THREE.Vector3();
+    const out = figPoints(a, 2).map(([x, y, z]) => { v.set(x, y, z).applyMatrix4(inv); return [+v.x.toFixed(3), +v.y.toFixed(3), +v.z.toFixed(3)]; });
+    stance(a, was); a.fig.updateMatrixWorld(true);
     return out;
   };
   H.figPoints = (k, turn) => {   // with `turn`, as she is turned that far toward the visitor (seated, at most 0.15)
