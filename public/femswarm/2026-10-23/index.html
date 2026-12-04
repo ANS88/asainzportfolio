@@ -205,6 +205,11 @@ html.gl .hall-art::before { content: "Lighting the hall"; position: absolute; le
   font: 500 11px/1 var(--body); letter-spacing: .32em; text-indent: .32em; text-transform: uppercase; color: rgba(42, 39, 36, .5);
   animation: hall-wait 2.4s ease-in-out infinite; transition: opacity .6s ease; }
 html.gl .hall-art:has(> canvas.ready)::before { opacity: 0; animation: none; }
+/* the hall's last frame from the page before (html.carry, from the head script), so the hall never goes away between
+   pages: this page's hall comes in over it from the same view (Dec 2026, Adriana: a glitch each time a volume was taken) */
+html.gl.carry .hall-art, html.gl.carry .world-stage { background: var(--carry) center / cover no-repeat; }
+html.carry .hall-art::before { content: none; }
+html.carry .hall-art > canvas { transition-duration: .4s; }
 @keyframes hall-wait { 50% { opacity: .4; } }
 html.explore .hall-art::before { left: 44%; }   /* in the open, right of the title card */
 @media (max-width: 760px) { html.explore .hall-art::before { left: 0; top: 30%; } }   /* above the title card, which sits low on a phone */
@@ -1240,7 +1245,7 @@ html.explore.free .beat.arrive .beat-card::before, html.explore.free .beat.arriv
   html.explore .beat:not(.arrive) .beat-finds li { padding: 5px 8px; font-size: 13px; line-height: 1.35; }
 }
 </style>
-<script>(() => { try { if (document.createElement("canvas").getContext("webgl2")) document.documentElement.classList.add("gl"); } catch (e) {} })();</script>
+<script>(() => { try { const gl = !!document.createElement("canvas").getContext("webgl2"), d = document.documentElement; if (gl) d.classList.add("gl"); const f = JSON.parse(sessionStorage.getItem("femswarm-frame") || "null"); sessionStorage.removeItem("femswarm-frame"); if (gl && f && Date.now() - f.t < 20000 && Math.abs(f.w - innerWidth) < 4 && Math.abs(f.h - innerHeight) < 90 && !matchMedia("(prefers-reduced-motion: reduce)").matches) { d.classList.add("carry"); d.style.setProperty("--carry", `url("${f.src}")`); } } catch (e) {} })();</script>
 <script type="importmap">{"imports": {"three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
 <body class="in-world">

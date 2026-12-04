@@ -3143,15 +3143,24 @@ async function build() {
     S.held = v.n;   // its page opens with it still in hand (Dec 2026, Adriana: from the book straight to its week)
     // the press stands on the left-hand wall facing into the nave (+x), so the camera stands on the room's side of the
     // volume, looking toward the wall (Dec 2026, Adriana: it went round behind the press)
-    const p = menu.shelf.where(i), yaw = Math.PI / 2 + Math.PI * 2 * Math.round((C.yaw - Math.PI / 2) / (Math.PI * 2));
+    // the camera goes straight to where the week's page keeps it (POSE.held), so nothing moves once the page is open
+    const yaw = Math.PI / 2 + Math.PI * 2 * Math.round((C.yaw - Math.PI / 2) / (Math.PI * 2)), hp = POSE.held(v.n);
     if (FREE()) {
       if (S.beat && S.beat !== "arrive") { S.keep = true; S.shelving = true; H.select(null); S.shelving = false; }   // the card turns away; the case stays open
-      enterFree(); Object.assign(F, { x: p.x, y: p.y, z: p.z, r: 0.95 });
-    } else { S.opening = performance.now(); Object.assign(to, { x: p.x, y: p.y, z: p.z, r: 0.95 }); }
+      enterFree(); Object.assign(F, { x: hp.x, y: hp.y, z: hp.z, r: hp.r });
+    } else { S.opening = performance.now(); Object.assign(to, { x: hp.x, y: hp.y, z: hp.z, r: hp.r }); }
     menu.shelf.choose(k);
     drag.yaw = yaw; drag.pitch = 0.1 - BASE.pitch;
     wake();
-    setTimeout(() => { if (PLACE && H.navigate) H.navigate(v.href); else location.href = v.href; }, still() ? 0 : 1600);
+    // its page opens once the volume is out and the camera has come to rest, so the page takes over a still picture
+    // (Dec 2026, Adriana: a glitch each time, as the page opened on a volume still on its way); never later than 3.2 s
+    const go = () => { if (PLACE && H.navigate) H.navigate(v.href); else location.href = v.href; };
+    if (still()) { go(); return; }
+    const t0 = performance.now(), wait = () => {
+      const rest = v.show > 0.96 && Math.hypot(C.x - hp.x, C.y - hp.y, C.z - hp.z) < 0.04 && Math.abs(C.r - hp.r) < 0.04;   // (the view's own slight drift aside)
+      if (rest || performance.now() - t0 > 3200) go(); else setTimeout(wait, 60);
+    };
+    setTimeout(wait, 900);
   }
   H.unshelveIssue = n => { const i = menu.shelf.vols.findIndex(v => v.n === n); if (i < 0) return false; unshelve(`vol:${i}`); return true; };
   H.visit = visit;
@@ -3343,7 +3352,7 @@ async function build() {
     else if (PLACE) { const b = placePose(); Object.assign(to, b); if (b.yaw !== undefined) drag.yaw = nearYaw(b.yaw); }
     C.yaw = damp(C.yaw, (to.w || 0) + drag.yaw + lookX * lean + driftT, rate, dt);
     C.pitch = damp(C.pitch, BASE.pitch + (to.t || 0) + drag.pitch - lookY * 0.025, rate, dt);
-    ["r", "x", "y", "z"].forEach(p => { C[p] = damp(C[p], to[p], calm ? 30 : WALK ? 5.5 : R.steps ? 2.6 : PLACE ? 1.9 : 2.4, dt); });
+    ["r", "x", "y", "z"].forEach(p => { C[p] = damp(C[p], to[p], calm ? 30 : WALK ? 5.5 : R.steps ? 2.6 : S.opening ? 3.4 : PLACE ? 1.9 : 2.4, dt); });   // walking up to a thing that opens its page: brisker
     if (R.steps) stepOn();
     else if (TRIP && TRIP.cam) { C.x = to.x; C.y = to.y; C.z = to.z; C.r = to.r; C.yaw = drag.yaw; C.pitch = TRIP.cam.p; }   // exactly where her walk puts it (already eased)
     {
@@ -3485,7 +3494,11 @@ async function build() {
     const last = JSON.parse(sessionStorage.getItem("femswarm-cam") || "null");
     if (last && Date.now() - last.t < 120000 && !still()) {
       const yaw = last.yaw || 0, cam = { x: last.x + last.r * Math.sin(yaw), z: last.z + last.r * Math.cos(yaw) };
-      if (zoneOf(cam) !== "room") Object.assign(C, { x: last.x, y: last.y, z: last.z, r: last.r }, PLACE ? { yaw } : {});
+      if (zoneOf(cam) !== "room") {   // exactly as the last page left it, so its last frame and this page's first agree
+        Object.assign(C, { x: last.x, y: last.y, z: last.z, r: last.r }, PLACE ? { yaw } : {});
+        if (PLACE && last.pitch !== undefined) C.pitch = last.pitch;
+        if (last.shift) C.shift = last.shift;
+      }
       else if (!roomOf(PLACE)) {
         const dz = ORDER.map(k => DOOR_Z[k]).sort((a, b) => Math.abs(a - cam.z) - Math.abs(b - cam.z))[0];
         Object.assign(C, via(NAVE - 1.6, 1.45, dz, Math.PI / 2)); C.yaw = Math.PI / 2;
@@ -3493,7 +3506,20 @@ async function build() {
       if (PLACE && !(zoneOf(cam) === "room" && roomOf(PLACE))) routeTo(PLACE);
     }
   } catch (e) { /* private browsing: start in place */ }
-  addEventListener("pagehide", () => { try { sessionStorage.setItem("femswarm-cam", JSON.stringify({ x: C.x, y: C.y, z: C.z, r: C.r, yaw: C.yaw, held: S.held || 0, t: Date.now() })); } catch (e) { /* nothing to keep */ } });
+  // leaving: where the camera is, and the hall's last frame, which the next page shows while it lights its own hall
+  // (html.carry, set by the page's head script), so the hall never goes away between pages (Dec 2026, Adriana: a
+  // glitch every time a volume was taken out: the hall went, the page came up on plain stone, then the hall came back)
+  const keepFrame = () => {
+    if (!canvas.classList.contains("ready") || still() || !canvas.clientWidth) return;
+    if (composer) composer.render(0); else renderer.render(scene, camera);   // drawn and read in the same moment
+    const w = Math.min(canvas.clientWidth, 1600), h = Math.round(w * canvas.clientHeight / canvas.clientWidth), c = document.createElement("canvas");
+    c.width = w; c.height = h; c.getContext("2d").drawImage(canvas, 0, 0, w, h);
+    sessionStorage.setItem("femswarm-frame", JSON.stringify({ t: Date.now(), w: canvas.clientWidth, h: canvas.clientHeight, src: c.toDataURL("image/jpeg", 0.74) }));
+  };
+  addEventListener("pagehide", () => {
+    try { sessionStorage.setItem("femswarm-cam", JSON.stringify({ x: C.x, y: C.y, z: C.z, r: C.r, yaw: C.yaw, pitch: C.pitch, shift: C.shift || 0, held: S.held || 0, t: Date.now() })); } catch (e) { /* nothing to keep */ }
+    try { keepFrame(); } catch (e) { /* too big to keep, or private browsing: the next page lights its hall on plain stone */ }
+  });
   canvas.addEventListener("webglcontextlost", e => { e.preventDefault(); clearInterval(S.chat); canvas.remove(); keys.remove(); document.documentElement.classList.remove("gl"); H.handBack(); });
   // before the first frame: merge the still things, and compile the shaders without freezing the page
   try {
