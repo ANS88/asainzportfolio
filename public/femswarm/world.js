@@ -866,7 +866,7 @@ const OUTFIT = {
 };
 // her arms: from inside her shoulder, down her side to the elbow, then forward to her hands, folded in front of her
 // waist (on her lap, under the table's top, as she sits). Mirrored for the left (s = -1)
-const ARM = s => [[s * 0.235, 0.9, -0.005], [s * 0.305, 0.862, 0], [s * 0.35, 0.775, -0.008], [s * 0.352, 0.714, 0.02], [s * 0.27, 0.708, 0.14], [s * 0.095, 0.708, 0.212]];
+const ARM = s => [[s * 0.19, 0.862, -0.005], [s * 0.305, 0.862, 0], [s * 0.35, 0.775, -0.008], [s * 0.352, 0.714, 0.02], [s * 0.27, 0.708, 0.14], [s * 0.095, 0.708, 0.212]];
 function armCurve(s) { return new THREE.CatmullRomCurve3(ARM(s).map(p => new THREE.Vector3(...p)), false, "centripetal"); }
 // a sleeve's radius along the arm (t from shoulder to wrist), from the cut's radii at the arm's points
 function sleeveRadius(curve, radii) {
@@ -1139,6 +1139,8 @@ function bust(k, c, faceTex) {
     extra.push(new THREE.Mesh(g, sleeveMat));
     const sh = ARM(sd)[1];
     put(ellipsoid(o.sleeve[1], o.sleeve[1], o.sleeve[1], sleeveMat, 28), ...sh);   // the round of her shoulder
+    const st = cv.getPointAt(0), r0 = rad(0);
+    put(ellipsoid(r0, r0, r0, sleeveMat, 20), st.x, st.y, st.z);   // and the sleeve closed where it starts, deep in her shoulder
     const end = cv.getPointAt(1), tan = cv.getTangentAt(1), re = rad(1);
     put(ellipsoid(re * 0.98, re * 0.98, re * 0.98, o.cuffs ? trim : sleeveMat, 24), end.x, end.y, end.z);   // the sleeve's end (a cuff of her collar's colour)
     // her hand, out of the sleeve toward her middle; the right resting over the left
@@ -1151,7 +1153,20 @@ function bust(k, c, faceTex) {
   if (["gilbreth", "walker", "wells"].includes(k)) {
     const collar = put(new THREE.Mesh(new THREE.TorusGeometry(0.085, 0.022, 12, 40), trim), 0, Y(145), 0.005); collar.rotation.x = Math.PI / 2 - 0.25; collar.scale.set(1, 0.8, 1);
   }
-  if (k === "gilbreth") { const tie = put(new THREE.Mesh(new THREE.ConeGeometry(0.025, 0.1, 4), accent), 0, Y(166), front(Y(166)) + 0.005); tie.rotation.z = Math.PI; }
+  if (k === "gilbreth") {   // her tie: a knot under the collar, and its blade lying on her chest, down to a point
+    const y0 = 0.985, y1 = 0.855;
+    // a ribbon, finely divided so that it can follow her chest: narrow under the knot, widening, then to a point
+    const g = new THREE.PlaneGeometry(1, 1, 4, 24), gp = g.attributes.position;
+    const width = t => (t < 0.08 ? 0.012 + 0.08 * t : t < 0.78 ? 0.0184 + 0.0046 * (t - 0.08) / 0.7 : 0.023 * (1 - (t - 0.78) / 0.22));
+    for (let i = 0; i < gp.count; i++) {   // each point set out from the bodice at its own height
+      const t = 0.5 - gp.getY(i), y = y0 + (y1 - y0) * t, x = gp.getX(i) * 2 * width(t);
+      const lp = torsoLine(); let r = 0.2; for (let j = 0; j < lp.length - 1; j++) if (y >= lp[j].y && y <= lp[j + 1].y) r = lp[j].x + (lp[j + 1].x - lp[j].x) * (y - lp[j].y) / (lp[j + 1].y - lp[j].y);
+      gp.setXYZ(i, x, y, front(y) * Math.sqrt(Math.max(0, 1 - (x / r) ** 2)) + 0.007);   // across her chest as it curves at that height
+    }
+    g.computeVertexNormals();
+    put(new THREE.Mesh(g, glaze(c.accent).clone()), 0, 0, 0).material.side = THREE.DoubleSide;
+    put(ellipsoid(0.016, 0.014, 0.012, accent, 16), 0, y0 + 0.004, front(y0) + 0.012);
+  }
   if (k === "walker") put(ellipsoid(0.026, 0.026, 0.012, accent), 0, Y(168), front(Y(168)) + 0.01);
   if (k === "wells") put(ellipsoid(0.033, 0.027, 0.012, accent), 0, Y(167), front(Y(167)) + 0.01);
   if (k === "elion") for (let i = -2; i <= 2; i++) put(ellipsoid(0.017, 0.017, 0.017, trim, 12), i * 0.034, Y(147) - Math.abs(i) * -0.006 - 0.012, 0.07 - Math.abs(i) * 0.012);
