@@ -586,6 +586,7 @@ details.more .finds { margin-top: var(--space-3); }
 .record-table { width: 100%; max-width: 640px; border-collapse: collapse; font-size: 14px; }
 .record-table caption { text-align: left; padding-bottom: 6px; }
 .record-table th, .record-table td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+.rt-dates { display: none; }
 .record-table thead th { font: 500 10.5px var(--body); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
 .record-table .num { text-align: right; font-variant-numeric: tabular-nums; }
 /* her notes: a notebook in her own hand, a week to a page (site_pages.notebook), bound in her colour. Each leaf turns over
@@ -828,6 +829,8 @@ footer { margin-top: 40px; font-size: 12.5px; color: var(--muted); max-width: 80
 .nw-link.lit { stroke: var(--ink); stroke-opacity: .9; }
 .nw-link.dim { stroke-opacity: .06; }
 .nw-node { cursor: pointer; transition: opacity .2s; }
+.nw-hit { fill: transparent; cursor: pointer; }
+.nw-hit.hide { display: none; }
 .nw-node.dim { opacity: .12; }
 .nw-node.hide, .nw-link.hide { display: none; }
 .nw-node:focus { outline: none; }
@@ -890,6 +893,7 @@ footer { margin-top: 40px; font-size: 12.5px; color: var(--muted); max-width: 80
 .ladder .ld-rule { stroke: var(--ink); stroke-width: 1.5; }
 .ladder .ld-note { font: italic 400 15px var(--display); fill: var(--ink); }
 .ladder .ld-dot { fill-opacity: .7; transition: r .15s; }
+.ladder .ld-hit { fill: transparent; }
 .ladder a:hover .ld-dot, .ladder a:focus-visible .ld-dot { r: 8; fill-opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .ladder .ld-dot { transition: none; } }
 
@@ -1052,7 +1056,7 @@ html.explore .beat.on { display: flex; }
    hint above the bar fades while a card is open. */
 html.explore .beat:not(.arrive) { top: 14px; right: 24px; bottom: calc(var(--bar, 64px) + 12px); align-items: center; }
 html.explore .beat:not(.arrive) .beat-card { width: min(470px, 100%); }
-html.explore .beat-card > .label:first-child { padding-right: 30px; }   /* clear of the close mark */
+html.explore .beat-card > .label:first-child, html.explore .beat-card > .panel-x + .label { padding-right: 34px; }   /* clear of the close mark */
 html:not(.explore) .beat:not(.arrive) .beat-card { max-height: none; }   /* in the scrolling walk too: the page scrolls, the card never does */
 html.explore .beat .beat-card, html.explore main > section.panelled { opacity: 1; transform: none; max-height: 100%; overflow: auto; }
 @media (min-width: 761px) and (max-height: 760px) {   /* a short screen: the same card, set a little closer */
@@ -1243,6 +1247,82 @@ html.explore.free .beat.arrive .beat-card::before, html.explore.free .beat.arriv
   html.explore .beat:not(.arrive) .dispatch { font-size: 15.5px; line-height: 1.4; }
   html.explore .beat:not(.arrive) .beat-finds ol { gap: 5px; margin-top: 4px; }
   html.explore .beat:not(.arrive) .beat-finds li { padding: 5px 8px; font-size: 13px; line-height: 1.35; }
+}
+
+/* ---------- phones, small and on their side (Dec 2026, Adriana: make sure it is mobile friendly) ----------
+   An agent's card in the hall is a column whose finds give way when the card has less room than its words: they scroll
+   inside it, and her name, her dispatch, and "Visit her room" stay in view. On a phone it stands on the bar and leaves her
+   head in view above it; a small phone shows one find. The title card stands clear of the bar and the hint (--hud). */
+html.explore .beat:not(.arrive) .beat-card { display: flex; flex-direction: column; }
+html.explore .beat:not(.arrive) .beat-card > * { flex: none; }
+html.explore .beat:not(.arrive) .beat-finds { flex: 0 1 auto; min-height: 64px; overflow: auto; overscroll-behavior: contain; }
+@media (max-width: 760px) {
+  html.explore .beat.on:not(.arrive) .beat-card { max-height: calc(100% - 64px); }
+  html.explore .beat.arrive { top: 8px; bottom: calc(var(--hud, 96px) + 6px); align-items: flex-end; }
+  html.explore .beat.arrive .beat-card { max-height: 100%; overflow: auto; }
+  html.explore main > section:not(.walk) { bottom: calc(var(--bar, 88px) + 8px); max-height: 58svh; }
+}
+@media (max-width: 760px) and (max-height: 700px) {
+  html.explore .beat-finds li:nth-child(n+2) { display: none; }
+  html.explore .beat.arrive .beat-card { padding: 14px 16px; gap: 6px; }
+  html.explore .beat.arrive h1 { font-size: 44px; margin: 2px 0 4px; }
+  html.explore .beat.arrive .lede { font-size: 16px; line-height: 1.42; }
+  html.explore .beat.arrive .cta { padding: 11px 16px; }
+}
+/* on its side, or in any short window, the cards stand at the right as on a wide screen, set close, with one find; the
+   title card at the top left; the hall turns so that she sits left of her card (SHORT in ui/world.js) */
+@media (max-height: 500px) {
+  html.explore .beat:not(.arrive) { top: 8px; right: 8px; left: auto; bottom: calc(var(--bar, 60px) + 6px); width: min(420px, 56vw); align-items: center; }
+  html.explore .beat.on:not(.arrive) .beat-card { width: 100%; max-height: 100%; padding: 14px 16px 12px; gap: 6px; }
+  html.explore .beat:not(.arrive) .beat-card h2 { font-size: 24px; }
+  html.explore .beat:not(.arrive) .beat-card h2 .mark { width: 22px; height: 22px; }
+  html.explore .beat:not(.arrive) .dispatch { font-size: 15px; line-height: 1.4; }
+  html.explore .beat:not(.arrive) .beat-finds li { padding: 5px 8px; font-size: 13px; line-height: 1.35; }
+  html.explore .beat-finds li:nth-child(n+2) { display: none; }
+  html.explore main > section:not(.walk) { top: 8px; right: 8px; left: auto; bottom: calc(var(--bar, 60px) + 6px); width: min(460px, 60vw); max-height: none; padding: 18px 20px; }
+  html.explore .beat.arrive { left: 8px; right: auto; top: 8px; bottom: calc(var(--hud, 96px) + 6px); width: min(500px, 64vw); align-items: flex-start; padding: 0; }
+  html.explore .beat.arrive .beat-card { width: 100%; max-height: 100%; overflow: auto; padding: 12px 16px; gap: 6px; }
+  html.explore .beat.arrive h1 { font-size: 34px; margin: 0; }
+  html.explore .beat.arrive .lede { font-size: 14px; line-height: 1.4; }
+  html.explore .beat.arrive .cta { padding: 10px 16px; }
+  html.explore .beat.arrive .walk-week { display: none; }
+}
+@media (max-height: 420px) {   /* a phone on its side: her dispatch and the way to her room; her finds are a tap away */
+  html.explore .beat:not(.arrive) .beat-finds { display: none; }
+}
+/* ---------- a phone (Dec 2026, Adriana: make sure it is mobile friendly): nothing a reader reads is set under 12px, and
+   what she taps is a finger's size. A link that stands alone grows its padding into the space around it (a negative
+   margin of the same size keeps the layout as it was); one inside a sentence stays the height of its line. ---------- */
+@media (max-width: 760px) {
+  .label, .slot .who .label, .find-map .label, .pill, .btn, .cta, .menu a, .made-links a, .flow-cap, .flow-scouts .flow-day, .lead-f,
+  .hall-cap .acts .more, .trail-bar li, .stack li, .tally dt, .sheet-links a, .links a, .stats, .flag, .badge, .stamp, .notice-line b,
+  .ed-link .ct, .record-table thead th, .nb-go, .nb-full, .shared-links a, .editions .ct, .ev-meter b, .ev-more summary, .ev-dl dt,
+  .emap-views button, .emap-reset, .emap-filter button, .nw-key summary, .emap-matrix thead th, .beat-acts a, .bs-rule, .shelf-all,
+  .hud-reset, html.explore #latest h3.label { font-size: 12px; }
+  .label, .pill, .flag, .badge, .stamp { letter-spacing: .12em; }
+  .record-table thead th { letter-spacing: 0; text-transform: none; }
+  .record-table th, .record-table td { padding: 8px 6px; }
+  .record-table .rt-when { display: none; }   /* the dates go under the week */
+  .record-table .rt-dates { display: block; font: 400 12.5px/1.3 var(--body); color: var(--muted); }
+  /* the notebook's foot has room for three words across, not three in capitals: set as words */
+  .nb-go, .nb-full, .nb-sheet button.nb-go { font-size: 13px; letter-spacing: 0; text-transform: none; }
+}
+@media (max-width: 359px) { .nb-go.nb-end { display: none; } }
+@media (pointer: coarse) {
+  .beat-acts a, .find-by, p.quiet a, .made-links a, .lead-f, .sheet-links a, .shelf-all, .flow-step .label a, .record-table a, .nb-full, .nb-go,
+  .nb-sheet button.nb-go, .emap-reset, .emap-filter button {
+    display: inline-block; padding-block: 11px; margin-block: -11px; }
+  .ev-more summary, .nw-key summary, .persona summary { padding-block: 10px; }
+  .find-t a, .beat-finds a { padding-block: 4px; }   /* inline: the box grows, the lines stay where they were */
+  .find-by { display: inline-flex; }
+  .beat-acts { row-gap: 20px; }
+  .shared-links ul { row-gap: 0; }
+  .shared-links a { display: inline-block; padding: 13px 8px; margin-inline: -8px; }
+  .nw-area { padding-block: 10px; }
+  .nw-areas { row-gap: 0; }
+  .ev-chk { min-height: 44px; }
+  .ev-chk input { width: 20px; height: 20px; margin: 0; }
+  .alcove-nav a { padding-block: 10px; }
 }
 </style>
 <script>(() => { try { const gl = !!document.createElement("canvas").getContext("webgl2"), d = document.documentElement; if (gl) d.classList.add("gl"); const f = JSON.parse(sessionStorage.getItem("femswarm-frame") || "null"); sessionStorage.removeItem("femswarm-frame"); if (gl && f && Date.now() - f.t < 20000 && Math.abs(f.w - innerWidth) < 4 && Math.abs(f.h - innerHeight) < 90 && !matchMedia("(prefers-reduced-motion: reduce)").matches) { d.classList.add("carry"); d.style.setProperty("--carry", `url("${f.src}")`); window.femswarmCarry = f; } } catch (e) {} })();</script>

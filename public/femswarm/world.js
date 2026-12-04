@@ -2391,6 +2391,9 @@ function bakeLocal(root, skip) {
 async function build() {
   const view = H.view();
   const narrow = () => art.clientWidth < 640;
+  // a phone on its side, or any short window: exploring, the cards stand at the right as on a wide screen, so the hall's
+  // views are the wide screen's too (cardsBelow: a narrow screen whose cards open below what they are about)
+  const SHORT = matchMedia("(max-height: 500px)"), cardsBelow = () => narrow() && !SHORT.matches;
   const shadows = !narrow();
   // resolution: at most 1.5 device pixels per CSS pixel (the film grain and glow hide the difference), lowered further
   // while the hall runs if this machine cannot keep up (see `quality` below)
@@ -2857,8 +2860,8 @@ async function build() {
   const ARRIVE = { x: -3.8, y: 1.9, z: -3.4, r: 15, t: 0.05, w: 0.28 };
   const ARRIVE_PHONE = { x: 0, y: 0.25, z: 4.3, r: 7.05, t: 0.3 };
   const POSE = {
-    arrive: () => (narrow() ? ARRIVE_PHONE : ARRIVE),
-    agent: x => (narrow() ? { x, y: 0.75, z: FIG_Z + 0.02, r: 2.8 } : { x: x + 1.3, y: 1.5, z: FIG_Z + 0.02, r: 3.6 }),
+    arrive: () => (cardsBelow() ? ARRIVE_PHONE : ARRIVE),
+    agent: (x, side) => (narrow() && !side ? { x, y: 0.75, z: FIG_Z + 0.02, r: 2.8 } : { x: x + 1.3, y: 1.5, z: FIG_Z + 0.02, r: 3.6 }),   // side: her card at the right
     door: () => ({ x: 0, y: 3.2, z: Z1 + 0.5, r: 10 }),
   };
   POSE.over = () => ({ x: 1.2, y: 3.1, z: -1.2, r: 7.5 });          // up and back from the table before heading for the door
@@ -3207,7 +3210,10 @@ async function build() {
   // on a phone her card stands on the bar, as tall as its words (Dec 2026, Adriana: all of it shows, down to "Visit her
   // room"), so the view is shifted up, as a lens is shifted: the camera stays where it is, and she sits in the middle of
   // the room left above her card. In pixels; the card's own place, not where its turn-in animation has it
-  const BELOW = matchMedia("(max-width: 760px)");   // the page's phone layout: a card opens below what it is about
+  // the page's phone layout: a card opens below what it is about; on its side (SHORT), the cards stand at the right
+  // as on a wide screen, so the views are the wide screen's (Dec 2026)
+  const BELOW = matchMedia("(max-width: 760px) and (min-height: 501px)");
+  const READ_PITCH = 1.42;   // how far down the camera looks on the open sheet (readingPose)
   function cardShift(k) {
     const beat = document.getElementById(`walk-${k}`), card = beat && beat.querySelector(".beat-card");
     if (!card || !card.offsetHeight) return 0;
@@ -3216,12 +3222,12 @@ async function build() {
   }
   // exploring: each thing has its own view; the panel sits on the right (below, on a phone)
   const poseFor = b => {
-    if (A[b]) return BELOW.matches ? { x: A[b].x, y: 1.2, z: FIG_Z + 0.02, r: 2.8, shift: cardShift(b) } : POSE.agent(A[b].x);
+    if (A[b]) return BELOW.matches ? { x: A[b].x, y: 1.2, z: FIG_Z + 0.02, r: 2.8, shift: cardShift(b) } : POSE.agent(A[b].x, SHORT.matches);
     if (b === "edition") return readingPose();   // looking down on the sheet as it lies open
     if (b === "door") return POSE.door();
-    if (b === "how") return narrow() ? { x: PLAQUE.x + 0.4, y: 1.0, z: PLAQUE.z, r: 3.2 } : { x: PLAQUE.x + 1.2, y: 1.5, z: PLAQUE.z - 0.3, r: 3.4 };
+    if (b === "how") return cardsBelow() ? { x: PLAQUE.x + 0.4, y: 1.0, z: PLAQUE.z, r: 3.2 } : { x: PLAQUE.x + 1.2, y: 1.5, z: PLAQUE.z - 0.3, r: 3.4 };
     // the case of editions, face on and close: its top shelf left of the card (above it, on a phone)
-    if (b === "archive") return narrow() ? { x: -(CASE_X + 0.11), y: 0.62, z: 1.54, r: 1.35 } : { x: -(CASE_X + 0.11), y: 0.9, z: 0.88, r: 1.7 };
+    if (b === "archive") return cardsBelow() ? { x: -(CASE_X + 0.11), y: 0.62, z: 1.54, r: 1.35 } : { x: -(CASE_X + 0.11), y: 0.9, z: 0.88, r: 1.7 };
     return POSE.arrive();
   };
   function walkTo(b) {
@@ -3231,7 +3237,7 @@ async function build() {
     clearTimeout(S.timer);
     if (b === "archive") {   // the case opens and stays open, its volumes forward, until she chooses one or leaves
       menu.shelf.choose("archive", true);
-      if (FREE()) { drag.yaw = Math.PI / 2 + Math.PI * 2 * Math.round((C.yaw - Math.PI / 2) / (Math.PI * 2)); drag.pitch = (narrow() ? 0.02 : 0.1) - BASE.pitch; }
+      if (FREE()) { drag.yaw = Math.PI / 2 + Math.PI * 2 * Math.round((C.yaw - Math.PI / 2) / (Math.PI * 2)); drag.pitch = (cardsBelow() ? 0.02 : 0.1) - BASE.pitch; }
     } else if (!S.shelving) menu.shelf.reset();
     if (A[b]) {
       if (leaving) setTimeout(() => { if (S.beat !== "edition") { B.openTo = 0; B.liftTo = 0; wake(); } }, 260);
@@ -3241,7 +3247,7 @@ async function build() {
       relax();
       B.liftTo = b === "edition" ? 1 : 0; B.openTo = b === "edition" ? 1 : 0;   // the edition rolls out; anything else rolls it back up
       if (leaving) { B.openTo = 1; setTimeout(() => { if (S.beat !== "edition") B.openTo = 0; wake(); }, 260); }
-      if (b === "edition" && FREE()) { drag.pitch = 1.42 - BASE.pitch; drag.yaw = Math.PI * 2 * Math.round(C.yaw / (Math.PI * 2)); }   // from above, square to the sheet
+      if (b === "edition" && FREE()) { drag.pitch = READ_PITCH - BASE.pitch; drag.yaw = Math.PI * 2 * Math.round(C.yaw / (Math.PI * 2)); }   // from above, square to the sheet
       if (b === "edition") ORDER.forEach((o, i) => at(A[o], Math.abs(i - 2.5) * 40, () => { setFace(A[o], "listen"); A[o].yawTo = (A[o].x < 0 ? 1 : -1) * 0.14; }));
       if (b === "door") {   // everyone turns toward the doorway, and every find in it lights up
         ORDER.forEach((o, i) => at(A[o], i * 40, () => { setFace(A[o], "listen"); A[o].yawTo = -0.1 * side(o); }));
@@ -3258,9 +3264,14 @@ async function build() {
      exactly over it: its four corners pinned to the sheet's four corners on the screen by a homography, written as a CSS
      matrix3d, every frame, so it follows the camera. Leaving, the print fades back into the sheet, which rolls up. */
   const SHEET = document.getElementById("latest");
-  function readingPose() {   // straight down on the open sheet, near enough that it fills the screen above the bar
+  // almost straight down on the open sheet (straight down, the camera's up would be lost), near enough that it fills the
+  // screen above the bar. Not quite straight down, the sheet's foot is nearer the eye and so a little wider on the screen;
+  // on a phone, whose view is wide, it ran off both sides of the screen (Dec 2026), so the camera stands back by as much
+  // as the foot is nearer, and the foot fits too
+  function readingPose() {
     const t = Math.tan(camera.fov * Math.PI / 360), bar = Math.min(140, innerHeight * 0.16), room = (innerHeight - bar - 24) / innerHeight;
-    const r = Math.max(B.size.L / (2 * t * room), B.size.W / (2 * t * camera.aspect * 0.92));
+    const lean = B.size.L / 2 * Math.cos(READ_PITCH);   // how much nearer the eye the foot is than the middle
+    const r = Math.max(B.size.L / (2 * t * room), B.size.W / (2 * t * camera.aspect * 0.92)) + lean;
     const mid = B.size.Z0 + B.size.L / 2 + (bar / 2) / innerHeight * 2 * r * t;   // centred in the space above the bar
     return { x: 0, y: TABLE_Y, z: mid, r };
   }
@@ -3712,7 +3723,7 @@ async function build() {
     const onSheet = FREE() && S.beat === "edition";   // reading the sheet: the view holds still under the pointer
     const lookX = ptr.inside && !drag.on && !onSheet ? ptr.x : 0, lookY = ptr.inside && !drag.on && !onSheet ? ptr.y : 0;
     const lean = F.on ? 0.02 : 0.07;   // the view follows the pointer a little; less once the reader is steering
-    const driftT = calm || F.on ? 0 : Math.sin(time * 0.09) * 0.05 * Math.min(1, (now - ptr.last) / 6000);
+    const driftT = calm || F.on || onSheet ? 0 : Math.sin(time * 0.09) * 0.05 * Math.min(1, (now - ptr.last) / 6000);   // the sheet stays square
     const rate = calm ? 30 : FREE() ? 6 : 3.2;
     to.t = 0; to.w = 0; to.shift = 0;   // a view can carry its own tilt (t) and turn (w), added to the reader's, and a lens shift
     if (S.opening) { /* walking up to the edition */ }
