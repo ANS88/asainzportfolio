@@ -10978,6 +10978,158 @@
      "source": "MedCity News"
     }
    ]
+  },
+  {
+   "find": "doi:10.2196/112482",
+   "entry": "yes",
+   "name": "Theory-informed SMS message library for postnatal mental well-being (HB4HNEKids mHealth program)",
+   "category": "Digital tool (non-AI)",
+   "condition": "Postnatal mental well-being",
+   "area": "Postpartum & mental health",
+   "tech": "SMS-based mHealth messages mapped with Behavior Change Wheel, Theoretical Domains Framework and Behavior Change Technique Taxonomy",
+   "use": "Deliver strengths-based SMS support to promote postnatal mental well-being within a universal parenting program",
+   "level": 1,
+   "stage": "Co-design and formative development study",
+   "external": "n/a",
+   "population": "Parents, including those with lived experience of perinatal anxiety and/or depression, and perinatal health care providers; Healthy Beginnings for Hunter New England Kids program",
+   "peer": "Yes",
+   "ux": "3-phase mixed methods co-design with parents and providers; formative qualitative data on SMS content and delivery preferences; draft messages evaluated through online surveys using Sekhon's Theoretical framework",
+   "result": "",
+   "regulatory": "Not stated",
+   "verification": "Machine-tagged",
+   "tagged_by": "gilbreth",
+   "note": "",
+   "product": "",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/43118396/",
+   "title": "Theory-Informed SMS Message Library for Postnatal Mental Well-Being: Co-Design and Formative Development Study.",
+   "scout": "gilbreth",
+   "date_found": "2026-12-08",
+   "source": "JMIR formative research",
+   "flags": "",
+   "sources": [
+    {
+     "id": "doi:10.2196/112482",
+     "url": "https://pubmed.ncbi.nlm.nih.gov/43118396/",
+     "title": "Theory-Informed SMS Message Library for Postnatal Mental Well-Being: Co-Design and Formative Development Study.",
+     "scout": "gilbreth",
+     "date_found": "2026-12-08",
+     "source": "JMIR formative research"
+    }
+   ]
+  },
+  {
+   "find": "doi:10.1097/og9.0000000000000217",
+   "entry": "yes",
+   "name": "Pulsenmore patient-performed home ultrasound with remote clinician assessment",
+   "category": "Device (AI not stated)",
+   "condition": "Fetal cardiac activity, amniotic fluid volume and fetal movement assessment",
+   "area": "Pregnancy & birth",
+   "tech": "Handheld home ultrasound device with application-guided and remote clinician-guided scanning",
+   "use": "Remote fetal assessment performed by the pregnant patient at home",
+   "level": 2,
+   "stage": "Prospective multicenter cohort study",
+   "external": "n/a",
+   "population": "162 pregnant individuals with singleton gestations of 14 or more weeks and BMI below 40, 1,370 ultrasounds, four U.S. academic medical centers",
+   "peer": "Yes",
+   "ux": "User satisfaction assessed by patient questionnaires; results not given in text",
+   "result": "Fetal cardiac activity detection 99.4% clinician guided, 97.5% application guided, 99.8% in clinic; fetal movement detected in 99.3% and 98.8% of clinician-guided and application-guided clips",
+   "regulatory": "Not stated",
+   "verification": "Machine-tagged",
+   "tagged_by": "gilbreth",
+   "note": "",
+   "product": "Pulsenmore",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/43129543/",
+   "title": "Patient-Performed Home Ultrasound With Remote Clinician Assessment.",
+   "scout": "gilbreth",
+   "date_found": "2026-12-08",
+   "source": "O&G open",
+   "flags": "",
+   "sources": [
+    {
+     "id": "doi:10.1097/og9.0000000000000217",
+     "url": "https://pubmed.ncbi.nlm.nih.gov/43129543/",
+     "title": "Patient-Performed Home Ultrasound With Remote Clinician Assessment.",
+     "scout": "gilbreth",
+     "date_found": "2026-12-08",
+     "source": "O&G open"
+    }
+   ]
+  },
+  {
+   "find": "doi:10.1186/s12889-026-29361-2",
+   "entry": "yes",
+   "name": "Multilingual Maternal Health Literacy (MHL) mHealth platform",
+   "category": "Digital tool (non-AI)",
+   "condition": "Maternal health literacy across the perinatal continuum",
+   "area": "Pregnancy & birth",
+   "tech": "Multilingual mHealth platform",
+   "use": "Improve maternal health literacy, language accessibility and system navigation for culturally and linguistically diverse populations",
+   "level": 1,
+   "stage": "Co-creation design study",
+   "external": "n/a",
+   "population": "50 women from diverse racial, ethnic and linguistic backgrounds; four Design Studios for Health, Phoenix, Arizona, August to September 2025",
+   "peer": "Yes",
+   "ux": "Community-based participatory co-creation using Design Studios for Health with needs assessment and prototype feedback sessions; inductive thematic synthesis",
+   "result": "Participants identified language accessibility, MHL support, privacy safeguards, integration of trusted human support, and practical navigation tools as priorities",
+   "regulatory": "Not stated",
+   "verification": "Machine-tagged",
+   "tagged_by": "gilbreth",
+   "note": "",
+   "product": "",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/43127393/",
+   "title": "Designing a multilingual maternal health literacy mHealth platform through co-creation.",
+   "scout": "gilbreth",
+   "date_found": "2026-12-08",
+   "source": "BMC public health",
+   "flags": "",
+   "sources": [
+    {
+     "id": "doi:10.1186/s12889-026-29361-2",
+     "url": "https://pubmed.ncbi.nlm.nih.gov/43127393/",
+     "title": "Designing a multilingual maternal health literacy mHealth platform through co-creation.",
+     "scout": "gilbreth",
+     "date_found": "2026-12-08",
+     "source": "BMC public health"
+    }
+   ]
+  },
+  {
+   "find": "doi:10.1007/s11096-026-02233-w",
+   "entry": "yes",
+   "name": "Pharmacist-led hybrid group menopause consultations in primary care",
+   "category": "Service",
+   "condition": "Menopause symptoms",
+   "area": "Menopause & midlife",
+   "tech": "Hybrid group consultations, face-to-face and virtual via NearMe, with pre-consultation questionnaire",
+   "use": "Education, peer discussion, individual assessment, HRT prescribing where appropriate, lifestyle guidance and signposting to social prescribing",
+   "level": 1,
+   "stage": "Single-practice pilot (feasibility, acceptability, adoption)",
+   "external": "n/a",
+   "population": "Women aged 35-65 at a General Practice in Aberdeen, Scotland; 1689 invited, 109 attended engagement event, 40 places in four pilot consultations",
+   "peer": "Yes",
+   "ux": "Co-designed from feedback at a virtual engagement event with live interactive polling and a questionnaire",
+   "result": "All 40 places filled within five hours; 169 registered and 109 attended the engagement event",
+   "regulatory": "Not stated",
+   "verification": "Machine-tagged",
+   "tagged_by": "gilbreth",
+   "note": "",
+   "product": "",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/43130845/",
+   "title": "ESCP best practice: co-designing pharmacist-led group consultations for patient-centred menopause care in primary care.",
+   "scout": "gilbreth",
+   "date_found": "2026-12-08",
+   "source": "International journal of clinical pharmacy",
+   "flags": "",
+   "sources": [
+    {
+     "id": "doi:10.1007/s11096-026-02233-w",
+     "url": "https://pubmed.ncbi.nlm.nih.gov/43130845/",
+     "title": "ESCP best practice: co-designing pharmacist-led group consultations for patient-centred menopause care in primary care.",
+     "scout": "gilbreth",
+     "date_found": "2026-12-08",
+     "source": "International journal of clinical pharmacy"
+    }
+   ]
   }
  ]
 }
