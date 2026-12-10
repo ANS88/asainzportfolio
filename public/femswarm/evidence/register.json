@@ -1,5 +1,5 @@
 {
- "built": "2026-12-09",
+ "built": "2026-12-10",
  "levels": {
   "0": "Claimed",
   "1": "Technical",
@@ -4514,16 +4514,16 @@
    ]
   },
   {
-   "find": "news:6a5703b76fa12a87",
+   "find": "news:faf161061d1d5b10",
    "entry": "yes",
-   "name": "Clue Get Care initiative",
+   "name": "Clue",
    "category": "Digital tool (non-AI)",
-   "condition": "Women's health",
-   "area": "Cross-condition",
-   "tech": "Telemedicine/access platform connecting users to specialists",
-   "use": "Connect app users to women's health specialists",
+   "condition": "Menstrual tracking",
+   "area": "Gynecologic & hormonal",
+   "tech": "Menstrual data app",
+   "use": "Bring menstrual data into pharma trials",
    "level": 0,
-   "stage": "Funding news",
+   "stage": "Partnership news",
    "external": "n/a",
    "population": "Not stated",
    "peer": "n/a",
@@ -4531,13 +4531,13 @@
    "result": "",
    "regulatory": "Not stated",
    "verification": "Machine-tagged",
-   "tagged_by": "backfill",
+   "tagged_by": "lamarr",
    "note": "",
    "product": "Clue",
-   "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxQaTQtenp4bmNtM0MxRnpwajVRNDZpSGRyV0lKSVRvb0NUWGE2UEI1OFNzOU9feDFpeFNEQkthU29WNkpzVDJpOW9ZWi1GRS1tRUVBX0tGMFpraE9oVmxEUVlOUU0xOEtUYmVmendSdTJ2RFdoNm5HTFZmUDhTTmFhS3lBSHZITE4tQlJ2UzJpTlNEaHhsTE9yWVRaWXpmdmxsVktTdmpuaFBVc1kzOFozN2Nn?oc=5",
-   "title": "Clue Launches Free ‘Get Care’ Initiative, Connecting Users to Women’s Health Specialists",
+   "url": "https://news.google.com/rss/articles/CBMirgFBVV95cUxQcWNKRWtZbUFfcXdCeWZoa3RyUVN1WnRtbjA3cThhblN3ZFB6Q2F4VHY5ZUxhdEd3em5xc1R2TktVVi1DaWZQQW1MTG1tcWh2RFdnV004Rkl3NEc1aU1rcUR6X1JwU0ppQWNPTGIyTEt4ZzZWN09RNlVUUHYzRjVhVngxc3EtUkpycXhDS2FHMm45NVpvUFFnd1drcVpidkgwZHJVVDdLR05hOENCTXc?oc=5",
+   "title": "Clue Partners With GSD Health Research to Bring Menstrual Data Into Pharma Trials",
    "scout": "lamarr",
-   "date_found": "2026-10-21",
+   "date_found": "2026-12-10",
    "source": "Femtech Insider",
    "flags": "news",
    "sources": [
@@ -4571,6 +4571,14 @@
      "title": "Clue Launches Free ‘Get Care’ Initiative, Connecting Users to Women’s Health Specialists",
      "scout": "lamarr",
      "date_found": "2026-10-21",
+     "source": "Femtech Insider"
+    },
+    {
+     "id": "news:faf161061d1d5b10",
+     "url": "https://news.google.com/rss/articles/CBMirgFBVV95cUxQcWNKRWtZbUFfcXdCeWZoa3RyUVN1WnRtbjA3cThhblN3ZFB6Q2F4VHY5ZUxhdEd3em5xc1R2TktVVi1DaWZQQW1MTG1tcWh2RFdnV004Rkl3NEc1aU1rcUR6X1JwU0ppQWNPTGIyTEt4ZzZWN09RNlVUUHYzRjVhVngxc3EtUkpycXhDS2FHMm45NVpvUFFnd1drcVpidkgwZHJVVDdLR05hOENCTXc?oc=5",
+     "title": "Clue Partners With GSD Health Research to Bring Menstrual Data Into Pharma Trials",
+     "scout": "lamarr",
+     "date_found": "2026-12-10",
      "source": "Femtech Insider"
     }
    ]
@@ -4934,14 +4942,14 @@
    ]
   },
   {
-   "find": "news:8ba5503581e30313",
+   "find": "news:c16847d2bb515344",
    "entry": "yes",
-   "name": "Flo Health telehealth (Elektra acquisition)",
+   "name": "Flo Health telemedicine (Elektra Health acquisition)",
    "category": "Service",
-   "condition": "Not stated",
+   "condition": "Women's health",
    "area": "Cross-condition",
-   "tech": "Telehealth",
-   "use": "Virtual care",
+   "tech": "Telemedicine",
+   "use": "Telemedicine care via women's health app",
    "level": 0,
    "stage": "Acquisition news",
    "external": "n/a",
@@ -4951,14 +4959,14 @@
    "result": "",
    "regulatory": "Not stated",
    "verification": "Machine-tagged",
-   "tagged_by": "walker",
+   "tagged_by": "lamarr",
    "note": "",
    "product": "Flo Health",
-   "url": "https://news.google.com/rss/articles/CBMiugFBVV95cUxON3J2TnRwUUJxbXZEREc4dk8xQ1ZUSUdnVUItYy1YY0VOS3ZJMkF0WXFBZXhYZXFFMm1sMV9uX3VNeDFyTmt5bzdwMjlyY0M0QXRQaDc3UHBTSldIQ0FBRWNhUEdfc3pFY2ZZTDF0U0JIaERxY3pKcVFndjVhMnFnMFNsVkFraThuT25KOGFnTlVzOTd4TDBObHQxelA0dUh3RE5Kc3YzdEtwUlZnZGN1M2cyalpCRkw4TEE?oc=5",
-   "title": "Period, pregnancy tracker Flo Health pushes into telehealth with Elektra acquisition",
-   "scout": "walker",
-   "date_found": "2026-12-04",
-   "source": "Healthcare Dive",
+   "url": "https://news.google.com/rss/articles/CBMivAFBVV95cUxPR1lUbk41OEZvZDNCUnUwQnd0Q3pySnFJaG5TRUJKZExsSm85RF81N3RhcS03aDVZSW1SZ0gwbkxyYTNDTE05VFNTdkhXYWdyMkh6NVppcGFJTGl1V0lCb3I5akItNS1pQnlSbDh2SU1iWFp1eV8zbFJVdlFWdlZiYnktZzhxT253bXNZRC1ZakdNYzNDbGxwUGsyWjkta2FTdXBJU19uaXBTRnpYSmQ2NW1NNzZGOFk5bHUwcw?oc=5",
+   "title": "Women’s health app Flo Health expands into telemedicine with Elektra Health acquisition",
+   "scout": "lamarr",
+   "date_found": "2026-12-10",
+   "source": "Fierce Healthcare",
    "flags": "news",
    "sources": [
     {
@@ -5032,6 +5040,14 @@
      "scout": "walker",
      "date_found": "2026-12-04",
      "source": "Mezha.net"
+    },
+    {
+     "id": "news:c16847d2bb515344",
+     "url": "https://news.google.com/rss/articles/CBMivAFBVV95cUxPR1lUbk41OEZvZDNCUnUwQnd0Q3pySnFJaG5TRUJKZExsSm85RF81N3RhcS03aDVZSW1SZ0gwbkxyYTNDTE05VFNTdkhXYWdyMkh6NVppcGFJTGl1V0lCb3I5akItNS1pQnlSbDh2SU1iWFp1eV8zbFJVdlFWdlZiYnktZzhxT253bXNZRC1ZakdNYzNDbGxwUGsyWjkta2FTdXBJU19uaXBTRnpYSmQ2NW1NNzZGOFk5bHUwcw?oc=5",
+     "title": "Women’s health app Flo Health expands into telemedicine with Elektra Health acquisition",
+     "scout": "lamarr",
+     "date_found": "2026-12-10",
+     "source": "Fierce Healthcare"
     }
    ]
   },
@@ -6858,31 +6874,31 @@
    ]
   },
   {
-   "find": "news:1c4cdd65255b3098",
+   "find": "news:aad914a378b9de53",
    "entry": "yes",
-   "name": "Mira at-home cortisol tracking kit",
-   "category": "Device (AI not stated)",
-   "condition": "Cortisol tracking",
-   "area": "Menopause & midlife",
-   "tech": "At-home cortisol tracking device",
-   "use": "At-home health monitoring and hormonal tracking",
+   "name": "Mira AI intelligence layer for personalized hormone insights",
+   "category": "AI product (commercial)",
+   "condition": "Hormone tracking",
+   "area": "Gynecologic & hormonal",
+   "tech": "AI intelligence layer",
+   "use": "Personalize hormone insights",
    "level": 0,
-   "stage": "Product launch",
+   "stage": "Product news",
    "external": "n/a",
    "population": "Not stated",
    "peer": "n/a",
    "ux": "",
-   "result": "Launched at-home cortisol tracking kit",
+   "result": "",
    "regulatory": "Not stated",
    "verification": "Machine-tagged",
-   "tagged_by": "backfill",
+   "tagged_by": "lamarr",
    "note": "",
    "product": "Mira",
-   "url": "https://news.google.com/rss/articles/CBMinAFBVV95cUxOeE1hMjQ3M3VsVDBiVnpfcTFhS2JYVGtrOEtuVEFJQWhjT1ZsMm1fb19uSVFKSl80c1VUbTVHVHNmYWUyZFl0SmpOeUdHMmdoOWpQY190Nnpva084RnFQVjNBYmNnUnlGMzFnYXd1ZEJlTTV3ZG9IRFpveW80X3FaUFNTTkpqXzR5Qk13NUhDLWZFS21EQUYzaTc0YWo?oc=5",
-   "title": "Mira launches at-home cortisol tracking kit",
+   "url": "https://news.google.com/rss/articles/CBMilgFBVV95cUxOcnRXYjZleXJoMlBUY3FoUExiOFFaR3dzYXVBVXd4a3NiaWpVVnB4a1doMEZxVlBMeHJ2cG02dGdVemNkSE1YQTF1eVlRUGlYNkVvSWxRbUM3WUlQcFpDMXNfWGVHcjltV09BeGFJWDZFOWc5ZmNMaDBrRDhzNWNWQUZaMXlKMzFDOXAyTjhQUWtfNWpKemc?oc=5",
+   "title": "Mira Adds AI Intelligence Layer to Personalize Hormone Insights",
    "scout": "lamarr",
-   "date_found": "2026-09-27",
-   "source": "FemTech World",
+   "date_found": "2026-12-10",
+   "source": "Femtech Insider",
    "flags": "news",
    "sources": [
     {
@@ -6892,6 +6908,14 @@
      "scout": "lamarr",
      "date_found": "2026-09-27",
      "source": "FemTech World"
+    },
+    {
+     "id": "news:aad914a378b9de53",
+     "url": "https://news.google.com/rss/articles/CBMilgFBVV95cUxOcnRXYjZleXJoMlBUY3FoUExiOFFaR3dzYXVBVXd4a3NiaWpVVnB4a1doMEZxVlBMeHJ2cG02dGdVemNkSE1YQTF1eVlRUGlYNkVvSWxRbUM3WUlQcFpDMXNfWGVHcjltV09BeGFJWDZFOWc5ZmNMaDBrRDhzNWNWQUZaMXlKMzFDOXAyTjhQUWtfNWpKemc?oc=5",
+     "title": "Mira Adds AI Intelligence Layer to Personalize Hormone Insights",
+     "scout": "lamarr",
+     "date_found": "2026-12-10",
+     "source": "Femtech Insider"
     }
    ]
   },
@@ -11128,6 +11152,82 @@
      "scout": "gilbreth",
      "date_found": "2026-12-08",
      "source": "International journal of clinical pharmacy"
+    }
+   ]
+  },
+  {
+   "find": "news:310073e605aa74e0",
+   "entry": "yes",
+   "name": "Health Lives Here Mobile App",
+   "category": "Digital tool (non-AI)",
+   "condition": "Women's health",
+   "area": "Cross-condition",
+   "tech": "Mobile app with earring wearables",
+   "use": "Not stated",
+   "level": 0,
+   "stage": "Partnership news",
+   "external": "n/a",
+   "population": "Not stated",
+   "peer": "n/a",
+   "ux": "",
+   "result": "",
+   "regulatory": "Not stated",
+   "verification": "Machine-tagged",
+   "tagged_by": "lamarr",
+   "note": "",
+   "product": "Incora Health Health Lives Here Mobile App",
+   "url": "https://news.google.com/rss/articles/CBMi5AFBVV95cUxPQjM2dkZpMWNnWjhmelhZa1laenRUTmY5bVFoQS1aWUY4SHl6RDRZQ0FVZExmU3owREJSM1M5VXZ3dDhmVFI0dnpwOUZtakpvR3NTSFhzT2ZKemlad3M5eDBZNmlpcDJHb2EyWnR3Vkd1cVRHT3JSRVNwdFpqdWhNRUEzNDFOMWs5X0hIa3dtMTNPUHlzanAtMTBZNkZSbWZBNlJWVFV0MThsSkgzbDJ3cGVkbzkyVnM1S3VvUzFfTy05dng1ZW1xaUNfc2VUUzdRR2V5Sm53SHlCUDVtUnZtaG5ack8?oc=5",
+   "title": "DataMEDS AI and Tollo Health Partner with Women's Health Earring Wearables Company Incora Health for Health Lives Here Mobile App",
+   "scout": "lamarr",
+   "date_found": "2026-12-10",
+   "source": "ACCESS Newswire",
+   "flags": "news",
+   "sources": [
+    {
+     "id": "news:310073e605aa74e0",
+     "url": "https://news.google.com/rss/articles/CBMi5AFBVV95cUxPQjM2dkZpMWNnWjhmelhZa1laenRUTmY5bVFoQS1aWUY4SHl6RDRZQ0FVZExmU3owREJSM1M5VXZ3dDhmVFI0dnpwOUZtakpvR3NTSFhzT2ZKemlad3M5eDBZNmlpcDJHb2EyWnR3Vkd1cVRHT3JSRVNwdFpqdWhNRUEzNDFOMWs5X0hIa3dtMTNPUHlzanAtMTBZNkZSbWZBNlJWVFV0MThsSkgzbDJ3cGVkbzkyVnM1S3VvUzFfTy05dng1ZW1xaUNfc2VUUzdRR2V5Sm53SHlCUDVtUnZtaG5ack8?oc=5",
+     "title": "DataMEDS AI and Tollo Health Partner with Women's Health Earring Wearables Company Incora Health for Health Lives Here Mobile App",
+     "scout": "lamarr",
+     "date_found": "2026-12-10",
+     "source": "ACCESS Newswire"
+    }
+   ]
+  },
+  {
+   "find": "news:d1e72afdbaf935ff",
+   "entry": "yes",
+   "name": "Women's Health Specialists of Pasadena",
+   "category": "Service",
+   "condition": "Women's health care",
+   "area": "Cross-condition",
+   "tech": "In-person clinic",
+   "use": "Women's health care",
+   "level": 0,
+   "stage": "Affiliation news",
+   "external": "n/a",
+   "population": "Pasadena",
+   "peer": "n/a",
+   "ux": "",
+   "result": "",
+   "regulatory": "Not stated",
+   "verification": "Machine-tagged",
+   "tagged_by": "lamarr",
+   "note": "",
+   "product": "Women's Health Specialists of Pasadena",
+   "url": "https://news.google.com/rss/articles/CBMi5AFBVV95cUxPYlNXQnFxel9wZFFDOVMwaFN3QWRuTDE1SF8zTUVpbkd2RDltQzF6S01KaFdQazFZRk1kOENBeC1QbnVBZXFpc0dlbno2WUdQenlWLU1pbE9WS2NHRGV3Znl4ckQwOG1HN282QW5pRTRSZ0tmY0ZRT01zbHFna0IxdFRiempNRDFib2ZtVk40cXdpZ3lMeXFoMEVGUUVkQUt2N1gtdDBEM1Z4UGpLWXctSTNWOXdFTjVXbmtkQ1pET3JBU0l4NDlHVHpKdDZoVUEwTkJ2X0lTS3NUTHk0RVVBM0lYTlI?oc=5",
+   "title": "Women's Health Specialists of Pasadena Joins CLS Health",
+   "scout": "lamarr",
+   "date_found": "2026-12-10",
+   "source": "ACCESS Newswire",
+   "flags": "news",
+   "sources": [
+    {
+     "id": "news:d1e72afdbaf935ff",
+     "url": "https://news.google.com/rss/articles/CBMi5AFBVV95cUxPYlNXQnFxel9wZFFDOVMwaFN3QWRuTDE1SF8zTUVpbkd2RDltQzF6S01KaFdQazFZRk1kOENBeC1QbnVBZXFpc0dlbno2WUdQenlWLU1pbE9WS2NHRGV3Znl4ckQwOG1HN282QW5pRTRSZ0tmY0ZRT01zbHFna0IxdFRiempNRDFib2ZtVk40cXdpZ3lMeXFoMEVGUUVkQUt2N1gtdDBEM1Z4UGpLWXctSTNWOXdFTjVXbmtkQ1pET3JBU0l4NDlHVHpKdDZoVUEwTkJ2X0lTS3NUTHk0RVVBM0lYTlI?oc=5",
+     "title": "Women's Health Specialists of Pasadena Joins CLS Health",
+     "scout": "lamarr",
+     "date_found": "2026-12-10",
+     "source": "ACCESS Newswire"
     }
    ]
   }
