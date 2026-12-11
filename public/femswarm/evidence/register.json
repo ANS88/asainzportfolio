@@ -1,5 +1,5 @@
 {
- "built": "2026-12-10",
+ "built": "2026-12-11",
  "levels": {
   "0": "Claimed",
   "1": "Technical",
@@ -4942,14 +4942,14 @@
    ]
   },
   {
-   "find": "news:c16847d2bb515344",
+   "find": "news:90b8d750663bfe94",
    "entry": "yes",
    "name": "Flo Health telemedicine (Elektra Health acquisition)",
    "category": "Service",
-   "condition": "Women's health",
+   "condition": "Not stated",
    "area": "Cross-condition",
    "tech": "Telemedicine",
-   "use": "Telemedicine care via women's health app",
+   "use": "Expansion into telemedicine",
    "level": 0,
    "stage": "Acquisition news",
    "external": "n/a",
@@ -4959,14 +4959,14 @@
    "result": "",
    "regulatory": "Not stated",
    "verification": "Machine-tagged",
-   "tagged_by": "lamarr",
+   "tagged_by": "walker",
    "note": "",
    "product": "Flo Health",
-   "url": "https://news.google.com/rss/articles/CBMivAFBVV95cUxPR1lUbk41OEZvZDNCUnUwQnd0Q3pySnFJaG5TRUJKZExsSm85RF81N3RhcS03aDVZSW1SZ0gwbkxyYTNDTE05VFNTdkhXYWdyMkh6NVppcGFJTGl1V0lCb3I5akItNS1pQnlSbDh2SU1iWFp1eV8zbFJVdlFWdlZiYnktZzhxT253bXNZRC1ZakdNYzNDbGxwUGsyWjkta2FTdXBJU19uaXBTRnpYSmQ2NW1NNzZGOFk5bHUwcw?oc=5",
-   "title": "Women’s health app Flo Health expands into telemedicine with Elektra Health acquisition",
-   "scout": "lamarr",
-   "date_found": "2026-12-10",
-   "source": "Fierce Healthcare",
+   "url": "https://news.google.com/rss/articles/CBMirgFBVV95cUxOVnRvbjNwczVXM0RncnRQV0Nadm41UVNxeExRU1puSFZnTUFvSEhKd2Z4MS13YXpzS0lkcV92ZXNRdjkxejJ1bVl0U29ocVhrY2lfUFZrbG9lQWRFaVgxVzRrVk13VW9KeFRMNGdvRUdGMkxrQktzbXhuLW9lYWxPbmhVVU1iS29xOWVrM0ZDN3ltVk9nR1NsRmIxanAtVTF0ajBLNkJVUk9WZ2hmOWc?oc=5",
+   "title": "M&A: Flo Health Acquires Elektra Health as the Company Expands into Telemedicine -",
+   "scout": "walker",
+   "date_found": "2026-12-11",
+   "source": "HIT Consultant",
    "flags": "news",
    "sources": [
     {
@@ -5048,6 +5048,30 @@
      "scout": "lamarr",
      "date_found": "2026-12-10",
      "source": "Fierce Healthcare"
+    },
+    {
+     "id": "news:90b8d750663bfe94",
+     "url": "https://news.google.com/rss/articles/CBMirgFBVV95cUxOVnRvbjNwczVXM0RncnRQV0Nadm41UVNxeExRU1puSFZnTUFvSEhKd2Z4MS13YXpzS0lkcV92ZXNRdjkxejJ1bVl0U29ocVhrY2lfUFZrbG9lQWRFaVgxVzRrVk13VW9KeFRMNGdvRUdGMkxrQktzbXhuLW9lYWxPbmhVVU1iS29xOWVrM0ZDN3ltVk9nR1NsRmIxanAtVTF0ajBLNkJVUk9WZ2hmOWc?oc=5",
+     "title": "M&A: Flo Health Acquires Elektra Health as the Company Expands into Telemedicine -",
+     "scout": "walker",
+     "date_found": "2026-12-11",
+     "source": "HIT Consultant"
+    },
+    {
+     "id": "news:9840e9862dffd016",
+     "url": "https://news.google.com/rss/articles/CBMi2gFBVV95cUxOMXFXdk5VU2JLdnMxT1lkM3Y4ZC1XN25VSUxqemxQS2NuZ1dIdklGS2hKM1E0eFgyQms1SjhHUnhhVW1DOVpsQ3JmMVNrTVhaUWhYa2l1NWJMQ25MVmU2cFdnTmxyMnlTaU5aZDhNcFF5TEwzLWRFcS1kM1lwWlAtaFkzcXRhSjRpM1lUM1JjeVdZNmJYb2YyMUoyQ0Q1WHZ1Y3lxZFVma1h4THlmdWo2S3dGeUNSNG9JMHVGT3ZKUUpRakdkeGVOcDFPazZPNE02S2ZMWHE5RVBadw?oc=5",
+     "title": "Nelson Advisors: Flo Health Enters Telehealth With Elektra Health Acquisition and Hello Alpha Partnership",
+     "scout": "walker",
+     "date_found": "2026-12-11",
+     "source": "https://www.healthcare.digital/"
+    },
+    {
+     "id": "news:b519f2aaa44bbe98",
+     "url": "https://news.google.com/rss/articles/CBMisAFBVV95cUxPZ0N1ZVJmRWp6cGkxcWJuMmpja18zcHRZQlkxbW5majBNVmxOZUJGMUo2ZGw4Zy1fOGJCRE1wWHBkUGpvU3NJT1ZwZnc4bjVQRUNabVd5TTdUWFh2SVFob3k1SWRLcFpNSFR0WC1QNVFmS2VTc2N5dE4wMXk0VmlWXzRaZ0RJTzUwUUxVeDhncnRsdDktVUptRzZrV0NaZl92S3NQaHlDVGVhb193dUgzaA?oc=5",
+     "title": "From Periods to Prescriptions: Flo Makes Its Biggest Bet on Women's Healthcare",
+     "scout": "walker",
+     "date_found": "2026-12-11",
+     "source": "Distilled Post"
     }
    ]
   },
@@ -11228,6 +11252,68 @@
      "scout": "lamarr",
      "date_found": "2026-12-10",
      "source": "ACCESS Newswire"
+    }
+   ]
+  },
+  {
+   "find": "news:1762163eac5b097b",
+   "entry": "yes",
+   "name": "Alloy menopause care platform",
+   "category": "Service",
+   "condition": "Menopause",
+   "area": "Menopause & midlife",
+   "tech": "Care platform",
+   "use": "Menopause care",
+   "level": 0,
+   "stage": "Funding news ($13M Series B)",
+   "external": "n/a",
+   "population": "Not stated",
+   "peer": "n/a",
+   "ux": "",
+   "result": "",
+   "regulatory": "Not stated",
+   "verification": "Machine-tagged",
+   "tagged_by": "walker",
+   "note": "",
+   "product": "Alloy",
+   "url": "https://news.google.com/rss/articles/CBMijwFBVV95cUxOWHhEOUE0UTlZMmVhTnBuSjJobXNrUHJ1M1R5LUtIMmYxWlZRMF8wZ3RGQ3lOSlFlMTN6MC1tSFlvQ2hla1NBSDdGdU9VS2xUeW1FYi1xN3JCVVBPUzhFVmx1c0hCaXR5bzhHVjhwbmhNMk9xVU90M21pbDNFU3ctT19pMDlnUVR1ZjNERFFEMA?oc=5",
+   "title": "Alloy Lands $13M Series B to Expand Menopause Care Platform",
+   "scout": "walker",
+   "date_found": "2026-12-11",
+   "source": "Femtech Insider",
+   "flags": "news",
+   "sources": [
+    {
+     "id": "news:1762163eac5b097b",
+     "url": "https://news.google.com/rss/articles/CBMijwFBVV95cUxOWHhEOUE0UTlZMmVhTnBuSjJobXNrUHJ1M1R5LUtIMmYxWlZRMF8wZ3RGQ3lOSlFlMTN6MC1tSFlvQ2hla1NBSDdGdU9VS2xUeW1FYi1xN3JCVVBPUzhFVmx1c0hCaXR5bzhHVjhwbmhNMk9xVU90M21pbDNFU3ctT19pMDlnUVR1ZjNERFFEMA?oc=5",
+     "title": "Alloy Lands $13M Series B to Expand Menopause Care Platform",
+     "scout": "walker",
+     "date_found": "2026-12-11",
+     "source": "Femtech Insider"
+    },
+    {
+     "id": "news:bfdec3db31eda8cc",
+     "url": "https://news.google.com/rss/articles/CBMilwFBVV95cUxQVFhoNldtaXhsa1ZUbHRvWnJIWUt1dDdFT0lza3lFZjI3UHJESVlVZFlnNlhmeDFWTU1ydlROUnhwWFFCWnFxT01DcFQ2MXJkWC1IenZUWC1qdGx0M0J3WXl2OVNINUJOemZ1ODNISDIzQ09semJOYjYyYjJYWk94MGgxdGo0T0V0em1XMVI3NFF0S2ZXMDdv?oc=5",
+     "title": "Alloy Women's Health raises $13M to expand beyond menopause",
+     "scout": "walker",
+     "date_found": "2026-12-11",
+     "source": "Dealroom"
+    },
+    {
+     "id": "news:cbcd3f1d31dd26bc",
+     "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTFBFS01aRHdhR01reUItck9kUTNYOUw4MUdqT29MSFJIMGhQYkZ2M0tiSnVYUW9VbDlWVXd6dXl3bm5Ucmw1cHhWX2Y3ZDhjY3I3MXBaYVEtMElaUWM0ZlZZSnpSOTFYUVE3b3QtZnRGU0FTNXZxMzZPdnBwcm85cFE?oc=5",
+     "title": "Alloy Health lands $13M to broaden midlife women's health services",
+     "scout": "walker",
+     "date_found": "2026-12-11",
+     "source": "Fierce Healthcare"
+    },
+    {
+     "id": "news:4d2d8d27816fcefc",
+     "url": "https://news.google.com/rss/articles/CBMigwFBVV95cUxNdUU0QVBLcElpQlNtbzVGRlJzVWlBU1NJdlJ2N0tFM0JEM085bHRZYk93MVc4dVJMYjRYaHEtbzhReGZwSGtVeHZpUDhHcWlqeTFZOVM1Tjd1STVjYks0QlpVTF9YQ0xUM0tZUUpmZE96bGZwc0FIdTlVbkhaN2FzOXRDOA?oc=5",
+     "title": "Alloy Health secures US$13m Series B",
+     "scout": "walker",
+     "date_found": "2026-12-11",
+     "source": "FemTech World"
     }
    ]
   }
