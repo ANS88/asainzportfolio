@@ -11316,6 +11316,44 @@
      "source": "FemTech World"
     }
    ]
+  },
+  {
+   "find": "doi:10.2196/104735",
+   "entry": "yes",
+   "name": "Connected Maternity Online Monitoring (CMOM)",
+   "category": "Service",
+   "condition": "Hypertensive disorders of pregnancy, pregnancy and postpartum",
+   "area": "Pregnancy & birth",
+   "tech": "Remote blood pressure monitoring program",
+   "use": "Early detection and management of hypertensive disorders of pregnancy through remote blood pressure monitoring",
+   "level": 1,
+   "stage": "Qualitative implementation study",
+   "external": "n/a",
+   "population": "United States; 19 patients (17 users, 2 nonusers) in focus groups or interviews and 15 providers in interviews, March to December 2024",
+   "peer": "Yes",
+   "ux": "Semistructured interviews and focus groups with patients and providers; 7 themes emerged describing technology usability and support, onboarding and education, and communication",
+   "result": "7 themes identified on modifiable factors affecting implementation and engagement",
+   "regulatory": "Not stated",
+   "verification": "Machine-tagged",
+   "tagged_by": "gilbreth",
+   "note": "",
+   "product": "",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/43186208/",
+   "title": "Patient and Provider Experiences With a Remote Blood Pressure Monitoring Program in Pregnancy and Postpartum: Qualitative Study.",
+   "scout": "gilbreth",
+   "date_found": "2026-12-15",
+   "source": "JMIR formative research",
+   "flags": "",
+   "sources": [
+    {
+     "id": "doi:10.2196/104735",
+     "url": "https://pubmed.ncbi.nlm.nih.gov/43186208/",
+     "title": "Patient and Provider Experiences With a Remote Blood Pressure Monitoring Program in Pregnancy and Postpartum: Qualitative Study.",
+     "scout": "gilbreth",
+     "date_found": "2026-12-15",
+     "source": "JMIR formative research"
+    }
+   ]
   }
  ]
 }
