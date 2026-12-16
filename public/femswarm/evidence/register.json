@@ -1,5 +1,5 @@
 {
- "built": "2026-12-15",
+ "built": "2026-12-16",
  "levels": {
   "0": "Claimed",
   "1": "Technical",
@@ -11352,6 +11352,120 @@
      "scout": "gilbreth",
      "date_found": "2026-12-15",
      "source": "JMIR formative research"
+    }
+   ]
+  },
+  {
+   "find": "NCT07981870:New trial registered",
+   "entry": "yes",
+   "name": "AI-assisted morphological embryo quality assessment",
+   "category": "AI/ML research model",
+   "condition": "Female infertility, embryo quality assessment",
+   "area": "Fertility & IVF",
+   "tech": "AI-assisted morphological assessment",
+   "use": "Assessing embryo quality compared with manual morphological assessment",
+   "level": 0,
+   "stage": "Trial registered",
+   "external": "Not stated",
+   "population": "Sponsor: Northwest Women's and Children's Hospital, Xi'an, Shaanxi; not yet recruiting",
+   "peer": "n/a",
+   "ux": "",
+   "result": "",
+   "regulatory": "n/a",
+   "verification": "Machine-tagged",
+   "tagged_by": "elion",
+   "note": "",
+   "product": "",
+   "url": "https://clinicaltrials.gov/study/NCT07981870",
+   "title": "[New trial registered] Artificial Intelligence-based Embryo Quality Assessment (AI)",
+   "scout": "elion",
+   "date_found": "2026-12-16",
+   "source": "ClinicalTrials.gov",
+   "flags": "New trial registered",
+   "sources": [
+    {
+     "id": "NCT07981870:New trial registered",
+     "url": "https://clinicaltrials.gov/study/NCT07981870",
+     "title": "[New trial registered] Artificial Intelligence-based Embryo Quality Assessment (AI)",
+     "scout": "elion",
+     "date_found": "2026-12-16",
+     "source": "ClinicalTrials.gov"
+    }
+   ]
+  },
+  {
+   "find": "NCT07988305:New trial registered",
+   "entry": "yes",
+   "name": "Project Body Neutrality: Pregnancy Edition",
+   "category": "Digital tool (non-AI)",
+   "condition": "Body dissatisfaction and body image in pregnancy",
+   "area": "Pregnancy & birth",
+   "tech": "Single-session digital program",
+   "use": "Supporting body image during pregnancy",
+   "level": 0,
+   "stage": "Trial registered",
+   "external": "n/a",
+   "population": "Sponsor: Uniformed Services University of the Health Sciences; not yet recruiting",
+   "peer": "n/a",
+   "ux": "",
+   "result": "",
+   "regulatory": "Not stated",
+   "verification": "Machine-tagged",
+   "tagged_by": "elion",
+   "note": "",
+   "product": "",
+   "url": "https://clinicaltrials.gov/study/NCT07988305",
+   "title": "[New trial registered] A Single-Session Digital Program to Support Body Image During Pregnancy",
+   "scout": "elion",
+   "date_found": "2026-12-16",
+   "source": "ClinicalTrials.gov",
+   "flags": "New trial registered",
+   "sources": [
+    {
+     "id": "NCT07988305:New trial registered",
+     "url": "https://clinicaltrials.gov/study/NCT07988305",
+     "title": "[New trial registered] A Single-Session Digital Program to Support Body Image During Pregnancy",
+     "scout": "elion",
+     "date_found": "2026-12-16",
+     "source": "ClinicalTrials.gov"
+    }
+   ]
+  },
+  {
+   "find": "NCT07167654:Recently updated, now COMPLETED",
+   "entry": "yes",
+   "name": "Smartphone application to support mothers at risk of postpartum depression",
+   "category": "Digital tool (non-AI)",
+   "condition": "Postpartum depression",
+   "area": "Postpartum & mental health",
+   "tech": "Smartphone application",
+   "use": "Supporting mothers at risk of postpartum depression",
+   "level": 0,
+   "stage": "Trial completed, no results given",
+   "external": "n/a",
+   "population": "Sponsor: Jordan University of Science and Technology",
+   "peer": "n/a",
+   "ux": "",
+   "result": "",
+   "regulatory": "Not stated",
+   "verification": "Machine-tagged",
+   "tagged_by": "elion",
+   "note": "",
+   "product": "",
+   "url": "https://clinicaltrials.gov/study/NCT07167654",
+   "title": "[Recently updated, now COMPLETED] Smartphone Application to Support Mothers at Risk of Postpartum Depression",
+   "scout": "elion",
+   "date_found": "2026-12-16",
+   "source": "ClinicalTrials.gov",
+   "flags": "Recently updated, now COMPLETED",
+   "sources": [
+    {
+     "id": "NCT07167654:Recently updated, now COMPLETED",
+     "url": "https://clinicaltrials.gov/study/NCT07167654",
+     "title": "[Recently updated, now COMPLETED] Smartphone Application to Support Mothers at Risk of Postpartum Depression",
+     "scout": "elion",
+     "date_found": "2026-12-16",
+     "source": "ClinicalTrials.gov"
     }
    ]
   }
