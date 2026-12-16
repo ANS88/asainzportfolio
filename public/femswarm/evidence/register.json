@@ -11468,6 +11468,44 @@
      "source": "ClinicalTrials.gov"
     }
    ]
+  },
+  {
+   "find": "news:f62bb3afd112a213",
+   "entry": "yes",
+   "name": "Hers UK at-home testing and care for PMOS",
+   "category": "Service",
+   "condition": "PMOS",
+   "area": "Gynecologic & hormonal",
+   "tech": "At-home testing with care service",
+   "use": "At-home testing and care for PMOS",
+   "level": 0,
+   "stage": "Launch news",
+   "external": "n/a",
+   "population": "UK",
+   "peer": "n/a",
+   "ux": "",
+   "result": "",
+   "regulatory": "Not stated",
+   "verification": "Machine-tagged",
+   "tagged_by": "lamarr",
+   "note": "",
+   "product": "Hers UK",
+   "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE4xSllWZUJRN0JIY2tpejZPaW44NzZ1UGppenVUWHFJcHJhejFwWHA2dmVGVzF2emY4d3hsSnROMnZ0TnU0YktlSUFmSU1RNkUwR3hQamUtU0Y0aXlpRVVGTkV6N3luQ2tHVU1FYU90ZXhRWVpQd2hHM1dKZzd6SHM?oc=5",
+   "title": "Hers UK Adds At-Home Testing and Care for PMOS",
+   "scout": "lamarr",
+   "date_found": "2026-12-16",
+   "source": "Femtech Insider",
+   "flags": "news",
+   "sources": [
+    {
+     "id": "news:f62bb3afd112a213",
+     "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE4xSllWZUJRN0JIY2tpejZPaW44NzZ1UGppenVUWHFJcHJhejFwWHA2dmVGVzF2emY4d3hsSnROMnZ0TnU0YktlSUFmSU1RNkUwR3hQamUtU0Y0aXlpRVVGTkV6N3luQ2tHVU1FYU90ZXhRWVpQd2hHM1dKZzd6SHM?oc=5",
+     "title": "Hers UK Adds At-Home Testing and Care for PMOS",
+     "scout": "lamarr",
+     "date_found": "2026-12-16",
+     "source": "Femtech Insider"
+    }
+   ]
   }
  ]
 }
