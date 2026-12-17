@@ -1,5 +1,5 @@
 {
- "built": "2026-12-16",
+ "built": "2026-12-17",
  "levels": {
   "0": "Claimed",
   "1": "Technical",
@@ -4942,16 +4942,16 @@
    ]
   },
   {
-   "find": "news:90b8d750663bfe94",
+   "find": "news:4fba23bdf0d89872",
    "entry": "yes",
-   "name": "Flo Health telemedicine (Elektra Health acquisition)",
+   "name": "Flo Health virtual care",
    "category": "Service",
-   "condition": "Not stated",
+   "condition": "Women's health virtual care",
    "area": "Cross-condition",
-   "tech": "Telemedicine",
-   "use": "Expansion into telemedicine",
+   "tech": "App-based virtual care",
+   "use": "Virtual care delivered through the Flo app",
    "level": 0,
-   "stage": "Acquisition news",
+   "stage": "Service expansion news",
    "external": "n/a",
    "population": "Not stated",
    "peer": "n/a",
@@ -4962,11 +4962,11 @@
    "tagged_by": "walker",
    "note": "",
    "product": "Flo Health",
-   "url": "https://news.google.com/rss/articles/CBMirgFBVV95cUxOVnRvbjNwczVXM0RncnRQV0Nadm41UVNxeExRU1puSFZnTUFvSEhKd2Z4MS13YXpzS0lkcV92ZXNRdjkxejJ1bVl0U29ocVhrY2lfUFZrbG9lQWRFaVgxVzRrVk13VW9KeFRMNGdvRUdGMkxrQktzbXhuLW9lYWxPbmhVVU1iS29xOWVrM0ZDN3ltVk9nR1NsRmIxanAtVTF0ajBLNkJVUk9WZ2hmOWc?oc=5",
-   "title": "M&A: Flo Health Acquires Elektra Health as the Company Expands into Telemedicine -",
+   "url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxOZF9FVmFUVDJ2bWhxVHVUblFuVVE5Szc4WjhWRlRleldYMjd2REJXT0NMV1BmZFRkeEtqa1BDSTN2dU5LT2VXaWtHd3VvcnR0VjJVa1pidVR2bmdtb1JsR0RXOWpIbkI1Z3MxeTRvWlFLYk13V1dLY29leTNLVW1vM1NHejg5MG9tYTBueUdpZjY4ZXRZc3RLbXl0UDdlRmVVYmNKMl9EYUhSakU?oc=5",
+   "title": "Flo Health takes on HIPAA obligations as the app moves into virtual care",
    "scout": "walker",
-   "date_found": "2026-12-11",
-   "source": "HIT Consultant",
+   "date_found": "2026-12-17",
+   "source": "Cyprus Mail",
    "flags": "news",
    "sources": [
     {
@@ -5072,6 +5072,14 @@
      "scout": "walker",
      "date_found": "2026-12-11",
      "source": "Distilled Post"
+    },
+    {
+     "id": "news:4fba23bdf0d89872",
+     "url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxOZF9FVmFUVDJ2bWhxVHVUblFuVVE5Szc4WjhWRlRleldYMjd2REJXT0NMV1BmZFRkeEtqa1BDSTN2dU5LT2VXaWtHd3VvcnR0VjJVa1pidVR2bmdtb1JsR0RXOWpIbkI1Z3MxeTRvWlFLYk13V1dLY29leTNLVW1vM1NHejg5MG9tYTBueUdpZjY4ZXRZc3RLbXl0UDdlRmVVYmNKMl9EYUhSakU?oc=5",
+     "title": "Flo Health takes on HIPAA obligations as the app moves into virtual care",
+     "scout": "walker",
+     "date_found": "2026-12-17",
+     "source": "Cyprus Mail"
     }
    ]
   },
