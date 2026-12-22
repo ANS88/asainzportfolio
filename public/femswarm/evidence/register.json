@@ -11514,6 +11514,158 @@
      "source": "Femtech Insider"
     }
    ]
+  },
+  {
+   "find": "NCT08005582:New trial registered",
+   "entry": "yes",
+   "name": "PREDICTLIFE AI-Based Clinical Decision Support System",
+   "category": "AI/ML research model",
+   "condition": "Infertility (IVF patients)",
+   "area": "Fertility & IVF",
+   "tech": "AI-based clinical decision support system",
+   "use": "Clinical decision support in fresh IVF cycles",
+   "level": 0,
+   "stage": "Trial registered",
+   "external": "n/a",
+   "population": "IVF patients; sponsor Embryolab Fertility Clinic; not yet recruiting",
+   "peer": "n/a",
+   "ux": "",
+   "result": "",
+   "regulatory": "n/a",
+   "verification": "Machine-tagged",
+   "tagged_by": "elion",
+   "note": "",
+   "product": "",
+   "url": "https://clinicaltrials.gov/study/NCT08005582",
+   "title": "[New trial registered] AI-Assisted Clinical Decision Support in Fresh IVF Cycles",
+   "scout": "elion",
+   "date_found": "2026-12-22",
+   "source": "ClinicalTrials.gov",
+   "flags": "New trial registered",
+   "sources": [
+    {
+     "id": "NCT08005582:New trial registered",
+     "url": "https://clinicaltrials.gov/study/NCT08005582",
+     "title": "[New trial registered] AI-Assisted Clinical Decision Support in Fresh IVF Cycles",
+     "scout": "elion",
+     "date_found": "2026-12-22",
+     "source": "ClinicalTrials.gov"
+    }
+   ]
+  },
+  {
+   "find": "NCT08007701:New trial registered",
+   "entry": "yes",
+   "name": "Digital PFAS, EDC and Pesticides Fertility Education Program with Personalized Exposure Report-Back",
+   "category": "Digital tool (non-AI)",
+   "condition": "Infertility and environmental exposures",
+   "area": "Fertility & IVF",
+   "tech": "Digital education program and personalized exposure report-back",
+   "use": "Reducing PFAS, EDC and pesticide exposures for reproductive wellness",
+   "level": 0,
+   "stage": "Trial registered",
+   "external": "n/a",
+   "population": "Not stated; sponsor Million Marker Wellness, Inc.; not yet recruiting",
+   "peer": "n/a",
+   "ux": "",
+   "result": "",
+   "regulatory": "Not stated",
+   "verification": "Machine-tagged",
+   "tagged_by": "elion",
+   "note": "",
+   "product": "Million Marker Wellness",
+   "url": "https://clinicaltrials.gov/study/NCT08007701",
+   "title": "[New trial registered] Reducing Environmental Exposures for Enhanced Reproductive Wellness",
+   "scout": "elion",
+   "date_found": "2026-12-22",
+   "source": "ClinicalTrials.gov",
+   "flags": "New trial registered",
+   "sources": [
+    {
+     "id": "NCT08007701:New trial registered",
+     "url": "https://clinicaltrials.gov/study/NCT08007701",
+     "title": "[New trial registered] Reducing Environmental Exposures for Enhanced Reproductive Wellness",
+     "scout": "elion",
+     "date_found": "2026-12-22",
+     "source": "ClinicalTrials.gov"
+    }
+   ]
+  },
+  {
+   "find": "NCT08000395:New trial registered",
+   "entry": "yes",
+   "name": "Lingo Continuous Glucose Monitoring Device",
+   "category": "Device (AI not stated)",
+   "condition": "Infertility (IVF patients)",
+   "area": "Fertility & IVF",
+   "tech": "Continuous glucose monitor",
+   "use": "Metabolic optimization for assisted reproduction, combined with nutrition counseling",
+   "level": 0,
+   "stage": "Trial registered",
+   "external": "n/a",
+   "population": "IVF patients; sponsor Reproductive Medicine Associates of New Jersey; recruiting",
+   "peer": "n/a",
+   "ux": "",
+   "result": "",
+   "regulatory": "Not stated",
+   "verification": "Machine-tagged",
+   "tagged_by": "elion",
+   "note": "",
+   "product": "Lingo",
+   "url": "https://clinicaltrials.gov/study/NCT08000395",
+   "title": "[New trial registered] Embryologic and MetaBolic Optimization for Assisted Reproduction Using Continuous Glucose Monitoring",
+   "scout": "elion",
+   "date_found": "2026-12-22",
+   "source": "ClinicalTrials.gov",
+   "flags": "New trial registered",
+   "sources": [
+    {
+     "id": "NCT08000395:New trial registered",
+     "url": "https://clinicaltrials.gov/study/NCT08000395",
+     "title": "[New trial registered] Embryologic and MetaBolic Optimization for Assisted Reproduction Using Continuous Glucose Monitoring",
+     "scout": "elion",
+     "date_found": "2026-12-22",
+     "source": "ClinicalTrials.gov"
+    }
+   ]
+  },
+  {
+   "find": "NCT08002280:New trial registered",
+   "entry": "yes",
+   "name": "Symptom Management Theory based podcast program",
+   "category": "Digital tool (non-AI)",
+   "condition": "Hot flashes / vasomotor symptoms",
+   "area": "Menopause & midlife",
+   "tech": "Podcast program",
+   "use": "Managing vasomotor symptoms in menopausal women",
+   "level": 0,
+   "stage": "Trial registered",
+   "external": "n/a",
+   "population": "Menopausal women; sponsor Medipol University; not yet recruiting",
+   "peer": "n/a",
+   "ux": "",
+   "result": "",
+   "regulatory": "Not stated",
+   "verification": "Machine-tagged",
+   "tagged_by": "elion",
+   "note": "",
+   "product": "",
+   "url": "https://clinicaltrials.gov/study/NCT08002280",
+   "title": "[New trial registered] Symptom Management Theory Based Podcast Program for Vasomotor Symptoms in Menopausal Women",
+   "scout": "elion",
+   "date_found": "2026-12-22",
+   "source": "ClinicalTrials.gov",
+   "flags": "New trial registered",
+   "sources": [
+    {
+     "id": "NCT08002280:New trial registered",
+     "url": "https://clinicaltrials.gov/study/NCT08002280",
+     "title": "[New trial registered] Symptom Management Theory Based Podcast Program for Vasomotor Symptoms in Menopausal Women",
+     "scout": "elion",
+     "date_found": "2026-12-22",
+     "source": "ClinicalTrials.gov"
+    }
+   ]
   }
  ]
 }
