@@ -1,5 +1,5 @@
 {
- "built": "2026-12-22",
+ "built": "2026-12-23",
  "levels": {
   "0": "Claimed",
   "1": "Technical",
@@ -11664,6 +11664,82 @@
      "scout": "elion",
      "date_found": "2026-12-22",
      "source": "ClinicalTrials.gov"
+    }
+   ]
+  },
+  {
+   "find": "news:317eb5345e73bee4",
+   "entry": "yes",
+   "name": "Oova",
+   "category": "Device (AI not stated)",
+   "condition": "Hormone tracking",
+   "area": "Gynecologic & hormonal",
+   "tech": "Hormone testing connected with wearable data",
+   "use": "Combining hormone test results with wearable data",
+   "level": 0,
+   "stage": "Product news",
+   "external": "n/a",
+   "population": "Not stated",
+   "peer": "n/a",
+   "ux": "",
+   "result": "",
+   "regulatory": "Not stated",
+   "verification": "Machine-tagged",
+   "tagged_by": "lamarr",
+   "note": "",
+   "product": "Oova",
+   "url": "https://news.google.com/rss/articles/CBMiggFBVV95cUxOclFlZ3BDWTdUQ3dNSVdNWlR6ckI0TXZzenhUblRKTmgwZEdIQmpzQ0dxUXFzV0pMd2U4dEd0S1N3REpDaVJkMmdtd2psQlVYa05xNDM5V251anhEaEhCUUNqbW54RHVscm96TEFobFE2NkM2RXdrU3R0eG9mNVBtS2JB?oc=5",
+   "title": "Oova Connects Hormone Testing With Wearable Data",
+   "scout": "lamarr",
+   "date_found": "2026-12-23",
+   "source": "Femtech Insider",
+   "flags": "news",
+   "sources": [
+    {
+     "id": "news:317eb5345e73bee4",
+     "url": "https://news.google.com/rss/articles/CBMiggFBVV95cUxOclFlZ3BDWTdUQ3dNSVdNWlR6ckI0TXZzenhUblRKTmgwZEdIQmpzQ0dxUXFzV0pMd2U4dEd0S1N3REpDaVJkMmdtd2psQlVYa05xNDM5V251anhEaEhCUUNqbW54RHVscm96TEFobFE2NkM2RXdrU3R0eG9mNVBtS2JB?oc=5",
+     "title": "Oova Connects Hormone Testing With Wearable Data",
+     "scout": "lamarr",
+     "date_found": "2026-12-23",
+     "source": "Femtech Insider"
+    }
+   ]
+  },
+  {
+   "find": "news:99f75863ddf4c239",
+   "entry": "yes",
+   "name": "Kindbody",
+   "category": "Service",
+   "condition": "Not stated",
+   "area": "Cross-condition",
+   "tech": "Clinic network",
+   "use": "Not stated",
+   "level": 0,
+   "stage": "Business news (restructuring, clinic closures)",
+   "external": "n/a",
+   "population": "Not stated",
+   "peer": "n/a",
+   "ux": "",
+   "result": "",
+   "regulatory": "Not stated",
+   "verification": "Machine-tagged",
+   "tagged_by": "lamarr",
+   "note": "",
+   "product": "Kindbody",
+   "url": "https://news.google.com/rss/articles/CBMiekFVX3lxTFBmN01XMGJTLWJHdEpzSTFWTFJrT1NnTk1NWjgwclpHcU5aX1JFWlJfcmYxb3F6NDNlU0loUFNIWW1vUzdvamQwV2NfLVFPa3huVXRPeTdKRk1DcGlpbFl3TUwwYzJFeG1lMW5nMnpYR1NCeUp0bHVkNGZn?oc=5",
+   "title": "Kindbody Restructures Amid Clinic Closures",
+   "scout": "lamarr",
+   "date_found": "2026-12-23",
+   "source": "Femtech Insider",
+   "flags": "news",
+   "sources": [
+    {
+     "id": "news:99f75863ddf4c239",
+     "url": "https://news.google.com/rss/articles/CBMiekFVX3lxTFBmN01XMGJTLWJHdEpzSTFWTFJrT1NnTk1NWjgwclpHcU5aX1JFWlJfcmYxb3F6NDNlU0loUFNIWW1vUzdvamQwV2NfLVFPa3huVXRPeTdKRk1DcGlpbFl3TUwwYzJFeG1lMW5nMnpYR1NCeUp0bHVkNGZn?oc=5",
+     "title": "Kindbody Restructures Amid Clinic Closures",
+     "scout": "lamarr",
+     "date_found": "2026-12-23",
+     "source": "Femtech Insider"
     }
    ]
   }
