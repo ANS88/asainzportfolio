@@ -11894,6 +11894,44 @@
      "source": "Companion of the 2026 ACM International Joint Conference on Pervasive and Ubiquitous Computing"
     }
    ]
+  },
+  {
+   "find": "NCT08012693:New trial registered",
+   "entry": "yes",
+   "name": "Video-Based Cognitive Behavioral Therapy for bisphosphonate adherence",
+   "category": "Digital tool (non-AI)",
+   "condition": "Postmenopausal osteoporosis medication adherence",
+   "area": "Menopause & midlife",
+   "tech": "Video-based cognitive behavioral therapy",
+   "use": "Improve adherence to weekly oral bisphosphonates",
+   "level": 0,
+   "stage": "Trial registered",
+   "external": "n/a",
+   "population": "Women with postmenopausal osteoporosis taking weekly oral bisphosphonates; sponsor Istanbul University",
+   "peer": "n/a",
+   "ux": "",
+   "result": "",
+   "regulatory": "Not stated",
+   "verification": "Machine-tagged",
+   "tagged_by": "elion",
+   "note": "",
+   "product": "",
+   "url": "https://clinicaltrials.gov/study/NCT08012693",
+   "title": "[New trial registered] Effect of Video-Based Cognitive Behavioral Therapy on Medication Adherence in Women With Postmenopausal Osteoporosis Taking Weekly Oral Bisphosphonates",
+   "scout": "elion",
+   "date_found": "2026-12-29",
+   "source": "ClinicalTrials.gov",
+   "flags": "New trial registered",
+   "sources": [
+    {
+     "id": "NCT08012693:New trial registered",
+     "url": "https://clinicaltrials.gov/study/NCT08012693",
+     "title": "[New trial registered] Effect of Video-Based Cognitive Behavioral Therapy on Medication Adherence in Women With Postmenopausal Osteoporosis Taking Weekly Oral Bisphosphonates",
+     "scout": "elion",
+     "date_found": "2026-12-29",
+     "source": "ClinicalTrials.gov"
+    }
+   ]
   }
  ]
 }
